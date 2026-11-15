@@ -23,7 +23,7 @@ class BattleField {
   using NeighboursConst = std::array<const TileObject*, DIRECTION_COUNT_BATTLE>;
   using Neighbours = std::array<TileObject*, DIRECTION_COUNT_BATTLE>;
 
-  BattleField( Terrain background );
+  [[nodiscard]] BattleField( Terrain background );
 
   [[nodiscard]] static bool areCoordsInBounds( CoordPair coords ) noexcept;
 
@@ -35,7 +35,8 @@ class BattleField {
   [[nodiscard]] Neighbours getNeighboursOf( CoordPair ) noexcept;
   [[nodiscard]] NeighboursConst getNeighboursOf( const TileObject& ) const noexcept;
   [[nodiscard]] Neighbours getNeighboursOf( const TileObject& ) noexcept;
-  static std::vector<CoordPair> getCoordPairs( CoordPair );  // @TODO update name and cleanup function
+  [[nodiscard]] static std::vector<CoordPair> getCoordPairs(
+      CoordPair ) noexcept;  // @TODO update name and cleanup function
   [[nodiscard]] Terrain getBackground() const noexcept;
   [[nodiscard]] const TileObject* getObjectOnGrid( CoordPair location ) const noexcept;
   [[nodiscard]] TileObject* getObjectOnGrid( CoordPair location ) noexcept;

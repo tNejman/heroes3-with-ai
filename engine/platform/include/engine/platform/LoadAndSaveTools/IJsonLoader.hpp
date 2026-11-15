@@ -28,13 +28,13 @@ class IJsonLoader {
     std::ifstream file( path );
     data_ = json::parse( file );
   }
-  virtual std::shared_ptr<TypeLoaded> doGetObject() = 0;
+  [[nodiscard]] virtual std::shared_ptr<TypeLoaded> doGetObject() = 0;
 
  public:
-  IJsonLoader() = default;
+  [[nodiscard]] IJsonLoader() = default;
   virtual ~IJsonLoader() = default;
 
-  std::shared_ptr<TypeLoaded> getObject() const {
+  [[nodiscard]] std::shared_ptr<TypeLoaded> getObject() const {
     load();
     return doGetObject();
   }

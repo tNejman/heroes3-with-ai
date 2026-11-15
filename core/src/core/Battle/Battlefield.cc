@@ -85,7 +85,7 @@ BattleField::BattleField( Terrain background ) : background_( background ) {};
   return arrayConstTptrToArrayTptr( const_neighbours );
 }
 
-std::vector<CoordPair> BattleField::getCoordPairs( CoordPair coords ) {
+std::vector<CoordPair> BattleField::getCoordPairs( CoordPair coords ) noexcept {
   const auto [x, y] = coords.asIds();
 
   std::vector<CoordPair> tmp;

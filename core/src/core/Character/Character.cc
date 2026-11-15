@@ -28,27 +28,31 @@ Character::Character( int id, CoordPair coords, character::Type type, std::strin
   return id_;
 }
 
+[[nodiscard]] const Character* Character::asCharacter() const noexcept {
+  return this;
+}
+
 [[nodiscard]] Character* Character::asCharacter() noexcept {
   return this;
 }
 
-CharacterMoveDirection Character::getOrientation() const {
+CharacterMoveDirection Character::getOrientation() const noexcept {
   return this->orientation_;
 }
 
-void Character::setOrientation( CharacterMoveDirection new_orientation ) {
+void Character::setOrientation( CharacterMoveDirection new_orientation ) noexcept {
   this->orientation_ = new_orientation;
 }
 
-character::Type Character::getType() const {
+character::Type Character::getType() const noexcept {
   return this->type_;
 }
 
-const std::string& Character::getName() const {
+const std::string& Character::getName() const noexcept {
   return this->name_;
 }
 
-bool Character::isUser() const {
+bool Character::isUser() const noexcept {
   return this->is_user_;
 }
 

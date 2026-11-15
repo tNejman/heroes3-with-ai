@@ -19,9 +19,9 @@ class Visitor;
 
 class Obstacle : public visitor::Visitable<Obstacle, IPrintable, GfxVisitor>, public TileObject {
  public:
-  Obstacle( std::string name ) : TileObject( false ), name_( std::move( name ) ) {};
+  [[nodiscard]] Obstacle( std::string name ) noexcept : TileObject( false ), name_( std::move( name ) ) {};
 
-  [[nodiscard]] const std::string& getName() const {
+  [[nodiscard]] const std::string& getName() const noexcept {
     return name_;
   }
 

@@ -22,7 +22,7 @@ class MouseHandler : public IRVisitor {
 
  public:
   void updateMouseCoords( MouseCoords ) noexcept;
-  game::state::transition::UserCommand getCommand() noexcept;
+  [[nodiscard]] game::state::transition::UserCommand getCommand() noexcept;
 
   void visit( const game::StateOverworld& state ) noexcept override;
   void visit( const game::StateBattle& state ) noexcept override;

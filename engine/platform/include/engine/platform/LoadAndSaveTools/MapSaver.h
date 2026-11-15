@@ -13,5 +13,5 @@ class MapSaver : public ISaver {
   void doSave( std::ofstream& out ) const override;
 
  public:
-  MapSaver( const std::string& path, const WorldMap& mapRef );
+  [[nodiscard]] MapSaver( const std::string& path, const WorldMap& mapRef );
 };

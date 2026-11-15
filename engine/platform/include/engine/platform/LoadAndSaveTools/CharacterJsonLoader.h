@@ -19,7 +19,7 @@ class CharacterJsonLoader : public IJsonLoader<Character> {
  private:
   std::vector<std::shared_ptr<Faction>>& factions_;
 
-  std::shared_ptr<Character> doGetObject() override;
+  [[nodiscard]] std::shared_ptr<Character> doGetObject() override;
 
   [[nodiscard]] bool verifySaveMarker( const std::string& marker ) const;
   [[nodiscard]] std::string loadName() const;
@@ -35,6 +35,6 @@ class CharacterJsonLoader : public IJsonLoader<Character> {
   [[nodiscard]] std::array<std::shared_ptr<UnitStack>, 7> loadParty() const;
 
  public:
-  CharacterJsonLoader( std::vector<std::shared_ptr<Faction>>& factions );
+  [[nodiscard]] CharacterJsonLoader( std::vector<std::shared_ptr<Faction>>& factions );
   ~CharacterJsonLoader() = default;
 };

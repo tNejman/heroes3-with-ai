@@ -19,7 +19,8 @@ class MapRenderer : public IRenderer<WorldMap> {  // NOLINT(cppcoreguidelines-sp
   void renderObject( int x, int y ) const noexcept;
 
  public:
-  MapRenderer( sf::RenderTexture& target_render_texture, const WorldMap& object, CoordPair center_coords );
-  ~MapRenderer() override = default;
-  void render() override;
+  [[nodiscard]] MapRenderer( sf::RenderTexture& target_render_texture, const WorldMap& object,
+                             CoordPair center_coords ) noexcept;
+  ~MapRenderer() noexcept override = default;
+  void render() noexcept override;
 };

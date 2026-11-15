@@ -15,7 +15,7 @@ class Building : public MapObject {
   std::string name_;
 
  public:
-  Building( CoordPair coords, std::string name );
+  [[nodiscard]] Building( CoordPair coords, std::string name ) noexcept;
 
   [[nodiscard]] std::string getName() const;
 };

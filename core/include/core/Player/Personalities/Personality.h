@@ -2,7 +2,8 @@
 
 class Personality {
  public:
-  Personality( float aggressiveness, float explorativeness, float boldness, float hoarder )
+  [[nodiscard]] constexpr Personality( float aggressiveness, float explorativeness, float boldness,
+                                       float hoarder ) noexcept
       : aggressiveness_( aggressiveness ),
         explorativeness_( explorativeness ),
         boldness_( boldness ),

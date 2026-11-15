@@ -12,7 +12,7 @@ constexpr inline size_t ASSUMED_SAFE_MAX_STATE_COUNT = 10;
 
 namespace game {
 
-game::StateStack::StateStack() {
+game::StateStack::StateStack() noexcept {
   buf_.reserve( ASSUMED_SAFE_MAX_STATE_COUNT );
 }
 

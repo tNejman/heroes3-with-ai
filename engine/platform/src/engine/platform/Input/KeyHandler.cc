@@ -134,7 +134,7 @@ std::optional<CharacterMoveDirection> KeyHandler::getMoveFromKeys( const std::ve
   return static_cast<CharacterMoveDirection>( dist );
 }
 
-bool KeyHandler::isValidDiagonalPair( sf::Keyboard::Key first, sf::Keyboard::Key second ) const {
+bool KeyHandler::isValidDiagonalPair( sf::Keyboard::Key first, sf::Keyboard::Key second ) const noexcept {
   auto it = VALID_DIAGONAL_MOVE_COMP.find( first );
   if ( it == VALID_DIAGONAL_MOVE_COMP.end() ) {
     return false;
@@ -143,15 +143,15 @@ bool KeyHandler::isValidDiagonalPair( sf::Keyboard::Key first, sf::Keyboard::Key
   return second == it->second[0] || second == it->second[1];
 }
 
-bool KeyHandler::isDoublePress( const std::vector<sf::Keyboard::Key>& keys ) const {
+bool KeyHandler::isDoublePress( const std::vector<sf::Keyboard::Key>& keys ) const noexcept {
   return keys.size() == 2;
 }
 
-bool KeyHandler::isSinglePress( const std::vector<sf::Keyboard::Key>& keys ) const {
+bool KeyHandler::isSinglePress( const std::vector<sf::Keyboard::Key>& keys ) const noexcept {
   return keys.size() == 1;
 }
 
-void KeyHandler::removeEmptyFramesFromFront() {
+void KeyHandler::removeEmptyFramesFromFront() noexcept {
   while ( key_press_history_.size() > 0 && key_press_history_.front().size() == 0 ) {
     key_press_history_.pop_front();
   }
@@ -165,10 +165,11 @@ int KeyHandler::getFrameCountLookup() const noexcept {
   return std::min( KEY_BUFFER_DURATION, available_length );
 }
 
-KeyHandler::KeyHandler( bool is_buffered_input )
+KeyHandler::KeyHandler( bool is_buffered_input ) noexcept
     : is_buffered_input_( is_buffered_input ), input_( std::make_shared<RealKeyboardInput>() ) {};
 
-KeyHandler::KeyHandler( bool is_buffered_input, bool is_mock_input ) : is_buffered_input_( is_buffered_input ) {
+KeyHandler::KeyHandler( bool is_buffered_input, bool is_mock_input ) noexcept
+    : is_buffered_input_( is_buffered_input ) {
   if ( is_mock_input ) {
     input_ = std::make_shared<MockKeyboardInput>();
   } else {
@@ -176,11 +177,11 @@ KeyHandler::KeyHandler( bool is_buffered_input, bool is_mock_input ) : is_buffer
   }
 }
 
-void KeyHandler::debugMockInput( std::shared_ptr<IKeyboardInput> input ) {
+void KeyHandler::debugMockInput( std::shared_ptr<IKeyboardInput> input ) noexcept {
   input_ = std::move( input );
 }
 
-void KeyHandler::monitorKeyPresses() {
+void KeyHandler::monitorKeyPresses() noexcept {
   std::vector<sf::Keyboard::Key> keys_this_frame;
   std::set<sf::Keyboard::Key> currently_pressed = input_->pressedNow();
 

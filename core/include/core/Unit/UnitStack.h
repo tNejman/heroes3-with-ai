@@ -26,7 +26,7 @@ class UnitStack : public TileObject {
   CoordPair coords_in_battle_;
 
  public:
-  constexpr UnitStack( UnitTypeV type, int size ) noexcept;
+  [[nodiscard]] constexpr UnitStack( UnitTypeV type, int size ) noexcept;
   [[nodiscard]] const UnitData& getData() const noexcept;
 
   [[nodiscard]] int getMorale() const noexcept;

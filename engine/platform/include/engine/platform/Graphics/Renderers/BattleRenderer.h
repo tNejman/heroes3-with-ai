@@ -23,6 +23,6 @@ class BattleRenderer : public IRenderer<Battle> {
   void renderObjects() noexcept;
 
  public:
-  BattleRenderer( sf::RenderTexture& target_render_texture, const Battle& battle ) noexcept;
-  void render() override;
+  [[nodiscard]] BattleRenderer( sf::RenderTexture& target_render_texture, const Battle& battle ) noexcept;
+  void render() noexcept override;
 };

@@ -28,8 +28,8 @@ class IRenderer {
   IRenderer( IRenderer&& ) = delete;
   IRenderer& operator=( const IRenderer& ) = delete;
   IRenderer& operator=( IRenderer&& ) = delete;
-  IRenderer( sf::RenderTexture& target_render_texture, const T& object )
+  [[nodiscard]] constexpr IRenderer( sf::RenderTexture& target_render_texture, const T& object ) noexcept
       : target_render_texture_( target_render_texture ), object_( object ) {};
   virtual ~IRenderer() = default;
-  virtual void render() = 0;
+  virtual void render() noexcept = 0;
 };

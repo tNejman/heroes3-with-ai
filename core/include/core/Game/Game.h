@@ -25,7 +25,7 @@ class Game : public game::IGame {
 
   std::shared_ptr<MinimaxAI> minimax_;
 
-  game::state::transition::StateTransition handleStateIndependentCommand(
+  [[nodiscard]] game::state::transition::StateTransition handleStateIndependentCommand(
       const game::state::transition::StateIndependentCommand& ) noexcept;
   void handleStateTransition( const game::state::transition::StateTransition& ) noexcept;
 
@@ -35,11 +35,11 @@ class Game : public game::IGame {
   void startBattle( const game::state::transition::RequestBattle& request );
 
  public:
-  Game( std::vector<std::shared_ptr<Player>>&& players, WorldMap&& ) noexcept;
+  [[nodiscard]] Game( std::vector<std::shared_ptr<Player>>&& players, WorldMap&& ) noexcept;
   // TODO add to constructor functionality which initializes preset players
 
   [[nodiscard]] std::vector<game::state::transition::UserCommand> legalCommands() const noexcept;
-  void applyCommand( const game::state::transition::UserCommand& command );
+  void applyCommand( const game::state::transition::UserCommand& command ) noexcept;
   [[nodiscard]] bool isLegalCommand( const game::state::transition::UserCommand& command ) const noexcept;
 
   [[nodiscard]] const game::Context& getContext() const noexcept;

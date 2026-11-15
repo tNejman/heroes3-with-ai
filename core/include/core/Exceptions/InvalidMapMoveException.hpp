@@ -14,12 +14,13 @@ class InvalidMapMoveException : public std::exception {
   std::string message_;
 
  public:
-  InvalidMapMoveException( std::string msg ) : message_( std::move( msg ) ) {
+  [[nodiscard]] constexpr InvalidMapMoveException( std::string msg ) noexcept : message_( std::move( msg ) ) {
   }
-  InvalidMapMoveException( std::string msg, CoordPair coords ) : message_( std::format( "{}, {}", msg, coords ) ) {
+  [[nodiscard]] InvalidMapMoveException( std::string msg, CoordPair coords ) noexcept
+      : message_( std::format( "{}, {}", msg, coords ) ) {
   }
 
-  [[nodiscard]] const char* what() const noexcept override {
+  [[nodiscard]] constexpr const char* what() const noexcept override {
     return message_.c_str();
   }
 };

@@ -22,7 +22,7 @@ class RVisitor : public IRVisitor {
   std::reference_wrapper<const game::Context> context_;
 
  public:
-  RVisitor( sf::RenderTexture& target_render_texture, const game::Context& context )
+  [[nodiscard]] constexpr RVisitor( sf::RenderTexture& target_render_texture, const game::Context& context ) noexcept
       : target_render_texture_( target_render_texture ), context_( context ) {
   }
 

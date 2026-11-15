@@ -16,7 +16,7 @@ class StateStack {
   std::vector<std::unique_ptr<state::IState>> buf_;
 
  public:
-  StateStack();
+  [[nodiscard]] StateStack() noexcept;
 
   [[nodiscard]] const state::IState& nth( int i ) const noexcept;
   [[nodiscard]] state::IState& nth( int i ) noexcept;

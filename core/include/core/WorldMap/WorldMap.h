@@ -45,8 +45,9 @@ class WorldMap {
 
  public:
   WorldMap() = delete;
-  WorldMap( const WorldMapGrid<int>& new_grid ) noexcept;
-  WorldMap( const WorldMapGrid<int>& new_grid, const std::vector<std::shared_ptr<OverworldObstacle>>& ) noexcept;
+  [[nodiscard]] WorldMap( const WorldMapGrid<int>& new_grid ) noexcept;
+  [[nodiscard]] WorldMap( const WorldMapGrid<int>& new_grid,
+                          const std::vector<std::shared_ptr<OverworldObstacle>>& ) noexcept;
 
   [[nodiscard]] static bool areCoordsInBounds( CoordPair coords ) noexcept;
 

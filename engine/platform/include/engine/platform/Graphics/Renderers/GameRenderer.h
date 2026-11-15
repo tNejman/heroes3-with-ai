@@ -15,6 +15,7 @@ class GameRenderer : public IRenderer<Game> {
   std::reference_wrapper<sf::RenderWindow> window_;
 
  public:
-  GameRenderer( sf::RenderWindow& window, sf::RenderTexture& target_render_texture, const Game& game ) noexcept;
-  void render() override;
+  [[nodiscard]] GameRenderer( sf::RenderWindow& window, sf::RenderTexture& target_render_texture,
+                              const Game& game ) noexcept;
+  void render() noexcept override;
 };

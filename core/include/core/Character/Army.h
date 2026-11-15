@@ -41,6 +41,8 @@ class Army {
   WarMachineArr war_machines_;
 
  public:
+  [[nodiscard]] constexpr Army() noexcept = default;
+
   [[nodiscard]] int getCurrentPartySize() const noexcept;
   [[nodiscard]] const Party& getParty() const noexcept;
   [[nodiscard]] Party& getParty() noexcept;

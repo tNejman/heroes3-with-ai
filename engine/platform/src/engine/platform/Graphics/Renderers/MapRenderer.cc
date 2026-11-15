@@ -74,11 +74,12 @@ void MapRenderer::renderObject( int x, int y ) const noexcept {
 }
 
 /* === @PUBLIC === */
-MapRenderer::MapRenderer( sf::RenderTexture& target_render_texture, const WorldMap& object, CoordPair center_coords )
+MapRenderer::MapRenderer( sf::RenderTexture& target_render_texture, const WorldMap& object,
+                          CoordPair center_coords ) noexcept
     : IRenderer( target_render_texture, object ), center_coords_( center_coords ) {
 }
 
-void MapRenderer::render() {
+void MapRenderer::render() noexcept {
   renderGridWithFun( &MapRenderer::renderBackgroundTile );
   renderGridWithFun( &MapRenderer::renderObject );
 }

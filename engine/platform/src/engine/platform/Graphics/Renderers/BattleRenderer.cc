@@ -190,7 +190,7 @@ BattleRenderer::BattleRenderer( sf::RenderTexture& target_render_texture, const 
     : IRenderer<Battle>( target_render_texture, battle ) {
 }
 
-void BattleRenderer::render() {
+void BattleRenderer::render() noexcept {
   renderBackground();
   renderCharacters();
   renderGrid();

@@ -7,7 +7,7 @@
 
 #include "core/MapObject/MapObject.h"
 
-Building::Building( CoordPair coords, std::string name ) : MapObject( coords ), name_( std::move( name ) ) {
+Building::Building( CoordPair coords, std::string name ) noexcept : MapObject( coords ), name_( std::move( name ) ) {
 }
 
 std::string Building::getName() const {

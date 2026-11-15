@@ -50,10 +50,10 @@ class CharacterLoader : public ILoader<Character, CharacterSaveContainer> {
   CharacterDataLoadMode mode_ = CharacterDataLoadMode::NONE;
   void resetCounters() override;
   void moveWordToContainer( const int word ) override;
-  std::shared_ptr<Character> getObjectFromContainer() override;
+  [[nodiscard]] std::shared_ptr<Character> getObjectFromContainer() override;
 
   void incrementCounters();
-  bool verifySaveMarker( const int word );
+  [[nodiscard]] bool verifySaveMarker( const int word );
   void loadName( const int word );
   void loadCoords( const int word );
   void loadAlive( const int word );

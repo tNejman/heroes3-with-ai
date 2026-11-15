@@ -16,7 +16,7 @@ GameRenderer::GameRenderer( sf::RenderWindow& window, sf::RenderTexture& target_
     : IRenderer<Game>( target_render_texture, game ), window_( window ) {
 }
 
-void GameRenderer::render() {
+void GameRenderer::render() noexcept {
   window_.get().clear( sf::Color::Black );
   target_render_texture_.get().clear( sf::Color::Black );
 

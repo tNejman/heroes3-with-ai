@@ -19,5 +19,5 @@ class CharacterSaver : public ISaver {
   void doSave( std::ofstream& out ) const override;
 
  public:
-  CharacterSaver( const std::string&& path, std::unique_ptr<const Character> character );
+  [[nodiscard]] CharacterSaver( const std::string&& path, std::unique_ptr<const Character> character );
 };

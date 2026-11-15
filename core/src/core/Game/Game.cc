@@ -126,7 +126,7 @@ Game::Game( std::vector<std::shared_ptr<Player>>&& players, WorldMap&& world_map
 [[nodiscard]] std::vector<game::state::transition::UserCommand> Game::legalCommands() const noexcept {
   return this->getStateStack().top().legalCommands();
 }
-void Game::applyCommand( const game::state::transition::UserCommand& command ) {
+void Game::applyCommand( const game::state::transition::UserCommand& command ) noexcept {
   incrementTickSinceStart();
 
   game::state::transition::StateTransition transition = [&]() -> game::state::transition::StateTransition {

@@ -20,7 +20,7 @@ class StateOverworld : public state::IState {
   WorldMap map_;
 
   struct CtorKey {
-    explicit CtorKey() = default;
+    [[nodiscard]] constexpr explicit CtorKey() noexcept = default;
   };
 
  public:
@@ -28,7 +28,7 @@ class StateOverworld : public state::IState {
    * @brief Construct a new State Overworld object
    * @note std::make_unique requires public ctor; key is to forbid creation other than through create methods
    */
-  explicit StateOverworld( CtorKey, WorldMap&& world_map ) noexcept;
+  [[nodiscard]] explicit StateOverworld( CtorKey, WorldMap&& world_map ) noexcept;
 
   [[nodiscard]] static std::unique_ptr<IState> createUniqueptr( WorldMap&& world_map ) noexcept;
 

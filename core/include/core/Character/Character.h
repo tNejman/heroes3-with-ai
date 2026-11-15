@@ -60,22 +60,23 @@ class Character : public MapObject, public visitor::Visitable<Character, IPrinta
   // friend class CharacterSaver;
   Character() = delete;
   Character( const Character& ) = delete;
-  Character( Character&& ) = default;
-  Character( int id, CoordPair coords, character::Type type, std::string name, bool is_user,
-             character::Stats stats ) noexcept;
-  ~Character() override = default;
+  [[nodiscard]] Character( Character&& ) noexcept = default;
+  [[nodiscard]] Character( int id, CoordPair coords, character::Type type, std::string name, bool is_user,
+                           character::Stats stats ) noexcept;
+  ~Character() noexcept override = default;
   Character& operator=( const Character& ) = delete;
   Character& operator=( Character&& ) = delete;
 
+  [[nodiscard]] const Character* asCharacter() const noexcept override;
   [[nodiscard]] Character* asCharacter() noexcept override;
 
   [[nodiscard]] int getId() const noexcept;
-  [[nodiscard]] CharacterMoveDirection getOrientation() const;
-  void setOrientation( CharacterMoveDirection new_orientation );
-  [[nodiscard]] character::Type getType() const;
-  [[nodiscard]] const std::string& getName() const;
+  [[nodiscard]] CharacterMoveDirection getOrientation() const noexcept;
+  void setOrientation( CharacterMoveDirection new_orientation ) noexcept;
+  [[nodiscard]] character::Type getType() const noexcept;
+  [[nodiscard]] const std::string& getName() const noexcept;
 
-  [[nodiscard]] bool isUser() const;
+  [[nodiscard]] bool isUser() const noexcept;
 
   [[nodiscard]] const character::Stats& stats() const noexcept;
   [[nodiscard]] character::Stats& stats() noexcept;
