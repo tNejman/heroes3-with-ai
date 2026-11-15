@@ -11,7 +11,7 @@
 class Character;
 
 // NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
-class MapObject : public IPrintable {
+class MapObject : public virtual IPrintable {
  protected:
   CoordPair coords_;     // NOLINT(misc-non-private-member-variables-in-classes,
                          // cppcoreguidelines-non-private-member-variables-in-classes)

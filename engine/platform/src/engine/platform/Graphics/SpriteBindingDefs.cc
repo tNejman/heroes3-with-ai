@@ -5,6 +5,7 @@
 #include <array>
 #include <magic_enum/magic_enum.hpp>
 #include <numeric>
+#include <string>
 #include <utility>
 #include <variant>
 
@@ -23,6 +24,8 @@
 #include "engine/model/IGraphics/SpriteBinding.h"
 #include "engine/platform/Graphics/GraphicsHelperFunctions.hpp"
 #include "engine/platform/Graphics/GraphicsLib.h"
+
+static const inline std::string SPRITE_ROOT_DIR = "assets/sprites";
 
 [[nodiscard]] TextureSource SpriteBinding<HexagonType, game::StateBattle>::source( HexagonType hexagon_type ) noexcept {
   static TextureSource texture_source{ .path_prefix_ = SPRITE_ROOT_DIR + "/battle/aux/" };
