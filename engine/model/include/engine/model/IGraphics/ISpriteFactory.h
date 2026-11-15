@@ -7,6 +7,28 @@
 
 enum class HexagonType : char { EMPTY, ATTACK, MOVE, IN_ACTION };
 
+namespace sprite_factory_detail {
+
+template <typename Object, typename GlobalState>
+concept BindingVisible =
+    sprite_binding_detail::Specialized<Object, GlobalState> || sprite_binding_detail::Specialized<Object, game::IState>;
+
+template <typename Object, typename GlobalState>
+concept BindingMissing = !BindingVisible<Object, GlobalState>;
+
+template <typename Object, typename GlobalState, typename... Params>
+concept SourceMismatch = BindingVisible<Object, GlobalState> && !SpriteBound<Object, GlobalState, Params...>;
+
+}  // namespace sprite_factory_detail
+
+// Deleted overloads below exist only to report a targeted error at the call site.
+#define SPRITE_FACTORY_MSG_MISSING                                                                              \
+  "no SpriteBinding<Object, GlobalState> (nor <Object, IState>) specialization is visible in this translation " \
+  "unit. #include \"engine/platform/Graphics/SpriteBindingDefs.h\" in the calling file."
+#define SPRITE_FACTORY_MSG_MISMATCH                                                                          \
+  "SpriteBinding is specialized, but no source() overload accepts ( const Object&, Params... ) and returns " \
+  "TextureSource. GlobalState must derive from game::IState and every Param must be an enum."
+
 class SpriteFactory {
  private:
  public:
@@ -22,6 +44,22 @@ class SpriteFactory {
   [[nodiscard]] static constexpr TextureSource source( const Object& object, Params... params ) noexcept {
     return ResolvedSpriteBinding<Object, GlobalState>::source( object, params... );
   }
+
+  template <typename Object, typename GlobalState = game::IState, typename... Params>
+  requires sprite_factory_detail::BindingMissing<Object, GlobalState>
+  static TextureSource source( const Object&, Params... ) = delete ( SPRITE_FACTORY_MSG_MISSING );
+
+  template <typename Object, typename GlobalState = game::IState, typename... Params>
+  requires sprite_factory_detail::SourceMismatch<Object, GlobalState, Params...>
+  static TextureSource source( const Object&, Params... ) = delete ( SPRITE_FACTORY_MSG_MISMATCH );
+
+  template <typename Object, typename GlobalState = game::IState, typename... Params>
+  requires sprite_factory_detail::BindingMissing<Object, GlobalState>
+  static sf::Sprite make( const Object&, Params... ) = delete ( SPRITE_FACTORY_MSG_MISSING );
+
+  template <typename Object, typename GlobalState = game::IState, typename... Params>
+  requires sprite_factory_detail::SourceMismatch<Object, GlobalState, Params...>
+  static sf::Sprite make( const Object&, Params... ) = delete ( SPRITE_FACTORY_MSG_MISMATCH );
 
   template <typename Object, typename GlobalState = game::IState, typename... Params>
   requires SpriteBound<Object, GlobalState, Params...>
@@ -41,3 +79,6 @@ class SpriteFactory {
 
   static void flipSpriteHorizontally( sf::Sprite& ) noexcept;
 };
+
+#undef SPRITE_FACTORY_MSG_MISSING
+#undef SPRITE_FACTORY_MSG_MISMATCH

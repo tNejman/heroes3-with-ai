@@ -8,7 +8,7 @@ template <typename T>
 class VisitorFor {  // NOLINT(cppcoreguidelines-special-member-functions)
  public:
   virtual ~VisitorFor() = default;
-  virtual void visit( const T& node ) noexcept = 0;
+  virtual void visit( const T& ) noexcept = 0;
 };
 
 template <typename Derived, typename Base, typename... Ts>
@@ -30,18 +30,19 @@ class VisitorImpl<Derived, Base> : public Base {
 };
 
 template <typename DerivedFromThis, typename Base, typename T, typename... Ts>
-requires hasMethod_c<DerivedFromThis, "handleVisit">
 class VisitorImpl<DerivedFromThis, Base, T, Ts...> : public VisitorImpl<DerivedFromThis, Base, Ts...> {
  public:
   using VisitorImpl<DerivedFromThis, Base, Ts...>::visit;
 
   void visit( const T& t ) noexcept override {
-    this->handleVisit( t );
+    // static_assert( hasMethod_c<DerivedFromThis, "handleVisit", void( const T& ) noexcept> );
+
+    static_cast<DerivedFromThis*>( this )->handleVisit( t );
   }
 };
 
 template <typename DerivedFromThis, typename CommonInterface, typename CommonVisitor>
-class Visitable : public CommonInterface {
+class Visitable : public virtual CommonInterface {
  public:
   void accept( CommonVisitor& visitor ) const noexcept override {
     visitor.visit( static_cast<const DerivedFromThis&>( *this ) );
