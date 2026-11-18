@@ -12,7 +12,8 @@ class InputHandler {
  private:
   static inline bool was_input_just_processed_ = false;
 
-  [[nodiscard]] static CoordPair calculateNewCharacterPosition( CoordPair old_coords, CharacterMoveDirection direction ) noexcept;
+  [[nodiscard]] static CoordPair calculateNewCharacterPosition( CoordPair old_coords,
+                                                                CharacterMoveDirection direction ) noexcept;
 
   [[nodiscard]] static game::state::transition::UserCommand processMouseInput( const sf::Event&, const Game&,
                                                                                int window_scale ) noexcept;
