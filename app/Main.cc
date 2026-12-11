@@ -16,6 +16,7 @@
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Window/Window.hpp>
 #include <SFML/Window/WindowEnums.hpp>
+#include <engine/model/IGraphics/Widgets/ISlider.hpp>
 #include <memory>
 #include <optional>
 #include <string>
@@ -33,8 +34,9 @@
 #include "core/Unit/Faction.hpp"
 #include "core/Unit/UnitStack.h"
 #include "core/Unit/UnitsLib.h"
+#include "engine/model/IGraphics/Widgets/ISlider.hpp"
+#include "engine/platform/Graphics/SpriteFactory.h"
 #include "engine/platform/LoadAndSaveTools/MapLoader.h"
-
 
 constexpr inline int FRAMES_PER_SECOND = 30;
 
@@ -112,16 +114,16 @@ std::vector<std::shared_ptr<Player>> producePresetPlayers() noexcept {
   return players;
 }
 
-void generateNoise() {
-  FastNoiseLite noise{ 1337 };                                  // seed
-  noise.SetNoiseType( FastNoiseLite::NoiseType_OpenSimplex2 );  // or NoiseType_OpenSimplex2S (smoother, slower)
-  noise.SetFractalType( FastNoiseLite::FractalType_FBm );       // turns on fBm
-  noise.SetFrequency( 0.005f );                                 // feature size: lower = bigger hills (default 0.01)
-  noise.SetFractalOctaves( 6 );                                 // detail layers (default 3)
-  noise.SetFractalLacunarity( 2.0f );                           // frequency multiplier per layer (default 2.0)
-  noise.SetFractalGain( 0.5f );                                 // amplitude multiplier per layer (default 0.5)
-  float value = noise.GetNoise( x, y );  // returns roughly -1..1; same x, y, seed always gives the same value
-}
+// void generateNoise() {
+//   FastNoiseLite noise{ 1337 };                                  // seed
+//   noise.SetNoiseType( FastNoiseLite::NoiseType_OpenSimplex2 );  // or NoiseType_OpenSimplex2S (smoother, slower)
+//   noise.SetFractalType( FastNoiseLite::FractalType_FBm );       // turns on fBm
+//   noise.SetFrequency( 0.005f );                                 // feature size: lower = bigger hills (default 0.01)
+//   noise.SetFractalOctaves( 6 );                                 // detail layers (default 3)
+//   noise.SetFractalLacunarity( 2.0f );                           // frequency multiplier per layer (default 2.0)
+//   noise.SetFractalGain( 0.5f );                                 // amplitude multiplier per layer (default 0.5)
+//   float value = noise.GetNoise( x, y );  // returns roughly -1..1; same x, y, seed always gives the same value
+// }
 
 }  // namespace
 
@@ -175,6 +177,10 @@ int main() {
     }
     game.applyCommand( command );
     GameRenderer{ window, target, game }.render();
+    // for ( const auto& sprite : SpriteFactory::getSpriteFromBinding( slider ) ) {
+    //   window.draw( sprite );
+    // }
+    // window.display();
   }
 };
 

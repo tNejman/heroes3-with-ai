@@ -4,10 +4,14 @@
 #include <SFML/Graphics/RenderTexture.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
+#include <SFML/System/Vector2.hpp>
 #include <SFML/Window/Window.hpp>
 
 #include "core/Game/Game.h"
+#include "engine/model/IGraphics/Visitor.h"
+#include "engine/model/IGraphics/Widgets/ISlider.hpp"
 #include "engine/platform/Graphics/RVisitor.h"
+#include "engine/platform/Graphics/SpriteFactory.h"
 #include "engine/platform/Graphics/Renderers/IRenderer.hpp"
 
 GameRenderer::GameRenderer( sf::RenderWindow& window, sf::RenderTexture& target_render_texture,
@@ -16,11 +20,16 @@ GameRenderer::GameRenderer( sf::RenderWindow& window, sf::RenderTexture& target_
 }
 
 void GameRenderer::render() {
+  constexpr static Slider SLIDER{ "my slider", { { 0, 0 }, { 100, 50 } }, 1, 0.0, 100.0, 1.0, 0.0 };
+
   window_.get().clear( sf::Color::Black );
   target_render_texture_.get().clear( sf::Color::Black );
 
   RVisitor state_visitor{ target_render_texture_, object_.get().getContext() };
   object_.get().getState().accept( state_visitor );
+  for ( const sf::Sprite& sprite : SpriteFactory::getSpriteFromBinding( SLIDER ) ) {
+    target_render_texture_.get().draw( sprite );
+  }
 
   target_render_texture_.get().display();
 

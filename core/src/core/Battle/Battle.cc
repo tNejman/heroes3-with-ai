@@ -129,23 +129,22 @@ void Battle::nextRound() {
 
 /* === @PUBLIC === */
 
-Battle::Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background )
+Battle::Battle( Character* attacker, Character* defender, Terrain background )
     : state_( battle::State::MOVING ),
       battlefield_( std::make_shared<BattleField>( background ) ),
-      attacker_( std::move( attacker ) ),
-      defender_( std::move( defender ) ),
+      attacker_( attacker ),
+      defender_( defender ),
       attacker_threw_spell_( false ),
       defender_threw_spell_( false ) {
   round_queue_.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
   setAttackingArmy();
   setDefendingArmy();
   nextUnit();
-  assert( attacker_.get() != defender_.get() );
+  assert( attacker_ != defender_ );
 };
 
-Battle::Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
-                bool is_minimax )
-    : Battle( std::move( attacker ), std::move( defender ), background ) {
+Battle::Battle( Character* attacker, Character* defender, Terrain background, bool is_minimax )
+    : Battle( attacker, defender, background ) {
   is_minimax_ = is_minimax;
 }
 
@@ -166,7 +165,7 @@ bool Battle::setUnit( UnitStack& unit_stack, CoordPair new_coords ) {
 bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
   bool attacker = isSameArmy( unit_stack_to_kill, getAttackingArmy()[0] );
 
-  std::shared_ptr<Character> character = ( attacker ) ? attacker_ : defender_;
+  Character* character = ( attacker ) ? attacker_ : defender_;
 
   std::for_each(
       character->army().getParty().begin(), character->army().getParty().end(), [&]( std::optional<UnitStack>& unit ) {
@@ -285,11 +284,11 @@ std::shared_ptr<BattleField> Battle::getBattlefield() noexcept {
   return battlefield_;
 }
 
-std::shared_ptr<Character> Battle::getAttacker() const {
+Character* Battle::getAttacker() const {
   return attacker_;
 }
 
-std::shared_ptr<Character> Battle::getDefender() const {
+Character* Battle::getDefender() const {
   return defender_;
 }
 
@@ -443,47 +442,48 @@ void Battle::forcePlaceUnitStack( UnitStack& unit_stack, CoordPair new_coords ) 
 }
 
 std::shared_ptr<Battle> Battle::copy() {
-  auto attacker_copy = this->attacker_->copy();
-  auto defender_copy = this->defender_->copy();
-  std::shared_ptr<Battle> copy =
-      std::make_shared<Battle>( attacker_copy, defender_copy, battlefield_->getBackground(), true );
-
-  auto units_in_battle_old = this->getUnitsInBattle();
-  auto units_in_battle_new = copy->getUnitsInBattle();
-  assert( units_in_battle_old.size() == units_in_battle_new.size() );
-
-  copy->forceUnplaceUnitStacks();
-  copy->round_queue_.clear();
-
-  for ( uint32_t i = 0; i < units_in_battle_new.size(); ++i ) {
-    // new_coords from old units because old battle holds correct coordinates
-    CoordPair new_coords = units_in_battle_old[i].get().getCoordsInBattle();
-    UnitStack& unit_stack_new = units_in_battle_new[i];
-    copy->forcePlaceUnitStack( unit_stack_new, new_coords );
-
-    const UnitStack& unit_stack_old = units_in_battle_old[i];
-    if ( &unit_stack_old == this->unit_in_action_ ) {
-      copy->unit_in_action_ = &( unit_stack_new );
-    }
-  }
-  auto& round_queue_old = this->round_queue_;
-  auto& round_queue_new = copy->round_queue_;
-
-  for ( const auto& i : round_queue_old ) {
-    for ( uint32_t j = 0; j < units_in_battle_old.size(); ++j ) {
-      if ( &i == &( units_in_battle_old[j] ) ) {
-        round_queue_new.push_back( units_in_battle_new[j] );
-      }
-    }
-  }
-
-  // Deep copy possible_moves_
-  copy->possible_moves_.clear();
-  // Copy primitive and enum members
-  copy->round_counter_ = round_counter_;
-  copy->attacker_threw_spell_ = attacker_threw_spell_;
-  copy->defender_threw_spell_ = defender_threw_spell_;
-  copy->state_ = state_;
-
-  return copy;
+  err::abort( "Battle::copy is broken: Battle holds raw Character*, copied Characters have no owner\n" );
+  // auto attacker_copy = this->attacker_->copy();
+  // auto defender_copy = this->defender_->copy();
+  // std::shared_ptr<Battle> copy =
+  //     std::make_shared<Battle>( attacker_copy, defender_copy, battlefield_->getBackground(), true );
+  //
+  // auto units_in_battle_old = this->getUnitsInBattle();
+  // auto units_in_battle_new = copy->getUnitsInBattle();
+  // assert( units_in_battle_old.size() == units_in_battle_new.size() );
+  //
+  // copy->forceUnplaceUnitStacks();
+  // copy->round_queue_.clear();
+  //
+  // for ( uint32_t i = 0; i < units_in_battle_new.size(); ++i ) {
+  //   // new_coords from old units because old battle holds correct coordinates
+  //   CoordPair new_coords = units_in_battle_old[i].get().getCoordsInBattle();
+  //   UnitStack& unit_stack_new = units_in_battle_new[i];
+  //   copy->forcePlaceUnitStack( unit_stack_new, new_coords );
+  //
+  //   const UnitStack& unit_stack_old = units_in_battle_old[i];
+  //   if ( &unit_stack_old == this->unit_in_action_ ) {
+  //     copy->unit_in_action_ = &( unit_stack_new );
+  //   }
+  // }
+  // auto& round_queue_old = this->round_queue_;
+  // auto& round_queue_new = copy->round_queue_;
+  //
+  // for ( const auto& i : round_queue_old ) {
+  //   for ( uint32_t j = 0; j < units_in_battle_old.size(); ++j ) {
+  //     if ( &i == &( units_in_battle_old[j] ) ) {
+  //       round_queue_new.push_back( units_in_battle_new[j] );
+  //     }
+  //   }
+  // }
+  //
+  // // Deep copy possible_moves_
+  // copy->possible_moves_.clear();
+  // // Copy primitive and enum members
+  // copy->round_counter_ = round_counter_;
+  // copy->attacker_threw_spell_ = attacker_threw_spell_;
+  // copy->defender_threw_spell_ = defender_threw_spell_;
+  // copy->state_ = state_;
+  //
+  // return copy;
 }

@@ -27,7 +27,7 @@ class StateBattle : public game::StateOf<BattleCommand, BattleSystemCommand> {
   // StateTransition handleDefend( const Defend & ) noexcept;
 
  public:
-  StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
+  StateBattle( Character* attacker, Character* defender, Terrain background );
 
   [[nodiscard]] std::vector<UserCommand> legalCommands() const noexcept override;
   [[nodiscard]] game::StateTransition applyCommand( const UserCommand &, game::Context & ) noexcept override;

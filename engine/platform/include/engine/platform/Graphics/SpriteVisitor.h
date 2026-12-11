@@ -9,6 +9,7 @@
 
 #include <SFML/Graphics/Sprite.hpp>
 #include <optional>
+#include <vector>
 
 #include "core/Artifact/Artifact.h"
 #include "core/Battle/Battle.h"
@@ -19,10 +20,10 @@
 #include "core/WorldMap/OverworldObstacle.h"
 #include "engine/model/IGraphics/Visitor.h"
 
-
 class SpriteVisitor : public Visitor {
  private:
   std::optional<sf::Sprite> sprite_;
+  std::vector<sf::Sprite> sprites_;
 
  public:
   void visit( const Artifact& e ) override;
@@ -33,6 +34,8 @@ class SpriteVisitor : public Visitor {
   void visit( const OverworldObstacle& e ) override;
   void visit( const Building& e ) override;
   void visit( const UnitStack& e ) override;
+  void visit( const Slider& e ) override;
 
   sf::Sprite extractSprite() noexcept;
+  std::vector<sf::Sprite> extractSprites() noexcept;
 };

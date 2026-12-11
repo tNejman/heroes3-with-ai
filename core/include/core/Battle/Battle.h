@@ -41,8 +41,8 @@ class Battle : public std::enable_shared_from_this<Battle> {
  private:
   battle::State state_ = battle::State::PREPPING;
   std::shared_ptr<BattleField> battlefield_;
-  std::shared_ptr<Character> attacker_;
-  std::shared_ptr<Character> defender_;
+  Character* attacker_;
+  Character* defender_;
   int round_counter_ = 0;
   bool attacker_threw_spell_;
   bool defender_threw_spell_;
@@ -65,9 +65,8 @@ class Battle : public std::enable_shared_from_this<Battle> {
 
  public:
   friend MoveFactory;
-  Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
-  Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
-          bool is_minimax );
+  Battle( Character* attacker, Character* defender, Terrain background );
+  Battle( Character* attacker, Character* defender, Terrain background, bool is_minimax );
   Battle( const Battle& ) = delete;
   Battle( Battle&& ) = delete;
 
@@ -83,8 +82,8 @@ class Battle : public std::enable_shared_from_this<Battle> {
 
   [[nodiscard]] std::shared_ptr<BattleField> getBattlefield() const noexcept;
   [[nodiscard]] std::shared_ptr<BattleField> getBattlefield() noexcept;
-  [[nodiscard]] std::shared_ptr<Character> getAttacker() const;
-  [[nodiscard]] std::shared_ptr<Character> getDefender() const;
+  [[nodiscard]] Character* getAttacker() const;
+  [[nodiscard]] Character* getDefender() const;
   [[nodiscard]] int getRoundCounter() const;
   [[nodiscard]] const UnitStack* getUnitFromCoords( CoordPair coords ) const noexcept;
   [[nodiscard]] UnitStack* getUnitFromCoords( CoordPair coords ) noexcept;

@@ -35,7 +35,7 @@ class MapLoader : public ILoader<WorldMap, WorldMapGrid<int>> {
   void moveWordToContainer( int word ) override;
   [[nodiscard]] WorldMap getObjectFromContainer() override;
 
-  [[nodiscard]] static std::vector<std::shared_ptr<OverworldObstacle>> generateObstacles();
+  [[nodiscard]] static std::vector<std::unique_ptr<OverworldObstacle>> generateObstacles() noexcept;
 
  public:
 };

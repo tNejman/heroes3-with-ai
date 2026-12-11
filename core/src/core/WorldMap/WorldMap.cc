@@ -28,7 +28,7 @@ void WorldMap::loadBackground( const WorldMapGrid<int>& new_grid ) noexcept {
   }
 }
 
-void WorldMap::loadObstacles( std::vector<std::unique_ptr<OverworldObstacle>>& obstacles ) noexcept {
+void WorldMap::loadObstacles( std::vector<std::unique_ptr<OverworldObstacle>>&& obstacles ) noexcept {
   obstacles_ = std::move( obstacles );
 
   for ( auto& obstacle : obstacles_ ) {
@@ -46,9 +46,9 @@ WorldMap::WorldMap( const WorldMapGrid<int>& new_grid ) noexcept {
 }
 
 WorldMap::WorldMap( const WorldMapGrid<int>& new_grid,
-                    const std::vector<std::shared_ptr<OverworldObstacle>>& new_obstacles ) noexcept
+                    std::vector<std::unique_ptr<OverworldObstacle>>&& new_obstacles ) noexcept
     : WorldMap( new_grid ) {
-  loadObstacles( new_obstacles );
+  loadObstacles( std::move( new_obstacles ) );
 }
 
 bool WorldMap::areCoordsInBounds( CoordPair coords ) noexcept {

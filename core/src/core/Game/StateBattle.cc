@@ -178,9 +178,8 @@ game::StateTransition game::StateBattle::handleWait() noexcept {
 
 /* === @PUBLIC === */
 
-game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
-                                Terrain background )
-    : battle_( std::move( attacker ), std::move( defender ), background ) {
+game::StateBattle::StateBattle( Character* attacker, Character* defender, Terrain background )
+    : battle_( attacker, defender, background ) {
 }
 
 [[nodiscard]] std::vector<UserCommand> game::StateBattle::legalCommands() const noexcept {
