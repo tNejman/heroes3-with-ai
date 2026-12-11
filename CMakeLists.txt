@@ -17,7 +17,7 @@ message(STATUS "Build type is: ${CMAKE_BUILD_TYPE}")
 option(CODE_COVERAGE "code coverage" ON)
 
 # @TODO uncomment when clang-tidy is ready
-# find_program(CLANG_TIDY_EXE NAMES clang-tidy) 
+# find_program(CLANG_TIDY_EXE NAMES clang-tidy)
 # set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXE}" --use-color) #  --fix-errors
 
 include(FetchContent)
@@ -58,41 +58,41 @@ set(CMAKE_SUPPRESS_DEVELOPER_ERRORS ON CACHE BOOL "" FORCE)
 set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS ON CACHE BOOL "" FORCE)
 
 if (DEFINED CMAKE_CXX_CLANG_TIDY)
-  set(_saved_clang_tidy "${CMAKE_CXX_CLANG_TIDY}")
-  set(CMAKE_CXX_CLANG_TIDY "")
+    set(_saved_clang_tidy "${CMAKE_CXX_CLANG_TIDY}")
+    set(CMAKE_CXX_CLANG_TIDY "")
 endif()
 foreach(dependency ${DEPENDENCIES})
     message(STATUS "Fetching ${dependency} dependency")
     FetchContent_MakeAvailable(${dependency})
 endforeach()
 if (DEFINED CMAKE_CXX_CLANG_TIDY)
-  set(CMAKE_CXX_CLANG_TIDY "${_saved_clang_tidy}")
+    set(CMAKE_CXX_CLANG_TIDY "${_saved_clang_tidy}")
 endif()
 
 set(CMAKE_SUPPRESS_DEVELOPER_ERRORS "${_prev_dev_err}" CACHE BOOL "" FORCE)
 set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS "${_prev_dev_warn}" CACHE BOOL "" FORCE)
 
-set(TOOLS
-  fetch_sprites.py
-  fetch_fonts.py
+set(FETCH_TOOLS
+    fetch_sprites.py
+    fetch_fonts.py
 )
 
 option(FETCH_ASSETS "Download sprites at configure time" ON)
 if(FETCH_ASSETS)
-    find_package(Python3 REQUIRED COMPONENTS Interpreter) 
-    foreach(tool ${TOOLS})
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    foreach(tool ${FETCH_TOOLS})
         message(STATUS "Fetching ${tool}")
 
         execute_process(
-            COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/${tool} ${CMAKE_SOURCE_DIR}
+            COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/config/${tool} ${CMAKE_SOURCE_DIR}
             RESULT_VARIABLE rc
         )
 
         if(NOT rc EQUAL 0)
-            message(FATAL_ERROR "fetch failed")
+            message(FATAL_ERROR "fetch failed ${tool}")
         endif()
     endforeach()
-    
+
 endif()
 
 set(ENGINE_MODEL_MODULES
@@ -124,18 +124,20 @@ set(CORE_MODULES
 add_compile_options(-freflection) # -fdiagnostics-all-candidates
 
 set(PRE_COMPILE_REQUIREMENTS
-    ${CMAKE_SOURCE_DIR}/tools/sort_and_clean_visitor_template.py
-    ${CMAKE_SOURCE_DIR}/tools/check_include_style.py
+    sort_and_clean_visitor_template
+    check_include_style
 )
 
-set(_pre_comile_req_commands)
+set(_pre_compile_req_commands)
 foreach(req ${PRE_COMPILE_REQUIREMENTS})
-    list(APPEND _pre_comile_req_commands COMMAND python3 ${req})
+    list(APPEND _pre_compile_req_commands COMMAND python3 -m tools.test.pre_compile.test_${req})
+    list(APPEND _pre_compile_req_commands COMMAND python3 -m tools.test.pre_compile.test_${req})
 endforeach()
-    
-add_custom_target(format_visitor_h ALL
-    ${_pre_comile_req_commands}
+
+add_custom_target(t_pre_compile_requirements ALL
+    ${_pre_compile_req_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
 )
 
 function(apply_compiler_flags target)
@@ -186,12 +188,12 @@ endforeach()
 foreach(module ${CORE_MODULES})
     add_subdirectory(core/src/core/${module})
     target_include_directories(${module} PUBLIC
-        ${CMAKE_SOURCE_DIR}/aux/include/ 
+        ${CMAKE_SOURCE_DIR}/aux/include/
         ${CMAKE_SOURCE_DIR}/engine/model/include/
-        ${CMAKE_SOURCE_DIR}/core/include/        
+        ${CMAKE_SOURCE_DIR}/core/include/
     )
 
-    add_dependencies(${module} format_visitor_h)
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 
@@ -203,8 +205,8 @@ foreach(module ${ENGINE_PLATFORM_MODULES})
     endif()
 
     target_include_directories(${module} PUBLIC
-        ${CMAKE_SOURCE_DIR}/aux/include/ 
-        ${CMAKE_SOURCE_DIR}/engine/model/include/   
+        ${CMAKE_SOURCE_DIR}/aux/include/
+        ${CMAKE_SOURCE_DIR}/engine/model/include/
         ${CMAKE_SOURCE_DIR}/core/include/
         ${CMAKE_SOURCE_DIR}/engine/platform/include/
     )
