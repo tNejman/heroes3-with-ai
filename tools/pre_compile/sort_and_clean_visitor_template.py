@@ -12,35 +12,36 @@ def findPatternAndLocationInLines(file_lines: List[str], rule: str) -> List[Tupl
 
 
 def getVisitorTemplateArgs(file_lines: List[str]) -> Tuple[List[str], int]:
-    rule: Final[str] = r"Visitor<.*>"
+    rule: Final[str] = r"Visitor<[^<>]*>"
     matches = findPatternAndLocationInLines(file_lines, rule)
-    assert(len(matches) == 1)
+    if len(matches) != 1:
+        raise ValueError(f"expected exactly one Visitor<...> line, found {len(matches)}")
     iter, loc = matches[0]
-    match = next(iter).group()      # "Visitor<T1, T2, T3...>;"
-    _, _, Ts = match.partition('<') # "Visitor", "<", "T1, T2, T2...>;"
-    Ts, _, _ = Ts.partition('>')    # "T1, T2, T3...", ">", ";"
-    types = Ts.split(", ")
+    match = next(iter).group()      # "Visitor<T1, T2, T3...>"
+    _, _, Ts = match.partition('<') # "Visitor", "<", "T1, T2, T2...>"
+    Ts, _, _ = Ts.partition('>')    # "T1, T2, T3...", ">", ""
+    types = [T.strip() for T in Ts.split(",") if T.strip()]
     return (types, loc)
+
+CLASS_DECLARATION_RULE: Final[str] = r"^class\s+(\w+)\s*;\s*$"
 
 def getClassDeclarations(file_lines: List[str]) -> List[Tuple[str, int]]:
     classes_and_lines = []
-    
-    rule: Final[str] = r"class .*;"
-    matches = findPatternAndLocationInLines(file_lines, rule)
-    for match_iter in matches:
-        iter, loc = match_iter
-        match = next(iter).group()           # "class T;"
-        _, _, Ts = match.partition("class ") # "", "class ", "T;"
-        Ts, _, _ = Ts.partition(";")         # "T", ";", ""
-        classes_and_lines.append((Ts, loc));
-       
+
+    regex = re.compile(CLASS_DECLARATION_RULE)
+    for line_num, line in enumerate(file_lines, start=1):
+        match = regex.match(line)
+        if match:
+            classes_and_lines.append((match.group(1), line_num))
+
     return classes_and_lines
 
 def removeClassDeclarations(file_lines: List[str]) -> List[str]:
     lines_cleaned = []
-    
+
+    regex = re.compile(CLASS_DECLARATION_RULE)
     for line in file_lines:
-        if not line.startswith("class"):
+        if not regex.match(line):
             lines_cleaned.append(line)
     
     return lines_cleaned
@@ -77,17 +78,20 @@ def main() -> int:
     lines = open(path).readlines()
     template_args, template_pos = getVisitorTemplateArgs(lines)
     class_decl = getClassDeclarations(lines)
-    first_decl_loc: int = class_decl[0][1]
-    
+    # without existing declarations, insert them right before the Visitor<...> line
+    first_decl_loc: int = class_decl[0][1] if class_decl else template_pos
+
     lines_no_class_decl = removeClassDeclarations(lines)
     sorted_and_unique_template_args = sortAndMakeUniqueTemplateArgs(template_args)
     lines_with_sroted_and_unique_class_decls = addClassDeclarations(lines_no_class_decl, sorted_and_unique_template_args, first_decl_loc)
-    
-    with open(path, "w") as file:
-        for line in lines_with_sroted_and_unique_class_decls:
-            file.write(line)
-        
+
+    # rewriting an unchanged header would bump its mtime and force a rebuild
+    if lines_with_sroted_and_unique_class_decls != lines:
+        with open(path, "w") as file:
+            for line in lines_with_sroted_and_unique_class_decls:
+                file.write(line)
+
     return 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
