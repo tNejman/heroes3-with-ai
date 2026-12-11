@@ -7,6 +7,8 @@
 #include <functional>
 #include <magic_enum/magic_enum.hpp>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "aux/Enum.hpp"
 #include "core/Artifact/ArtifactLib.h"
@@ -14,6 +16,7 @@
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitsLib.h"
 #include "core/WorldMap/OverworldObstacle.h"
+#include "engine/model/IGraphics/Visitor.h"
 
 enum class SpriteDomain : char { WORLD, BATTLE };
 
@@ -46,6 +49,10 @@ class SpriteFactory {  // NOLINT(cppcoreguidelines-special-member-functions)
 
   static void eraseCharactersTextureCornerMarkers( sf::Texture&, unsigned int width, unsigned int height ) noexcept;
   static void cleanupRawMagentaAndCyanTexture( sf::Texture& ) noexcept;
+
+  static const sf::Texture& getSliderBaseTexture( sf::IntRect location_and_size ) noexcept;
+  static std::pair<const sf::Texture&, const sf::Texture&> getSliderMinAndMaxTexture(
+      sf::IntRect location_and_size ) noexcept;
 
   [[nodiscard]] static sf::Sprite getSpriteFromBinding( HexagonType ) noexcept;
   [[nodiscard]] static sf::Sprite getSpriteFromBinding( artifact::Type ) noexcept;
@@ -87,6 +94,8 @@ class SpriteFactory {  // NOLINT(cppcoreguidelines-special-member-functions)
   [[nodiscard]] static inline sf::Sprite getSpriteFromBindingV( Tagged<Binding, D> binding ) noexcept;
 
   [[nodiscard]] inline static sf::Sprite getSpriteFromBindingV( UnitTypeV type ) noexcept;
+
+  [[nodiscard]] static std::vector<sf::Sprite> getSpriteFromBinding( const Slider& e ) noexcept;
 
   [[nodiscard]] static int getFootHeightForUnit( UnitTypeV type ) noexcept;
 };

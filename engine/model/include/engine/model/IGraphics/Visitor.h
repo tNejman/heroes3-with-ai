@@ -18,6 +18,7 @@ class Player;
 class UnitStack;
 class Battle;
 class OverworldObstacle;
+class Slider;
 
 class Visitor {  // NOLINT(cppcoreguidelines-special-member-functions)
  public:
@@ -30,4 +31,6 @@ class Visitor {  // NOLINT(cppcoreguidelines-special-member-functions)
   virtual void visit( const OverworldObstacle& ) = 0;
   virtual void visit( const Building& ) = 0;
   virtual void visit( const UnitStack& ) = 0;
+
+  virtual void visit( const Slider& ) = 0;
 };

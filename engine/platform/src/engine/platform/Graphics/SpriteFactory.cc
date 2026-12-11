@@ -7,17 +7,21 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/Vector2.hpp>
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <iostream>
 #include <magic_enum/magic_enum.hpp>
 #include <numeric>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "aux/DiscardReturn.hpp"
 #include "aux/Err.hpp"
@@ -28,6 +32,8 @@
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitsLib.h"
 #include "core/WorldMap/OverworldObstacle.h"
+#include "engine/model/IGraphics/Visitor.h"
+#include "engine/model/IGraphics/Widgets/ISlider.hpp"
 
 static const inline std::string SPRITE_ROOT_DIR = "assets/sprites";
 
@@ -76,6 +82,59 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
   }
 
   DISCARD_RETURN() texture.loadFromImage( image );
+}
+
+const sf::Texture& SpriteFactory::getSliderBaseTexture( sf::IntRect location_and_size ) noexcept {
+  static std::vector<std::pair<sf::Vector2i, sf::Texture>> cache;
+
+  if ( auto it = std::ranges::find_if(
+           cache,
+           [&]( const std::pair<sf::Vector2i, sf::Texture>& pair ) { return pair.first == location_and_size.size; } );
+       it != cache.end() ) {
+    return it->second;
+  }
+
+  const auto x_size_t = static_cast<size_t>( location_and_size.size.x );
+  const auto y_size_t = static_cast<size_t>( location_and_size.size.y );
+
+  auto paint_pixel = [&]( std::span<uint8_t, 4> pixel, sf::Color color ) -> void {
+    pixel[0] = color.r;
+    pixel[1] = color.g;
+    pixel[2] = color.b;
+    pixel[3] = color.a;
+  };
+
+  std::vector<uint8_t> pixels( x_size_t * y_size_t * 4 );
+
+  for ( size_t y = 0; y < y_size_t; ++y ) {
+    for ( size_t x = 0; x < x_size_t; ++x ) {
+      const bool is_outline = y == 0 || y == y_size_t - 1 || x == 0 || x == x_size_t - 1;
+      const size_t i = ( ( y * x_size_t ) + x ) * 4;
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+      paint_pixel( std::span<uint8_t, 4>{ pixels.data() + i, 4 }, is_outline ? sf::Color::Black : sf::Color::White );
+    }
+  }
+
+  sf::Texture texture{ static_cast<sf::Vector2u>( location_and_size.size ) };
+  texture.update( pixels.data() );
+  cache.emplace_back( location_and_size.size, std::move( texture ) );
+  return cache.back().second;
+}
+
+std::pair<const sf::Texture&, const sf::Texture&> SpriteFactory::getSliderMinAndMaxTexture(
+    sf::IntRect location_and_size ) noexcept {
+  static std::vector<std::pair<sf::Vector2i, std::pair<sf::Texture, sf::Texture>>> cache;
+
+  if ( auto it = std::ranges::find_if( cache,
+                                       [&]( const std::pair<sf::Vector2i, std::pair<sf::Texture, sf::Texture>>& pair ) {
+                                         return pair.first == location_and_size.size;
+                                       } );
+       it != cache.end() ) {
+    return it->second;
+  }
+
+  err::abort( "@TODO" );
+  // return {};
 }
 
 /* === @PUBLIC === */
@@ -239,7 +298,7 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
       case character::Type::FIRE_HERO: return 16;
       case character::Type::BLACK_HERO_WHITE_HORSE: return 9;
     }
-  err::abort( "requested rendering an unknown character::Type" );
+    err::abort( "requested rendering an unknown character::Type" );
   }();
 
   sf::Vector2<int> sprite_local_position{ HERO_SPRITE_WIDTH * horizontal_multiplier,
@@ -336,6 +395,16 @@ void SpriteFactory::flipSpriteHorizontally( sf::Sprite& sprite ) noexcept {
   sprite.scale( sf::Vector2f{ -1.F, 1.F } );
   const float left_after = sprite.getGlobalBounds().position.x;
   sprite.move( sf::Vector2f{ left_before - left_after, 0.F } );
+}
+
+[[nodiscard]] std::vector<sf::Sprite> SpriteFactory::getSpriteFromBinding( const Slider& e ) noexcept {
+  std::vector<sf::Sprite> slider_sprites;
+  slider_sprites.reserve( 4 );  // base, min, max, slider knob,
+
+  const auto& base_tex = getSliderBaseTexture( e.getLocationAndSizeRect() );
+  slider_sprites.emplace_back( base_tex );
+
+  return slider_sprites;
 }
 
 [[nodiscard]] int SpriteFactory::getFootHeightForUnit( UnitTypeV type ) noexcept {

@@ -41,12 +41,12 @@ class WorldMap {
   std::vector<std::shared_ptr<Building>> buildings_;
 
   void loadBackground( const WorldMapGrid<int>& new_grid ) noexcept;
-  void loadObstacles( std::vector<std::unique_ptr<OverworldObstacle>>& obstacles ) noexcept;
+  void loadObstacles( std::vector<std::unique_ptr<OverworldObstacle>>&& obstacles ) noexcept;
 
  public:
   WorldMap() = delete;
   WorldMap( const WorldMapGrid<int>& new_grid ) noexcept;
-  WorldMap( const WorldMapGrid<int>& new_grid, const std::vector<std::shared_ptr<OverworldObstacle>>& ) noexcept;
+  WorldMap( const WorldMapGrid<int>& new_grid, std::vector<std::unique_ptr<OverworldObstacle>>&& ) noexcept;
 
   [[nodiscard]] static bool areCoordsInBounds( CoordPair coords ) noexcept;
 

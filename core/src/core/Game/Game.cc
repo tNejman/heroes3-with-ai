@@ -78,8 +78,8 @@ void Game::placeCharactersOnWorldMap() noexcept {
 }
 
 void Game::startBattle( const game::RequestBattle& request ) {
-  auto attacker = context_.findCharacterById( request.attacker_id_ );
-  auto defender = context_.findCharacterById( request.defender_id_ );
+  auto* attacker = context_.findCharacterById( request.attacker_id_ );
+  auto* defender = context_.findCharacterById( request.defender_id_ );
   if ( attacker == nullptr ) {
     err::raise<UnknownStateException>( std::format( "attacker not found; id={}", request.attacker_id_ ) );
   }

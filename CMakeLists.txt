@@ -83,7 +83,7 @@ if(NOT EXISTS ${CMAKE_SOURCE_DIR}/build/_deps/FastNoiseLite)
   endif() 
 endif()
 
-include_directories(${CMAKE_SOURCE_DIR}/build/_deps/FastNoiseLite/)
+include_directories(SYSTEM ${CMAKE_SOURCE_DIR}/build/_deps/FastNoiseLite/)
 
 if(DEFINED CMAKE_CXX_CLANG_TIDY)
   set(CMAKE_CXX_CLANG_TIDY "${_saved_clang_tidy}")

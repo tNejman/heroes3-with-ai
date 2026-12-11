@@ -61,7 +61,7 @@ void BattleRenderer::renderCharacters() noexcept {
   target_render_texture_.get().draw( attacker_sprite );
 
   sf::Sprite defender_sprite =
-      SpriteFactory::getSpriteFromBindingV( attacker->getType(), CharacterMoveDirection::DOWN_LEFT );
+      SpriteFactory::getSpriteFromBindingV( defender->getType(), CharacterMoveDirection::DOWN_LEFT );
   const sf::FloatRect defender_bounds{ defender_sprite.getGlobalBounds() };
   const float target_width{ static_cast<float>( target_render_texture_.get().getSize().x ) };
   defender_sprite.move(

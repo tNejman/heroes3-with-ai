@@ -53,17 +53,19 @@ TEST( WorldMapTests, loadObstacles ) {
     col.fill( 1 );
   }
 
-  std::vector<std::shared_ptr<OverworldObstacle>> obstacles =
-      buildVector( std::make_shared<OverworldObstacle>( OverworldObstacleType::DRIED_TREE, CoordPair( 1, 1 ) ),
-                   std::make_shared<OverworldObstacle>( OverworldObstacleType::GREEN_TREE, CoordPair( 2, 2 ) ) );
+  std::vector<std::unique_ptr<OverworldObstacle>> obstacles =
+      buildVector( std::make_unique<OverworldObstacle>( OverworldObstacleType::DRIED_TREE, CoordPair( 1, 1 ) ),
+                   std::make_unique<OverworldObstacle>( OverworldObstacleType::GREEN_TREE, CoordPair( 2, 2 ) ) );
+  const OverworldObstacle* const obstacle_0 = obstacles[0].get();
+  const OverworldObstacle* const obstacle_1 = obstacles[1].get();
 
-  std::shared_ptr<WorldMap> world_map = std::make_shared<WorldMap>( grid_temp, obstacles );
+  std::shared_ptr<WorldMap> world_map = std::make_shared<WorldMap>( grid_temp, std::move( obstacles ) );
 
   ASSERT_NO_THROW( DISCARD_RETURN() world_map->getMapObject( { 1, 1 } ) );
   ASSERT_NO_THROW( DISCARD_RETURN() world_map->getMapObject( { 2, 2 } ) );
 
-  ASSERT_EQ( obstacles[0].get(), world_map->getMapObject( { 1, 1 } ) );
-  ASSERT_EQ( obstacles[1].get(), world_map->getMapObject( { 2, 2 } ) );
+  ASSERT_EQ( obstacle_0, world_map->getMapObject( { 1, 1 } ) );
+  ASSERT_EQ( obstacle_1, world_map->getMapObject( { 2, 2 } ) );
 }
 
 TEST( WorldMapTests, loadObjectsDuplicated ) {
@@ -71,21 +73,23 @@ TEST( WorldMapTests, loadObjectsDuplicated ) {
   for ( auto& col : grid_temp ) {
     col.fill( 1 );
   }
-  std::vector<std::shared_ptr<OverworldObstacle>> obstacles;
-  obstacles.push_back( std::make_shared<OverworldObstacle>( OverworldObstacleType::DRIED_TREE, CoordPair( 1, 1 ) ) );
-  obstacles.push_back( std::make_shared<OverworldObstacle>( OverworldObstacleType::GREEN_TREE, CoordPair( 1, 1 ) ) );
+  std::vector<std::unique_ptr<OverworldObstacle>> obstacles;
+  obstacles.push_back( std::make_unique<OverworldObstacle>( OverworldObstacleType::DRIED_TREE, CoordPair( 1, 1 ) ) );
+  obstacles.push_back( std::make_unique<OverworldObstacle>( OverworldObstacleType::GREEN_TREE, CoordPair( 1, 1 ) ) );
+  const OverworldObstacle* const obstacle_0 = obstacles[0].get();
+  const OverworldObstacle* const obstacle_1 = obstacles[1].get();
 
-  std::shared_ptr<WorldMap> world_map = std::make_shared<WorldMap>( grid_temp, obstacles );
+  std::shared_ptr<WorldMap> world_map = std::make_shared<WorldMap>( grid_temp, std::move( obstacles ) );
 
   ASSERT_NO_THROW( DISCARD_RETURN() world_map->getMapObject( { 1, 1 } ) );
 
   // check if the first obstacle was replaced by the second one
   for ( int x = 0; x < WORLD_MAP_WIDTH; ++x ) {
     for ( int y = 0; y < WORLD_MAP_HEIGHT; ++y ) {
-      ASSERT_NE( world_map->getMapObject( { x, y } ), obstacles[0].get() );
+      ASSERT_NE( world_map->getMapObject( { x, y } ), obstacle_0 );
     }
   }
-  ASSERT_EQ( obstacles[1].get(), world_map->getMapObject( { 1, 1 } ) );
+  ASSERT_EQ( obstacle_1, world_map->getMapObject( { 1, 1 } ) );
 }
 
 TEST( WorldMapTests, setMapObject ) {
