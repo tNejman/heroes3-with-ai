@@ -3,6 +3,7 @@
 #include "core/Game/StateOverworld.h"
 
 #include <cassert>
+#include <cstddef>
 #include <exception>
 #include <iostream>
 #include <memory>
@@ -18,11 +19,9 @@
 #include "core/Game/StateTransition.hpp"
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.hpp"
-#include "core/Misc/ProjectLib.h"
 #include "core/WorldMap/WorldMap.h"
-#include "engine/Graphics/IRVisitor.h"
-#include "engine/IGame/IState.h"
-#include "engine/LoadAndSaveTools/MapLoader.h"
+#include "engine/model/IGame/IState.h"
+#include "engine/model/IGraphics/IRVisitor.h"
 
 /* ==== @PUBLIC ==== */
 
@@ -40,12 +39,8 @@ game::StateOverworld::StateOverworld( CtorKey, WorldMap&& world_map ) noexcept :
   return std::holds_alternative<state::transition::WorldMapSystemCommand>( command.command_ );
 }
 
-[[nodiscard]] game::StateOverworld game::StateOverworld::create() noexcept {
-  return game::StateOverworld{ CtorKey{}, MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
-}
-
-[[nodiscard]] std::unique_ptr<game::state::IState> game::StateOverworld::createUniqueptr() noexcept {
-  return std::make_unique<game::StateOverworld>( CtorKey{}, MapLoader{}.load( WORLD_MAP_INPUT_PATH ) );
+[[nodiscard]] std::unique_ptr<game::state::IState> game::StateOverworld::createUniqueptr( WorldMap&& world_map ) noexcept {
+  return std::make_unique<game::StateOverworld>( CtorKey{}, std::move( world_map ) );
 }
 
 [[nodiscard]] std::vector<game::state::transition::UserCommand> game::StateOverworld::legalCommands() const noexcept {

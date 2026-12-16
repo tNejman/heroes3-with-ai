@@ -5,11 +5,12 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <magic_enum/magic_enum.hpp>
 #include <map>
 #include <string>
 #include <unordered_map>
 
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGame/Coords.h"
 
 /*
 ====== WORLD MAP ======
@@ -18,7 +19,7 @@
 constexpr inline int WORLD_MAP_WIDTH = 100;   // 20
 constexpr inline int WORLD_MAP_HEIGHT = 100;  // 20
 
-constexpr double INF_SCORE = 1e9;
+enum class CharacterMoveDirection : uint8_t { UP_LEFT, UP, UP_RIGHT, RIGHT, DOWN_RIGHT, DOWN, DOWN_LEFT, LEFT };
 
 constexpr std::array<ShiftPair, 8> WORLD_MAP_DIRECTIONS = { { ShiftPair{ -1, 1 },      // UL
                                                               ShiftPair{ 0, 1 },       // U
@@ -29,7 +30,7 @@ constexpr std::array<ShiftPair, 8> WORLD_MAP_DIRECTIONS = { { ShiftPair{ -1, 1 }
                                                               ShiftPair{ 0, -1 },      // DL
                                                               ShiftPair{ 1, -1 } } };  // L
 
-enum class CharacterMoveDirection : uint8_t { UP_LEFT, UP, UP_RIGHT, RIGHT, DOWN_RIGHT, DOWN, DOWN_LEFT, LEFT, NONE };
+static_assert( WORLD_MAP_DIRECTIONS.size() == static_cast<size_t>( magic_enum::enum_count<CharacterMoveDirection>() ) );
 
 /*
 ====== BATTLE ======
@@ -82,11 +83,7 @@ constexpr CoordPair BATTLE_MAP_NOT_FOUND_COORDS{ 69'420, 69'420 };
 ====== TERRAIN ======
 */
 
-enum class Terrain : char { GRASS = 0, DIRT = 1, MOSTLY_GRASS = 2, ROCKS = 3, ROCKS_CRUSHED = 4, SAND = 5, COUNT = 6 };
-
-constexpr size_t operator+( Terrain t ) {
-  return static_cast<size_t>( t );
-}
+enum class Terrain : char { GRASS = 0, DIRT = 1, MOSTLY_GRASS = 2, ROCKS = 3, ROCKS_CRUSHED = 4, SAND = 5 };
 
 const std::unordered_map<Terrain, double> TERRAIN_MOVEMENT_PENALTY = { { Terrain::GRASS, 1.0 },
                                                                        { Terrain::DIRT, 1.2 } };
@@ -94,8 +91,6 @@ const std::unordered_map<Terrain, double> TERRAIN_MOVEMENT_PENALTY = { { Terrain
 /*
 ====== CHARACTER ======
 */
-
-enum class CharacterType : char { FIRE_HERO, BLACK_HERO_WHITE_HORSE, COUNT };
 
 constexpr std::array<int, 11> EXPERIENCE_THRESHHOLDS = {
     0,      // 0

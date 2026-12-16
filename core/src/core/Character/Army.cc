@@ -1,4 +1,4 @@
-#include "core/Character/CharacterArmy.h"
+#include "core/Character/Army.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -8,23 +8,23 @@
 #include "core/Exceptions/NotEmptySlotException.hpp"
 #include "core/Unit/UnitStack.h"
 
-[[nodiscard]] int CharacterArmy::getCurrentPartySize() const noexcept {
+[[nodiscard]] int character::Army::getCurrentPartySize() const noexcept {
   return static_cast<int>(
       std::ranges::count_if( party_, []( const auto& maybe_unit ) { return maybe_unit != std::nullopt; } ) );
 }
 
-[[nodiscard]] const Party& CharacterArmy::getParty() const noexcept {
+[[nodiscard]] const character::Army::Party& character::Army::getParty() const noexcept {
   return party_;
 }
-[[nodiscard]] Party& CharacterArmy::getParty() noexcept {
+[[nodiscard]] character::Army::Party& character::Army::getParty() noexcept {
   return party_;
 }
 
-[[nodiscard]] const std::optional<UnitStack>& CharacterArmy::getPartyMember( PartySlot slot ) const noexcept {
+[[nodiscard]] const std::optional<UnitStack>& character::Army::getPartyMember( PartySlot slot ) const noexcept {
   return party_[static_cast<size_t>( slot )];
 }
 
-UnitStack& CharacterArmy::recruitUnitStack( const UnitStack& stack, PartySlot slot ) {
+UnitStack& character::Army::recruitUnitStack( const UnitStack& stack, PartySlot slot ) {
   if ( getPartyMember( slot ) ) {
     err::raise<NotEmptySlotException>( "" );
   }
@@ -32,17 +32,25 @@ UnitStack& CharacterArmy::recruitUnitStack( const UnitStack& stack, PartySlot sl
   return party_[static_cast<size_t>( slot )].value();
 }
 
-UnitStack& CharacterArmy::recruitUnitStack( const UnitStack& stack ) {
-  auto* ptr = std::ranges::find_if( party_, []( const auto& pos ) { return pos == std::nullopt; } );
-  if ( ptr == party_.end() ) {
+UnitStack& character::Army::recruitUnitStack( const UnitStack& stack ) {
+  // NOLINTNEXTLINE(readability-qualified-auto)
+  auto it = std::ranges::find_if( party_, []( const auto& pos ) { return pos == std::nullopt; } );
+  if ( it == party_.end() ) {
     err::raise<NotEmptySlotException>();
   }
-  *ptr = stack;
-  return ptr->value();
+  return it->emplace( stack );
 }
 
-[[nodiscard]] CharacterArmy CharacterArmy::copy() const noexcept {
-  CharacterArmy army_copy{};
+[[nodiscard]] bool character::Army::containsInParty( const UnitStack& stack ) const noexcept {
+  return std::ranges::find_if( party_,
+                               [&]( const std::optional<UnitStack>& maybe_unit_in_party ) {
+                                 return maybe_unit_in_party.has_value() && &*maybe_unit_in_party == &stack;
+                               } )
+         != party_.end();
+}
+
+[[nodiscard]] character::Army character::Army::copy() const noexcept {
+  character::Army army_copy{};
   army_copy.party_ = this->party_;
   army_copy.war_machines_ = this->war_machines_;
 

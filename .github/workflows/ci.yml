@@ -6,13 +6,15 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-
+    runs-on: ubuntu-26.04
+    env:
+      CC: gcc-16
+      CXX: g++-16
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install dependencies and build tools
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -25,10 +27,16 @@ jobs:
             libvorbis-dev \
             libgl1-mesa-dev \
             libegl1-mesa-dev \
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get install -y \
             clang \
             clang-format \
             lld \
             ninja-build \
+            gcc-16 \
+            g++-16
 
       - name: Install libstdc++ 15
         run: |
@@ -37,7 +45,7 @@ jobs:
           sudo apt-get install -y libstdc++-15-dev
 
       - name: Configure CMake
-        run: cmake --preset=clang-ninja-lld
+        run: cmake --preset=CI-gcc-ninja-lld -DFETCH_ASSETS=OFF
 
       - name: Build
         run: cmake --build build
@@ -45,8 +53,13 @@ jobs:
       - name: Run Tests
         run: ctest --test-dir build --output-on-failure
 
-      - name: Format with clang-format
+      - name: Check formatting
+        shell: bash
         run: |
-          find core/include core/src engine/include engine/src -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cc' \) -exec clang-format -i {} +
-          echo "### Files reformatted" >> "$GITHUB_STEP_SUMMARY"
-          git diff --name-only | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+          find core/include core/src engine/include engine/src -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cc' \) \
+            -exec clang-format --dry-run --Werror {} + 2> clang-format.log || {
+            cat clang-format.log
+            echo "### Files needing formatting" >> "$GITHUB_STEP_SUMMARY"
+            grep -oP '^[^:]+(?=:\d+:\d+: error:)' clang-format.log | sort -u | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }

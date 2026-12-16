@@ -4,15 +4,16 @@
 #include <optional>
 
 #include "core/Battle/Battle.h"
-#include "core/Battle/Tile.h"
+#include "core/Battle/Tile.h"  // IWYU pragma: keep
+#include "aux/Builder.hpp"
+#include "core/Misc/BuilderDefaults.hpp"
 #include "core/Character/Character.h"
-#include "core/Character/CharacterBuilder.h"
-#include "core/Character/CharacterStats.h"
+#include "core/Character/Stats.h"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/Faction.hpp"
 #include "core/Unit/UnitsLib.h"
-#include "engine/Graphics/Visitor.h"
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGraphics/Visitor.h"
+#include "engine/model/IGame/Coords.h"
 
 // Easy factory constructor
 // const std::shared_ptr<FactionCastle> faction_castle = std::make_shared<FactionCastle>();
@@ -28,14 +29,14 @@ TEST( BattleTest, checkattacking ) {
   UnitStack pikeman_army{ CastleUnitType::PIKEMAN, 30 };
   UnitStack angel_army{ CastleUnitType::ANGEL, 1 };
 
-  std::shared_ptr<Character> character1 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+  std::shared_ptr<Character> character1 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character2 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character2 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
+                                              .build<std::shared_ptr>();
 
   auto& pikeman_ref = character1->army().recruitUnitStack( pikeman_army );
   auto& angel_ref = character2->army().recruitUnitStack( angel_army );
@@ -48,33 +49,33 @@ TEST( BattleTest, checkattacking ) {
 
 TEST( BattleTest, checkingattacking ) {
   std::shared_ptr<Character> character1 =
-      CharacterBuilder{}
+      Builder<Character>{}
           .setName( "John" )
-          .setStats( CharacterStats{
-              CharacterStats::PrimarySkills{ .attack_ = 10, .defense_ = 10, .power_ = 10, .knowledge_ = 10 },
-              CharacterStats::Misc{ .morale_ = 2, .luck_ = -3 } } )
-          .buildSharedPtr();
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 10, .defense_ = 10, .power_ = 10, .knowledge_ = 10 },
+              character::Stats::Misc{ .morale_ = 2, .luck_ = -3 } } )
+          .build<std::shared_ptr>();
   std::shared_ptr<Character> character2 =
-      CharacterBuilder{}
+      Builder<Character>{}
           .setName( "Silverhand" )
-          .setStats( CharacterStats{
-              CharacterStats::PrimarySkills{ .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 },
-              CharacterStats::Misc{ .morale_ = 2, .luck_ = -3 } } )
-          .buildSharedPtr();
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 },
+              character::Stats::Misc{ .morale_ = 2, .luck_ = -3 } } )
+          .build<std::shared_ptr>();
   std::shared_ptr<Character> character3 =
-      CharacterBuilder{}
+      Builder<Character>{}
           .setName( "V" )
-          .setStats( CharacterStats{
-              CharacterStats::PrimarySkills{ .attack_ = 100, .defense_ = 100, .power_ = 10, .knowledge_ = 10 },
-              CharacterStats::Misc{ .morale_ = 2, .luck_ = -3 } } )
-          .buildSharedPtr();
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 100, .defense_ = 100, .power_ = 10, .knowledge_ = 10 },
+              character::Stats::Misc{ .morale_ = 2, .luck_ = -3 } } )
+          .build<std::shared_ptr>();
   std::shared_ptr<Character> character4 =
-      CharacterBuilder{}
+      Builder<Character>{}
           .setName( "Panam" )
-          .setStats( CharacterStats{
-              CharacterStats::PrimarySkills{ .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 },
-              CharacterStats::Misc{ .morale_ = 2, .luck_ = -3 } } )
-          .buildSharedPtr();
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 },
+              character::Stats::Misc{ .morale_ = 2, .luck_ = -3 } } )
+          .build<std::shared_ptr>();
 
   auto& pikeman_john_ref = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
   auto& angel_silverhand_ref = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::ANGEL, 1 } );
@@ -94,22 +95,22 @@ TEST( BattleTest, checkingattacking ) {
 
 TEST( BattleTest, checkingMaxattackBonus ) {
   std::shared_ptr<Character> character1 =
-      CharacterBuilder{}
-          .setStats( CharacterStats{
-              CharacterStats::PrimarySkills{ .attack_ = 4000, .defense_ = 4000, .power_ = 10, .knowledge_ = 10 } } )
-          .buildSharedPtr();
-  std::shared_ptr<Character> character2 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+      Builder<Character>{}
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 4000, .defense_ = 4000, .power_ = 10, .knowledge_ = 10 } } )
+          .build<std::shared_ptr>();
+  std::shared_ptr<Character> character2 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character3 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character3 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 100, .defense_ = 100, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character4 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character4 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
+                                              .build<std::shared_ptr>();
 
   auto& pikeman_john_ref = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
   auto& angel_silverhand_ref = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::ANGEL, 1 } );
@@ -127,22 +128,22 @@ TEST( BattleTest, checkingMaxattackBonus ) {
 }
 
 TEST( BattleTest, checkingMaxdefenseBonus ) {
-  std::shared_ptr<Character> character1 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+  std::shared_ptr<Character> character1 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 200, .defense_ = 200, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character2 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character2 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character3 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character3 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 100, .defense_ = 100, .power_ = 100, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character4 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character4 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
+                                              .build<std::shared_ptr>();
   auto& angel_john_ref = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::ANGEL, 5 } );
   auto& angel_silverhand_ref = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::ANGEL, 5 } );
   auto& angel_v_ref = character3->army().recruitUnitStack( UnitStack{ CastleUnitType::ANGEL, 5 } );
@@ -163,14 +164,14 @@ TEST( BattleTest, checkingMaxdefenseBonus ) {
 }
 
 TEST( BattleTestMoving, checksettingarmies ) {
-  std::shared_ptr<Character> character1 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+  std::shared_ptr<Character> character1 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character2 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character2 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
+                                              .build<std::shared_ptr>();
 
   auto& pikeman_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
   auto& pikeman_2_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
@@ -193,14 +194,14 @@ TEST( BattleTestMoving, checksettingarmies ) {
 }
 
 TEST( BattleTestMoving, checkmovingarmies ) {
-  std::shared_ptr<Character> character1 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+  std::shared_ptr<Character> character1 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character2 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character2 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
+                                              .build<std::shared_ptr>();
 
   auto& pikeman_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
   auto& pikeman_2_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
@@ -224,14 +225,14 @@ TEST( BattleTestMoving, checkmovingarmies ) {
 }
 
 TEST( BattleTestAttack, check_attacking_armies ) {
-  std::shared_ptr<Character> character1 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+  std::shared_ptr<Character> character1 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
-  std::shared_ptr<Character> character2 = CharacterBuilder{}
-                                              .setStats( CharacterStats{ CharacterStats::PrimarySkills{
+                                              .build<std::shared_ptr>();
+  std::shared_ptr<Character> character2 = Builder<Character>{}
+                                              .setStats( character::Stats{ character::Stats::PrimarySkills{
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
-                                              .buildSharedPtr();
+                                              .build<std::shared_ptr>();
 
   auto& pikeman_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
   auto& pikeman_2_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );

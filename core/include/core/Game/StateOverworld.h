@@ -7,9 +7,9 @@
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.hpp"
 #include "core/WorldMap/WorldMap.h"
-#include "engine/Graphics/IRVisitor.h"
-#include "engine/Graphics/Visitor.h"
-#include "engine/IGame/IState.h"
+#include "engine/model/IGame/IState.h"
+#include "engine/model/IGraphics/IRVisitor.h"
+#include "engine/model/IGraphics/Visitor.h"
 
 namespace game {
 
@@ -32,8 +32,7 @@ class StateOverworld : public state::IState {
   [[nodiscard]] bool isCommandForThisState( const state::transition::UserCommand& command ) const noexcept override;
   [[nodiscard]] bool isCommandForThisState( const state::transition::SystemCommand& command ) const noexcept override;
 
-  [[nodiscard]] static game::StateOverworld create() noexcept;
-  [[nodiscard]] static std::unique_ptr<IState> createUniqueptr() noexcept;
+  [[nodiscard]] static std::unique_ptr<IState> createUniqueptr( WorldMap&& world_map ) noexcept;
 
   [[nodiscard]] std::vector<state::transition::UserCommand> legalCommands() const noexcept override;
   [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,

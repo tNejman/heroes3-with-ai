@@ -1,8 +1,7 @@
-#include "core/Character/CharacterInventory.h"
+#include "core/Character/Inventory.h"
 
 #include <algorithm>
 #include <cstddef>
-#include <numeric>
 #include <optional>
 
 #include "aux/Err.hpp"
@@ -12,24 +11,24 @@
 #include "core/Exceptions/InvalidArtifactTypeException.hpp"
 #include "core/Exceptions/NotEmptySlotException.hpp"
 
-[[nodiscard]] bool CharacterInventory::isSlotEmpty( EquipmentSlots slot ) const noexcept {
+[[nodiscard]] bool character::Inventory::isSlotEmpty( EquipmentSlots slot ) const noexcept {
   return equipment_[static_cast<size_t>( slot )] == std::nullopt;
 }
 
-[[nodiscard]] const std::optional<Artifact>& CharacterInventory::getSlot( EquipmentSlots slot ) const noexcept {
+[[nodiscard]] const std::optional<Artifact>& character::Inventory::getSlot( EquipmentSlots slot ) const noexcept {
   return equipment_[static_cast<size_t>( slot )];
 }
-[[nodiscard]] const Equipment& CharacterInventory::getEquipment() const noexcept {
+[[nodiscard]] const character::Inventory::Equipment& character::Inventory::getEquipment() const noexcept {
   return equipment_;
 }
-[[nodiscard]] const Backpack& CharacterInventory::getBackpack() const noexcept {
+[[nodiscard]] const character::Inventory::Backpack& character::Inventory::getBackpack() const noexcept {
   return backpack_;
 }
 
-void CharacterInventory::pickUpArtifact( Artifact artifact ) noexcept {
+void character::Inventory::pickUpArtifact( Artifact artifact ) noexcept {
   backpack_.push_back( artifact );
 }
-void CharacterInventory::equipArtifact( ArtifactType artifact, EquipmentSlots slot ) {
+void character::Inventory::equipArtifact( artifact::Type artifact, EquipmentSlots slot ) {
   auto it =
       std::ranges::find_if( backpack_, [artifact]( const Artifact& art ) { return art.getData().type_ == artifact; } );
   if ( it == backpack_.end() ) {
@@ -42,7 +41,7 @@ void CharacterInventory::equipArtifact( ArtifactType artifact, EquipmentSlots sl
   backpack_.erase( it );
   equipment_[static_cast<size_t>( slot )] = artifact_extracted;
 }
-void CharacterInventory::unequipArtifact( EquipmentSlots slot ) {
+void character::Inventory::unequipArtifact( EquipmentSlots slot ) {
   auto slot_id = static_cast<size_t>( slot );
   if ( !equipment_[slot_id] ) {
     err::raise<EmptySlotException>( "" );
@@ -52,24 +51,24 @@ void CharacterInventory::unequipArtifact( EquipmentSlots slot ) {
   backpack_.push_back( extracted );
 }
 
-[[nodiscard]] int CharacterInventory::getTotalAttackBonus() const noexcept {
-  return getStatBonus<&ArtifactData::attack_>();
+[[nodiscard]] int character::Inventory::getTotalAttackBonus() const noexcept {
+  return getStatBonus<&artifact::Data::attack_>();
 }
-[[nodiscard]] int CharacterInventory::getTotalDefenseBonus() const noexcept {
-  return getStatBonus<&ArtifactData::defense_>();
+[[nodiscard]] int character::Inventory::getTotalDefenseBonus() const noexcept {
+  return getStatBonus<&artifact::Data::defense_>();
 }
-[[nodiscard]] int CharacterInventory::getTotalPowerBonus() const noexcept {
-  return getStatBonus<&ArtifactData::power_>();
+[[nodiscard]] int character::Inventory::getTotalPowerBonus() const noexcept {
+  return getStatBonus<&artifact::Data::power_>();
 }
-[[nodiscard]] int CharacterInventory::getTotalKnowledgeBonus() const noexcept {
-  return getStatBonus<&ArtifactData::knowledge_>();
+[[nodiscard]] int character::Inventory::getTotalKnowledgeBonus() const noexcept {
+  return getStatBonus<&artifact::Data::knowledge_>();
 }
-[[nodiscard]] int CharacterInventory::getTotalSpeedBonus() const noexcept {
-  return getStatBonus<&ArtifactData::speed_>();
+[[nodiscard]] int character::Inventory::getTotalSpeedBonus() const noexcept {
+  return getStatBonus<&artifact::Data::speed_>();
 }
 
-[[nodiscard]] CharacterInventory CharacterInventory::copy() const noexcept {
-  CharacterInventory inventory_copy{};
+[[nodiscard]] character::Inventory character::Inventory::copy() const noexcept {
+  character::Inventory inventory_copy{};
   inventory_copy.equipment_ = this->equipment_;
   inventory_copy.backpack_ = this->backpack_;
 

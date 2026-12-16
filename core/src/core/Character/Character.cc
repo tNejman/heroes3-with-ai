@@ -7,23 +7,24 @@
 
 #include "aux/Err.hpp"
 #include "core/Artifact/Artifact.h"
-#include "core/Character/CharacterArmy.h"
-#include "core/Character/CharacterInventory.h"
-#include "core/Character/CharacterStats.h"
-#include "core/Exceptions/EmptySlotException.hpp"
+#include "core/Character/Army.h"
+#include "core/Character/Inventory.h"
+#include "core/Character/Stats.h"
 #include "core/Exceptions/NotEmptySlotException.hpp"
 #include "core/Magic/SpellBook.h"
 #include "core/MapObject/MapObject.h"
 #include "core/Misc/ProjectLib.h"
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGame/Coords.h"
 
 /* ==== @PRIVATE ==== */
 
-Character::Character( int id, std::string name, CoordPair coords, CharacterStats stats, bool is_user ) noexcept
+Character::Character( int id, CoordPair coords, character::Type type, std::string name, bool is_user,
+                      character::Stats stats ) noexcept
     : MapObject( coords ),
       id_( id ),
+      type_( type ),
       name_( std::move( name ) ),
-      is_user_character_( is_user ),
+      is_user_( is_user ),
       stats_( std::move( stats ) ) {};
 
 void Character::accept( Visitor& v ) const {
@@ -46,8 +47,8 @@ void Character::setOrientation( CharacterMoveDirection new_orientation ) {
   this->orientation_ = new_orientation;
 }
 
-CharacterType Character::getCharacterType() const {
-  return this->character_type_;
+character::Type Character::getType() const {
+  return this->type_;
 }
 
 const std::string& Character::getName() const {
@@ -55,34 +56,30 @@ const std::string& Character::getName() const {
 }
 
 bool Character::getIfUser() const {
-  return this->is_user_character_;
+  return this->is_user_;
 }
 
-void Character::setIfUser( bool is_user ) {
-  is_user_character_ = is_user;
-}
-
-[[nodiscard]] const CharacterStats& Character::stats() const noexcept {
+[[nodiscard]] const character::Stats& Character::stats() const noexcept {
   return stats_;
 }
 
-[[nodiscard]] CharacterStats& Character::stats() noexcept {
+[[nodiscard]] character::Stats& Character::stats() noexcept {
   return stats_;
 }
 
-[[nodiscard]] const CharacterInventory& Character::inventory() const noexcept {
+[[nodiscard]] const character::Inventory& Character::inventory() const noexcept {
   return inventory_;
 }
 
-[[nodiscard]] CharacterInventory& Character::inventory() noexcept {
+[[nodiscard]] character::Inventory& Character::inventory() noexcept {
   return inventory_;
 }
 
-[[nodiscard]] const CharacterArmy& Character::army() const noexcept {
+[[nodiscard]] const character::Army& Character::army() const noexcept {
   return army_;
 }
 
-[[nodiscard]] CharacterArmy& Character::army() noexcept {
+[[nodiscard]] character::Army& Character::army() noexcept {
   return army_;
 }
 
@@ -102,7 +99,7 @@ void Character::setIfUser( bool is_user ) {
 //   backpack_.push_back( artifact );
 // }
 
-// void Character::equipArtifact( ArtifactType type, EquipmentSlots slot ) {
+// void Character::equipArtifact( artifact::Type type, EquipmentSlots slot ) {
 //   std::optional<EquipmentSlots> slot_if_empty = this->checkSlotIfEmpty( slot );
 //   EquipmentSlots slot_specific;
 //   if ( !slot_if_empty.has_value() ) {
@@ -123,7 +120,7 @@ void Character::setIfUser( bool is_user ) {
 //     break;
 //   }
 //   if ( !artifact_temp ) {
-//     err::raise<InvalidArtifactTypeException>( "No such artifact found in backpack" );
+//     err::raise<Invalidartifact::TypeException>( "No such artifact found in backpack" );
 //   }
 //   equipment_[slot_specific] = artifact_temp;
 // }
@@ -214,10 +211,8 @@ void Character::equipSpellBook( SpellBook spell_book ) {
 // }
 [[nodiscard]] std::shared_ptr<Character> Character::copy() const noexcept {
   auto character_copy =
-      std::make_shared<Character>( this->id_, this->name_, this->coords_, this->stats_.copy(), is_user_character_ );
+      std::make_shared<Character>( this->id_, this->coords_, this->type_, this->name_, this->is_user_, this->stats_ );
   character_copy->orientation_ = this->orientation_;
-  // character_copy->character_type_ = this->character_type_; // TODO
-  character_copy->is_user_character_ = this->is_user_character_;
   character_copy->inventory_ = this->inventory_.copy();
   character_copy->army_ = this->army_.copy();
   character_copy->secondary_skills_ = this->secondary_skills_;

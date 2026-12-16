@@ -14,16 +14,17 @@
 #include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitStack.h"
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGame/Coords.h"
 
 class MoveFactory;
-class Move;
 class Character;
 class UnitStack;
 class GridTile;
 class Visitor;
 
-enum class BattleState : char {
+namespace battle {
+
+enum class State : char {
   PREPPING,  //@Warning remove later possibly
   //   DEFENDING,
   MOVING,
@@ -34,9 +35,11 @@ enum class BattleState : char {
   WIN_DEFENDER
 };
 
+};  // namespace battle
+
 class Battle : public std::enable_shared_from_this<Battle> {
  private:
-  BattleState state_ = BattleState::PREPPING;
+  battle::State state_ = battle::State::PREPPING;
   std::shared_ptr<BattleField> battlefield_;
   std::shared_ptr<Character> attacker_;
   std::shared_ptr<Character> defender_;
@@ -52,7 +55,7 @@ class Battle : public std::enable_shared_from_this<Battle> {
   void createObstacles();
   void nextRound();
   UnitStack* unit_in_action_ = nullptr;
-  std::vector<std::shared_ptr<Move>> possible_moves_;
+  std::vector<game::state::transition::UserCommand> possible_moves_;
 
   bool is_minimax_ = false;
 
@@ -68,10 +71,10 @@ class Battle : public std::enable_shared_from_this<Battle> {
   Battle( const Battle& ) = delete;
   Battle( Battle&& ) = delete;
 
-  [[nodiscard]] BattleState getState() const;
+  [[nodiscard]] battle::State getState() const;
   [[nodiscard]] bool setUnit( UnitStack& unit_stack, CoordPair new_coords );
   [[nodiscard]] bool killUnit( UnitStack& dead_unit_to_kill );
-  void setBattleState( BattleState state );
+  void setBattleState( battle::State state );
   bool move( UnitStack& unit_stack, CoordPair new_coords );
   bool attack( UnitStack& attacker, UnitStack& defender );
 
@@ -95,11 +98,12 @@ class Battle : public std::enable_shared_from_this<Battle> {
   // [[nodiscard]] const std::vector<std::reference_wrapper<UnitStack>> getRoundQueue() const;
   [[nodiscard]] const UnitStack* getUnitInAction() const noexcept;
   [[nodiscard]] UnitStack* getUnitInAction() noexcept;
-  [[nodiscard]] std::vector<std::shared_ptr<Move>> getPossibleMoves() const;
-  [[nodiscard]] BattleState getBattleState() const;
+  [[nodiscard]] std::vector<game::state::transition::UserCommand> getPossibleMoves() const noexcept;
+  void setPossibleMoves( std::vector<game::state::transition::UserCommand> ) noexcept;
   [[nodiscard]] bool isSameArmy( const UnitStack& unit1, const UnitStack& unit2 ) const;
   [[nodiscard]] bool isAIMove() const;
   void forceUnplaceUnitStacks();
   void forcePlaceUnitStack( UnitStack& unit_stack, CoordPair new_coords );
+  [[nodiscard]] bool isFinished() const noexcept;
   [[nodiscard]] std::shared_ptr<Battle> copy();
 };

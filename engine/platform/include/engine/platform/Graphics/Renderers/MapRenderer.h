@@ -1,15 +1,13 @@
 #pragma once
 
+#include <SFML/Graphics/RenderTexture.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
-#include <algorithm>
-#include <type_traits>
 
-#include "core/Misc/ProjectLib.h"
 #include "core/WorldMap/WorldMap.h"
-#include "engine/Graphics/Renderers/IRenderer.hpp"
-#include "engine/IGame/Coords.h"
+#include "engine/platform/Graphics/Renderers/IRenderer.hpp"
+#include "engine/model/IGame/Coords.h"
 
-class MapRenderer : public IRenderer<WorldMap> {
+class MapRenderer : public IRenderer<WorldMap> {  // NOLINT(cppcoreguidelines-special-member-functions)
  private:
   CoordPair center_coords_;
 
@@ -18,12 +16,8 @@ class MapRenderer : public IRenderer<WorldMap> {
   void renderBackgroundTile( int x, int y ) const noexcept;
   void renderObject( int x, int y ) const noexcept;
 
-  // void renderObjects();
-
  public:
-  //     IRenderer(const SpriteVisitor& sprite_visitor, const T& object) :
-  // sprite_visitor_(sprite_visitor), object_(object) {};
-  MapRenderer( sf::RenderWindow& window, const WorldMap& object, CoordPair center_coords );
+  MapRenderer( sf::RenderTexture& target_render_texture, const WorldMap& object, CoordPair center_coords );
   ~MapRenderer() override = default;
   void render() override;
 };

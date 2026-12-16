@@ -3,9 +3,8 @@
 #include <variant>
 
 #include "aux/IsNestedVariant.hpp"
-#include "aux/IsVariant.hpp"
 #include "aux/IsVariantMember.hpp"
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGame/Coords.h"
 
 namespace game::state::transition {
 
@@ -37,10 +36,15 @@ using TownCommand = std::variant<std::monostate>;
 // using BattleCommand = std::variant<MoveStack, AttackStack, Wait, Defend>;
 
 struct BattleCommand {
-  enum class Action : char { MOVE, ATTACK, WAIT, DEFEND } action;
+  enum class Action : char { MOVE, ATTACK, WAIT, DEFEND } action_;
 
-  CoordPair destination;
+  CoordPair destination_;
 };
+
+constexpr bool operator==( const BattleCommand& one, const BattleCommand& other ) noexcept {
+  // operator defined outside of struct to keep it's aggregate property
+  return one.action_ == other.action_ && one.destination_ == other.destination_;
+}
 
 /* === GAME === */
 

@@ -6,18 +6,15 @@
 
 #include <functional>
 
+#include "aux/Err.hpp"
 #include "core/Battle/TileObject.hpp"
 #include "core/Unit/UnitsLib.h"
-#include "engine/IGame/Coords.h"
-
-namespace {
-constexpr inline int DEFAULT_UNIT_STACK_MORALE = 0;
-constexpr inline int DEFAULT_UNIT_STACK_LUCK = 0;
-}  // namespace
-
+#include "engine/model/IGame/Coords.h"
 class UnitStack : public TileObject {
- private:
-  // CoordPair coords_in_battle_{ 0, 0 };
+ private: 
+  static constexpr int DEFAULT_UNIT_STACK_MORALE = 0;
+  static constexpr int DEFAULT_UNIT_STACK_LUCK = 0;
+
   std::reference_wrapper<const UnitData> data_;
   int morale_ = DEFAULT_UNIT_STACK_MORALE;
   int luck_ = DEFAULT_UNIT_STACK_LUCK;
@@ -25,10 +22,8 @@ class UnitStack : public TileObject {
   int current_health_;
   CoordPair coords_in_battle_;
 
-  // void checkUnit() const;
-
  public:
-  UnitStack( UnitTypeV type, int size );
+  constexpr UnitStack( UnitTypeV type, int size ) noexcept;
   [[nodiscard]] const UnitData& getData() const noexcept;
 
   [[nodiscard]] int getMorale() const noexcept;
@@ -46,14 +41,16 @@ class UnitStack : public TileObject {
   [[nodiscard]] CoordPair getCoordsInBattle() const noexcept;
 
   [[nodiscard]] UnitStack* asUnit() noexcept override;
-  // [[nodiscard]] uint32_t getSpeed() const;
-  // [[nodiscard]] FactionType getFactionType() const;
-  // [[nodiscard]] int getUnitType() const;
-  // [[nodiscard]] uint32_t getRange() const;
-  // [[nodiscard]] uint32_t getCurrentHealth() const;
-  // void setCurrentHealth( uint32_t new_current_health ) noexcept;
-  // [[nodiscard]] double getEffectiveFightValue() const;
-  // [[nodiscard]] std::shared_ptr<const Unit> getUnit() const;
-  // [[nodiscard]] bool getIfAlive() const;
-  // [[nodiscard]] std::shared_ptr<UnitStack> copy() const;
+};
+
+/* ===== @IMPL ===== */
+
+// apparently constexpr must live in header
+constexpr UnitStack::UnitStack( UnitTypeV type, int size ) noexcept
+    : TileObject( false ),
+      data_( getUnitDataFromType( type ) ),
+      size_( size ),
+      current_health_( data_.get().health_ ),
+      coords_in_battle_( 0, 0 ) {
+  err::passCondOrAbort( size > 0 );
 };

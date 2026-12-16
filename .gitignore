@@ -19,7 +19,16 @@ Sprites.old/
 assets/sprites/
 assets/fonts/
 
+assets/sprites/*
+!assets/sprites/battle/
+assets/sprites/battle/*
+!assets/sprites/battle/aux/
+
 sprites/*
 !sprites/battle/
 sprites/battle/*
 !sprites/battle/aux/
+
+assets/fonts/
+
+.clangd-stubs/

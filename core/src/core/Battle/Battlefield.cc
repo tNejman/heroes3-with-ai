@@ -2,17 +2,15 @@
 
 #include <cassert>
 #include <cstddef>
-#include <cstdint>
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "aux/Err.hpp"
 #include "core/Battle/Tile.h"
 #include "core/Exceptions/CoordinateOutOfBoundsException.hpp"
 #include "core/Misc/ProjectLib.h"
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGame/Coords.h"
 
 BattleField::BattleField( Terrain background ) : battle_grid_(), background_( background ) {
   for ( size_t i = 0; i < battle_grid_.size(); ++i ) {
