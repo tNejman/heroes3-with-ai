@@ -20,7 +20,6 @@
 #include "engine/IGame/Coords.h"
 #include "engine/IGame/IState.h"
 
-
 #define COORDS_IN_BOUNDS_OR_THROW( coords, ... )        \
   err::passCondOrThrow<CoordinateOutOfBoundsException>( \
       WorldMap::areCoordsInBounds( coords ) __VA_OPT__(, ) __VA_ARGS__, coords );
@@ -57,5 +56,5 @@ class WorldMap {
   [[nodiscard]] MapObject* getMapObject( CoordPair coords ) noexcept;
   void setMapObject( CoordPair coords, std::shared_ptr<MapObject> object ) noexcept;
   void resetMapObject( CoordPair coords ) noexcept;
-  [[nodiscard]] game::StateTransition moveMapObject( CoordPair old_coords, CoordPair new_coords );
+  [[nodiscard]] game::state::transition::StateTransition moveMapObject( CoordPair old_coords, CoordPair new_coords );
 };

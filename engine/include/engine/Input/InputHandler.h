@@ -13,9 +13,10 @@ class InputHandler {
 
   static CoordPair calculateNewCharacterPosition( CoordPair old_coords, CharacterMoveDirection direction ) noexcept;
 
-  [[nodiscard]] static game::UserCommandprocessMouseInput( const sf::Event&, const Game& ) noexcept;
-  [[nodiscard]] static game::UserCommandprocessKeyboardInput( const sf::Event&, const Game& ) noexcept;
+  [[nodiscard]] static game::state::transition::UserCommand processMouseInput( const sf::Event&, const Game& ) noexcept;
+  [[nodiscard]] static game::state::transition::UserCommand processKeyboardInput( const sf::Event&,
+                                                                                  const Game& ) noexcept;
 
  public:
-  [[nodiscard]] static game::UserCommandprocessInput( const sf::Event&, const Game& ) noexcept;
+  [[nodiscard]] static game::state::transition::UserCommand processInput( const sf::Event&, const Game& ) noexcept;
 };

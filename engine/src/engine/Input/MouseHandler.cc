@@ -68,9 +68,9 @@ void MouseHandler::updateMouseCoords( MouseCoords new_coords ) noexcept {
   mouse_coords_ = new_coords;
 }
 
-game::UserCommandMouseHandler::getCommand() noexcept {
-  game::UserCommandmoved_command = command_;
-  command_ = None{};
+game::state::transition::UserCommand MouseHandler::getCommand() noexcept {
+  game::state::transition::UserCommand moved_command = command_;
+  command_ = game::state::transition::None{};
   return moved_command;
 }
 
@@ -88,18 +88,19 @@ void MouseHandler::visit( const game::StateBattle& gbs ) noexcept {
   if ( it == possible_moves.end() ) {
     return;
   }
-  BattleCommand::Action action = [&]() -> BattleCommand::Action {  // TODO rewrite without dyn cas
+  game::state::transition::BattleCommand::Action action =
+      [&]() -> game::state::transition::BattleCommand::Action {  // TODO rewrite without dyn cas
     if ( dynamic_cast<MoveMove*>( ( *it ).get() ) != nullptr ) {
-      return BattleCommand::Action::MOVE;
+      return game::state::transition::BattleCommand::Action::MOVE;
     }
     if ( dynamic_cast<AttackMove*>( ( *it ).get() ) != nullptr ) {
-      return BattleCommand::Action::ATTACK;
+      return game::state::transition::BattleCommand::Action::ATTACK;
     }
     if ( dynamic_cast<WaitMove*>( ( *it ).get() ) != nullptr ) {
-      return BattleCommand::Action::WAIT;
+      return game::state::transition::BattleCommand::Action::WAIT;
     }
     err::abort( "unknown move type" );
   }();
 
-  command_ = BattleCommand{ .action = action, .destination = *maybe_coords };
+  command_ = game::state::transition::BattleCommand{ .action = action, .destination = *maybe_coords };
 }

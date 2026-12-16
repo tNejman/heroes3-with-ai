@@ -7,9 +7,7 @@
 #include "aux/IsVariantMember.hpp"
 #include "core/Misc/ProjectLib.h"
 
-namespace game {
-
-namespace state_transition {
+namespace game::state::transition {
 
 using NoTransition = std::monostate;
 
@@ -22,10 +20,9 @@ struct RequestBattle {
   Terrain terrain_;
 };
 
-};  // namespace state_transition
-
 struct StateTransition {
-  using V = std::variant<state_transition::NoTransition, state_transition::PopState, state_transition::RequestBattle>;
+  using V =
+      std::variant<state::transition::NoTransition, state::transition::PopState, state::transition::RequestBattle>;
   V transition_;
 
   template <typename T>
@@ -34,4 +31,4 @@ struct StateTransition {
   }
 };
 
-};  // namespace game
+}  // namespace game::state::transition

@@ -4,6 +4,7 @@
 #include <format>
 #include <iostream>
 #include <memory>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -16,6 +17,7 @@
 #include "core/Game/Context.h"
 #include "core/Game/StateBattle.h"  // IWYU pragma: keep
 #include "core/Game/StateOverworld.h"
+#include "core/Game/StateTransition.hpp"
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.hpp"
 #include "core/Player/Player.h"
@@ -24,27 +26,30 @@
 #include "engine/Graphics/IRVisitor.h"
 #include "engine/IGame/IState.h"
 
-game::StateTransition Game::handleStateIndependentCommand( const StateIndependentCommand& command ) noexcept {
-  return std::visit( Overload{ [&]( const SwitchCharacter& ) -> game::StateTransition {
-                       context_.nextCharacter();
-                       std::cout << "switching hero. Now controlling: " << context_.getCurrentCharacter().getName()
-                                 << ", at x=" << context_.getCurrentCharacter().getCoords().x_
-                                 << " y=" << context_.getCurrentCharacter().getCoords().y_ << std::endl;
-                       return game::NoTransition{};
-                     } },
-                     command );
+game::state::transition::StateTransition Game::handleStateIndependentCommand(
+    const game::state::transition::StateIndependentCommand& command ) noexcept {
+  return std::visit(
+      Overload{ [&]( const game::state::transition::SwitchCharacter& ) -> game::state::transition::StateTransition {
+        context_.nextCharacter();
+        std::cout << "switching hero. Now controlling: " << context_.getCurrentCharacter().getName()
+                  << ", at x=" << context_.getCurrentCharacter().getCoords().x_
+                  << " y=" << context_.getCurrentCharacter().getCoords().y_
+                  << std::endl;  // NOLINT(performance-avoid-endl)
+        return game::state::transition::NoTransition{};
+      } },
+      command );
 }
 
-void Game::handleStateTransition( const game::StateTransition& transition ) noexcept {
+void Game::handleStateTransition( const game::state::transition::StateTransition& transition ) noexcept {
   std::visit( Overload{
-                  []( const game::NoTransition& ) {},
-                  [&]( const game::PopState& ) {
+                  []( const game::state::transition::NoTransition& ) {},
+                  [&]( const game::state::transition::PopState& ) {
                     this->getStateStack().pop();
                     removeCharactersWithNoUnits();
                   },
-                  [&]( const game::RequestBattle& rb ) { startBattle( rb ); },
+                  [&]( const game::state::transition::RequestBattle& rb ) { startBattle( rb ); },
               },
-              transition );
+              transition.transition_ );
 }
 
 void Game::removeCharactersWithNoUnits() {
@@ -76,7 +81,7 @@ void Game::placeCharactersOnWorldMap() noexcept {
   }
 }
 
-void Game::startBattle( const game::RequestBattle& request ) {
+void Game::startBattle( const game::state::transition::RequestBattle& request ) {
   auto attacker = context_.findCharacterById( request.attacker_id_ );
   auto defender = context_.findCharacterById( request.defender_id_ );
   if ( attacker == nullptr ) {
@@ -99,21 +104,22 @@ Game::Game( std::vector<std::shared_ptr<Player>>&& players ) noexcept
 
 /* === COMMAND === */
 
-[[nodiscard]] std::vector<UserCommand> Game::legalCommands() const noexcept {
+[[nodiscard]] std::vector<game::state::transition::UserCommand> Game::legalCommands() const noexcept {
   return this->getStateStack().top().legalCommands();
 }
-void Game::applyCommand( const UserCommand& command ) {
+void Game::applyCommand( const game::state::transition::UserCommand& command ) {
   incrementTickSinceStart();
 
-  game::StateTransition transition = [&]() -> game::StateTransition {
-    if ( const auto* state_indep_command = std::get_if<StateIndependentCommand>( &command ) ) {
+  game::state::transition::StateTransition transition = [&]() -> game::state::transition::StateTransition {
+    if ( const auto* state_indep_command =
+             std::get_if<game::state::transition::StateIndependentCommand>( &command.command_ ) ) {
       return handleStateIndependentCommand( *state_indep_command );
     }
     return this->getStateStack().top().applyCommand( command, context_ );
   }();
   handleStateTransition( transition );
 }
-[[nodiscard]] bool Game::isLegalCommand( const UserCommand& command ) const noexcept {
+[[nodiscard]] bool Game::isLegalCommand( const game::state::transition::UserCommand& command ) const noexcept {
   return this->getStateStack().top().isLegalCommand( command );
 }
 

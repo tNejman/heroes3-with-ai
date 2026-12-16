@@ -15,10 +15,10 @@
 #include "aux/Overload.hpp"
 #include "aux/_NotImplementedException.hpp"
 #include "core/Game/Context.h"
+#include "core/Game/StateTransition.hpp"
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
-#include "core/WorldMap/OverworldObstacle.h"
 #include "core/WorldMap/WorldMap.h"
 #include "engine/Graphics/IRVisitor.h"
 #include "engine/IGame/IState.h"
@@ -30,35 +30,46 @@
 game::StateOverworld::StateOverworld( CtorKey, WorldMap&& world_map ) noexcept : map_( std::move( world_map ) ) {
 }
 
+[[nodiscard]] bool game::StateOverworld::isCommandForThisState(
+    const game::state::transition::UserCommand& command ) const noexcept {
+  return std::holds_alternative<state::transition::WorldMapCommand>( command.command_ );
+}
+
+[[nodiscard]] bool game::StateOverworld::isCommandForThisState( const SystemCommand& command ) const noexcept {
+  return std::holds_alternative<WorldMapSystemCommand>( command );
+}
+
 [[nodiscard]] game::StateOverworld game::StateOverworld::create() noexcept {
   return game::StateOverworld{ CtorKey{}, MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
 }
 
-[[nodiscard]] std::unique_ptr<game::IState> game::StateOverworld::createUniqueptr() noexcept {
+[[nodiscard]] std::unique_ptr<game::state::IState> game::StateOverworld::createUniqueptr() noexcept {
   return std::make_unique<game::StateOverworld>( CtorKey{}, MapLoader{}.load( WORLD_MAP_INPUT_PATH ) );
 }
 
-[[nodiscard]] std::vector<UserCommand> game::StateOverworld::legalCommands() const noexcept {
+[[nodiscard]] std::vector<game::state::transition::UserCommand> game::StateOverworld::legalCommands() const noexcept {
   err::raise<NotImplementedException>();
 }
 
-game::StateTransition game::StateOverworld::applyCommand( const UserCommand& command, game::Context& ) noexcept {
+game::state::transition::StateTransition game::StateOverworld::applyCommand(
+    const game::state::transition::UserCommand& command, game::Context& ) noexcept {
   if ( !isCommandForThisState( command ) ) {
-    return game::NoTransition{};
+    return state::transition::NoTransition{};
   }
-  return std::visit( Overload{ [&]( const MoveCharacter& mc ) -> game::StateTransition {
-                                try {
-                                  return map_.moveMapObject( mc.source_, mc.destination_ );
-                                } catch ( const std::exception& e ) {
-                                  std::cout << e.what() << '\n';
-                                  return game::NoTransition{};
-                                }
-                              },
-                               []( const auto& ) -> game::StateTransition { return game::NoTransition{}; } },
-                     std::get<WorldMapCommand>( command ) );
+  return std::visit(
+      Overload{ [&]( const state::transition::MoveCharacter& mc ) -> state::transition::StateTransition {
+                 try {
+                   return map_.moveMapObject( mc.source_, mc.destination_ );
+                 } catch ( const std::exception& e ) {
+                   std::cout << e.what() << '\n';
+                   return state::transition::NoTransition{};
+                 }
+               },
+                []( const auto& ) -> state::transition::StateTransition { return state::transition::NoTransition{}; } },
+      std::get<state::transition::WorldMapCommand>( command.command_ ) );
 }
 
-[[nodiscard]] bool game::StateOverworld::isLegalCommand( const UserCommand& ) const noexcept {
+[[nodiscard]] bool game::StateOverworld::isLegalCommand( const game::state::transition::UserCommand& ) const noexcept {
   err::raise<NotImplementedException>();
 }
 
