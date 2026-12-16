@@ -4,7 +4,7 @@
 
 #include "aux/IsNestedVariant.hpp"
 #include "aux/IsVariantMember.hpp"
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGame/Coords.h"
 
 namespace game::state::transition {
 

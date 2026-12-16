@@ -16,7 +16,8 @@
 
 #include "aux/CycleEnumVal.hpp"
 #include "core/Artifact/ArtifactLib.h"
-#include "engine/Graphics/SpriteFactory.h"
+#include "engine/platform/Graphics/SpriteFactory.h"
+#include "aux/CycleEnumVal.hpp"
 
 // int main( int, char* argv[] ) {
 int main() {
@@ -43,7 +44,7 @@ int main() {
   // // err::passCondOrAbort( tex.loadFromFile( "sprites/units/castle/" + std::string{ argv[1] } + ".png" ) );
   // // err::passCondOrAbort( tex.loadFromFile( "sprites/artifacts/artifacts.png" ) );
 
-  // auto a = static_cast<ArtifactType>( 0 );
+  // auto a = static_cast<artifact::Type>( 0 );
 
   // // int vert_cut = 0;
   // while ( true ) {

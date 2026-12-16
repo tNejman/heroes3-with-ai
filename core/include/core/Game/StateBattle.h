@@ -8,8 +8,8 @@
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
-#include "engine/Graphics/IRVisitor.h"
-#include "engine/IGame/IState.h"
+#include "engine/model/IGame/IState.h"
+#include "engine/model/IGraphics/IRVisitor.h"
 
 namespace game {
 
@@ -17,6 +17,10 @@ namespace game {
 class StateBattle : public state::IState {
  private:
   Battle battle_;
+
+  [[nodiscard]] std::vector<state::transition::BattleCommand> createMoveCommands() const noexcept;
+  [[nodiscard]] std::vector<state::transition::BattleCommand> createAttackCommands() const noexcept;
+  [[nodiscard]] std::vector<state::transition::BattleCommand> createWaitCommands() const noexcept;
 
   [[nodiscard]] state::transition::StateTransition handleMoveStack(
       const game::state::transition::BattleCommand & ) noexcept;

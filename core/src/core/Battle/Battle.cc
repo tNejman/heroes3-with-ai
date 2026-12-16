@@ -10,24 +10,25 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "aux/Err.hpp"
 #include "aux/_NotImplementedException.hpp"
 #include "core/Battle/BattleField.h"
 #include "core/Battle/Tile.h"
+#include "core/Character/Army.h"
 #include "core/Character/Character.h"
-#include "core/Character/CharacterArmy.h"
 #include "core/Exceptions/UnknownStateException.hpp"
 #include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitsLib.h"
-#include "engine/Graphics/Visitor.h"
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGame/Coords.h"
+#include "engine/model/IGraphics/Visitor.h"
 
 void Battle::setAttackingArmy() {
   auto& party = attacker_->army().getParty();
-  for ( int i = 0; i < MAX_PARTY_SIZE; ++i ) {
+  for ( int i = 0; i < character::MAX_PARTY_SIZE; ++i ) {
     auto& maybe_unit = party[static_cast<size_t>( i )];
     if ( !maybe_unit ) {
       continue;
@@ -43,7 +44,7 @@ void Battle::setAttackingArmy() {
 
 void Battle::setDefendingArmy() {
   auto& party = defender_->army().getParty();
-  for ( int i = 0; i < MAX_PARTY_SIZE; ++i ) {
+  for ( int i = 0; i < character::MAX_PARTY_SIZE; ++i ) {
     auto& maybe_unit = party[static_cast<size_t>( i )];
     if ( !maybe_unit ) {
       continue;
@@ -95,13 +96,11 @@ void Battle::nextRound() {
   defender_threw_spell_ = false;
 }
 
-[[nodiscard]] bool Battle::isMoveLegal( const game::state::transition::BattleCommand& command ) const noexcept {
-  // TODO account for obstacles
-  const auto is_free_destination = battlefield_->getTileByProxy( command.destination )->getObject() == nullptr;
-  const auto is_distance_in_speed_range =
-      command.destination.distanceFrom( unit_in_action_->getCoordsInBattle() ) <= unit_in_action_->getData().speed_;
-  return is_free_destination && is_distance_in_speed_range;
-  // err::raise<NotImplementedException>();
+[[nodiscard]] bool Battle::isMoveLegal(
+    const game::state::transition::BattleCommand& command_in_question ) const noexcept {
+  return std::ranges::any_of( possible_moves_, [&]( const game::state::transition::UserCommand& available_command ) {
+    return std::get<game::state::transition::BattleCommand>( available_command.command_ ) == command_in_question;
+  } );
 }
 [[nodiscard]] bool Battle::isAttackLegal( const game::state::transition::BattleCommand& bc ) const noexcept {
   /**
@@ -111,15 +110,15 @@ void Battle::nextRound() {
    * check dead unit/obstacle
    */
   assert( unit_in_action_ != nullptr && "Battle::isAttackLegal -> battle.unit_in_action is nullptr" );
-  if ( state_ != BattleState::ATTACKING ) {
+  if ( state_ != battle::State::ATTACKING ) {
     return false;
   }
-  const auto* const target = getUnitFromCoords( bc.destination );
+  const auto* const target = getUnitFromCoords( bc.destination_ );
   if ( target == nullptr || isSameArmy( *unit_in_action_, *target ) ) {
     return false;
   }
   const bool is_ranged_unit = unit_in_action_->getData().is_range_;
-  const bool next_to_defender = unit_in_action_->getCoordsInBattle().distanceFrom( bc.destination ) < 2;
+  const bool next_to_defender = unit_in_action_->getCoordsInBattle().distanceFrom( bc.destination_ ) < 2;
   const bool is_unit_blocked = isUnitBlocked( *unit_in_action_ );
 
   return next_to_defender || ( is_ranged_unit && !is_unit_blocked );
@@ -132,13 +131,13 @@ void Battle::nextRound() {
 /* === @PUBLIC === */
 
 Battle::Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background )
-    : state_( BattleState::MOVING ),
+    : state_( battle::State::MOVING ),
       battlefield_( std::make_shared<BattleField>( background ) ),
       attacker_( std::move( attacker ) ),
       defender_( std::move( defender ) ),
       attacker_threw_spell_( false ),
       defender_threw_spell_( false ) {
-  round_queue_.reserve( static_cast<size_t>( MAX_PARTY_SIZE ) * 2 );
+  round_queue_.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
   setAttackingArmy();
   setDefendingArmy();
   nextUnit();
@@ -151,7 +150,7 @@ Battle::Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> 
   is_minimax_ = is_minimax;
 }
 
-BattleState Battle::getState() const {
+battle::State Battle::getState() const {
   return state_;
 }
 
@@ -183,17 +182,17 @@ bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
         }
       } );
   if ( getAttackingArmy().empty() ) {
-    setBattleState( BattleState::WIN_DEFENDER );
+    setBattleState( battle::State::WIN_DEFENDER );
     return true;
   }
   if ( getDefendingArmy().empty() ) {
-    setBattleState( BattleState::WIN_ATTACKER );
+    setBattleState( battle::State::WIN_ATTACKER );
     return true;
   }
   return false;
 }
 
-void Battle::setBattleState( BattleState state ) {
+void Battle::setBattleState( battle::State state ) {
   state_ = state;
 }
 
@@ -269,12 +268,12 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
 }
 
 [[nodiscard]] bool Battle::isLegalCommand( const game::state::transition::BattleCommand& command ) const noexcept {
-  if ( command.destination == unit_in_action_->getCoordsInBattle() ) {
+  if ( command.destination_ == unit_in_action_->getCoordsInBattle() ) {
     return isWaitLegal( command );
   }
   switch ( state_ ) {
-    case BattleState::ATTACKING: return isAttackLegal( command );
-    case BattleState::MOVING: return isMoveLegal( command );
+    case battle::State::ATTACKING: return isAttackLegal( command );
+    case battle::State::MOVING: return isMoveLegal( command );
     default: assert( false && "Battle::isLegalCommand -> reached unknown state" );
   }
 }
@@ -346,7 +345,7 @@ std::vector<std::reference_wrapper<UnitStack>> Battle::getDefendingArmy() const 
 
 std::vector<std::reference_wrapper<UnitStack>> Battle::getUnitsInBattle() const {
   std::vector<std::reference_wrapper<UnitStack>> units_in_battle;
-  units_in_battle.reserve( static_cast<size_t>( MAX_PARTY_SIZE ) * 2 );
+  units_in_battle.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
   units_in_battle.append_range( getAttackingArmy() );
   units_in_battle.append_range( getDefendingArmy() );
   return units_in_battle;
@@ -387,12 +386,15 @@ UnitStack* Battle::getUnitInAction() noexcept {
   return unit_in_action_;
 }
 
-std::vector<std::shared_ptr<Move>> Battle::getPossibleMoves() const {
+std::vector<game::state::transition::UserCommand> Battle::getPossibleMoves() const noexcept {
   return possible_moves_;
 }
 
-BattleState Battle::getBattleState() const {
-  return state_;
+void Battle::setPossibleMoves( std::vector<game::state::transition::UserCommand> possible_moves ) noexcept {
+  std::ranges::for_each( possible_moves, []( const game::state::transition::UserCommand& uc ) {
+    err::passCondOrAbort( std::holds_alternative<game::state::transition::BattleCommand>( uc.command_ ) );
+  } );
+  possible_moves_ = std::move( possible_moves );
 }
 
 bool Battle::isSameArmy( const UnitStack& unit1, const UnitStack& unit2 ) const {
@@ -435,6 +437,10 @@ void Battle::forcePlaceUnitStack( UnitStack& unit_stack, CoordPair new_coords ) 
   auto tile = battlefield_->getTileByProxy( new_coords );
   tile->setObject( unit_stack );
   unit_stack.setCoordsInBattle( new_coords );
+}
+
+[[nodiscard]] bool Battle::isFinished() const noexcept {
+  return state_ == battle::State::WIN_ATTACKER || state_ == battle::State::WIN_DEFENDER;
 }
 
 std::shared_ptr<Battle> Battle::copy() {

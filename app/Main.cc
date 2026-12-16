@@ -1,52 +1,79 @@
-#include <engine/Graphics/GraphicsLib.h>
-#include <engine/Graphics/Renderers/GameRenderer.h>
-#include <engine/Input/InputHandler.h>
+#include <engine/model/IGame/Coords.h>
+#include <engine/platform/Graphics/GraphicsLib.h>
+#include <engine/platform/Graphics/Renderers/GameRenderer.h>
+#include <engine/platform/Input/InputHandler.h>
 
 #include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Rect.hpp>
+#include <SFML/Graphics/RenderTexture.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Graphics/View.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/Window/Keyboard.hpp>
 #include <SFML/Window/Mouse.hpp>
 #include <SFML/Window/VideoMode.hpp>
+#include <SFML/Window/Window.hpp>
 #include <SFML/Window/WindowEnums.hpp>
 #include <memory>
+#include <optional>
+#include <string>
 #include <utility>
-#include <variant>
 #include <vector>
 
+#include "aux/Builder.hpp"  // IWYU pragma: keep
+#include "aux/Err.hpp"
 #include "core/Character/Character.h"
-#include "core/Character/CharacterBuilder.h"
-#include "core/Character/CharacterStats.h"
+#include "core/Character/Stats.h"
 #include "core/Game/Game.h"
 #include "core/Game/UserCommand.hpp"
+#include "core/Misc/BuilderDefaults.hpp"  // IWYU pragma: keep
+#include "core/Misc/ProjectLib.h"
 #include "core/Player/Player.h"
 #include "core/Unit/Faction.hpp"
 #include "core/Unit/UnitStack.h"
 #include "core/Unit/UnitsLib.h"
-#include "engine/IGame/Coords.h"
+#include "engine/model/IGame/IState.h"
+#include "engine/platform/LoadAndSaveTools/MapLoader.h"
 
 constexpr inline int FRAMES_PER_SECOND = 30;
 
 constexpr inline std::string WINDOW_NAME = "Heroes3App";
 
-int main() {
+// NOLINTBEGIN(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
+
+namespace {
+
+void preMain() {
+}
+
+std::vector<std::shared_ptr<Player>> producePresetPlayers() noexcept {
   std::vector<std::shared_ptr<Character>> characters;
   characters.push_back(
-      CharacterBuilder{}
+      Builder<Character>{}
           .setName( "fire_hero_down_right" )
-          .setCoords( { 0, 0 } )
-          .setStats( CharacterStats{
-              CharacterStats::PrimarySkills{ .attack_ = 10, .defense_ = 10, .power_ = 10, .knowledge_ = 10 },
-              CharacterStats::Misc{ .morale_ = 2, .luck_ = -3 } } )
-          .buildSharedPtr() );
-  characters.push_back( CharacterBuilder{}
-                            .setName( "john" )
-                            .setCoords( { 5, 5 } )
-                            .setStats( CharacterStats{ CharacterStats::PrimarySkills{
-                                                           .attack_ = 5, .defense_ = 5, .power_ = 5, .knowledge_ = 5 },
-                                                       CharacterStats::Misc{ .morale_ = 1, .luck_ = 1 } } )
-                            .buildSharedPtr() );
+          .setCoords( CoordPair{ 0, 0 } )
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 10, .defense_ = 10, .power_ = 10, .knowledge_ = 10 },
+              character::Stats::Misc{ .morale_ = 2, .luck_ = -3 } } )
+          .build<std::shared_ptr>() );
+  characters.push_back(
+      Builder<Character>{}
+          .setName( "john" )
+          .setCoords( CoordPair{ 5, 5 } )
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 5, .defense_ = 5, .power_ = 5, .knowledge_ = 5 },
+              character::Stats::Misc{ .morale_ = 1, .luck_ = 1 } } )
+          .build<std::shared_ptr>() );
+
+  // characters.push_back(
+  //     Builder<Character>{}
+  //         .setName( "john" )
+  //         .setCoords( CoordPair{ 5, 5 } )
+  //         .setStats( character::Stats{
+  //             character::Stats::PrimarySkills{ .attack_ = 5, .defense_ = 5, .power_ = 5, .knowledge_ = 5 },
+  //             character::Stats::Misc{ .morale_ = 1, .luck_ = 1 } } )
+  //         .build<std::shared_ptr>() );
 
   characters[0]->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 10 } );
   characters[0]->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 15 } );
@@ -54,23 +81,23 @@ int main() {
 
   std::vector<std::shared_ptr<Character>> characters_2;
   characters_2.push_back(
-      CharacterBuilder{}
+      Builder<Character>{}
           .setName( "black_hero_white_horse_down_right" )
-          .setCoords( { 2, 2 } )
-          .setStats( CharacterStats{
-              CharacterStats::PrimarySkills{ .attack_ = 10, .defense_ = 10, .power_ = 10, .knowledge_ = 10 },
-              CharacterStats::Misc{ .morale_ = 2, .luck_ = -3 } } )
+          .setCoords( CoordPair{ 2, 2 } )
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 10, .defense_ = 10, .power_ = 10, .knowledge_ = 10 },
+              character::Stats::Misc{ .morale_ = 2, .luck_ = -3 } } )
           .setIsUser( false )
-          .buildSharedPtr() );
+          .build<std::shared_ptr>() );
   characters_2.push_back(
-      CharacterBuilder{}
+      Builder<Character>{}
           .setName( "black_hero_white_horse_down_right" )
-          .setCoords( { 12, 12 } )
-          .setStats( CharacterStats{
-              CharacterStats::PrimarySkills{ .attack_ = 12, .defense_ = 15, .power_ = 8, .knowledge_ = 2 },
-              CharacterStats::Misc{ .morale_ = 5, .luck_ = -2 } } )
+          .setCoords( CoordPair{ 12, 12 } )
+          .setStats( character::Stats{
+              character::Stats::PrimarySkills{ .attack_ = 12, .defense_ = 15, .power_ = 8, .knowledge_ = 2 },
+              character::Stats::Misc{ .morale_ = 5, .luck_ = -2 } } )
           .setIsUser( false )
-          .buildSharedPtr() );
+          .build<std::shared_ptr>() );
 
   characters_2[0]->army().recruitUnitStack( UnitStack{ CastleUnitType::SWORDSMAN, 5 } );
   characters_2[0]->army().recruitUnitStack( UnitStack{ CastleUnitType::ARCHER, 10 } );
@@ -82,52 +109,62 @@ int main() {
   players.push_back( std::make_shared<Player>( std::move( characters ) ) );
   players.push_back( std::make_shared<Player>( std::move( characters_2 ) ) );
 
-  Game game{ std::move( players ) };
+  return players;
+}
 
-  // std::ofstream out( "CharacterSave2.txt" );
-  // CharacterSaver character_saver = CharacterSaver( "CharacterSave2.txt", characters[0] );
-  // character_saver.save();
-  // CharacterSaver character_saver2 = CharacterSaver( "CharacterSave2.txt", characters_2[0] );
-  // character_saver2.save();
-  // CharacterSaver character_saver3 = CharacterSaver( "CharacterSave2.txt", characters_2[1] );
-  // character_saver3.save();
+}  // namespace
 
-  // TODO make NOT shared_ptr
-  std::shared_ptr<sf::RenderWindow> window =
-      std::make_shared<sf::RenderWindow>( sf::VideoMode( { graphics::WINDOW_WIDTH, graphics::WINDOW_HEIGHT } ),
-                                          WINDOW_NAME, sf::Style::Titlebar | sf::Style::Close );
-  window->setFramerateLimit( FRAMES_PER_SECOND );
-  window->setSize( sf::Vector2u( graphics::WINDOW_WIDTH, graphics::WINDOW_HEIGHT ) );
-  GameRenderer{ *window, game }.render();
-  while ( window->isOpen() ) {
-    if ( window->getSize() != sf::Vector2u( graphics::WINDOW_WIDTH, graphics::WINDOW_HEIGHT ) ) {
-      window->setSize( { graphics::WINDOW_WIDTH, graphics::WINDOW_HEIGHT } );
+int main() {
+  preMain();
+
+  Game game{ producePresetPlayers(), MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
+
+  int window_scale_mult = 3;
+  sf::RenderWindow window{
+      sf::VideoMode{ sf::Vector2u{ static_cast<unsigned int>( graphics::WINDOW_WIDTH * window_scale_mult ),
+                                   static_cast<unsigned int>( graphics::WINDOW_HEIGHT * window_scale_mult ) } },
+      WINDOW_NAME, sf::Style::Titlebar | sf::Style::Close };
+  window.setFramerateLimit( FRAMES_PER_SECOND );
+  window.setPosition( sf::Vector2i{ 0, 0 } );
+
+  sf::RenderTexture target;
+  err::passCondOrAbort( target.resize( sf::Vector2u{ static_cast<unsigned int>( graphics::WINDOW_WIDTH ),
+                                                     static_cast<unsigned int>( graphics::WINDOW_HEIGHT ) } ) );
+  target.setSmooth( false );
+
+  while ( window.isOpen() ) {
+    if ( window.getSize()
+         != sf::Vector2u( static_cast<unsigned int>( graphics::WINDOW_WIDTH * window_scale_mult ),
+                          static_cast<unsigned int>( graphics::WINDOW_HEIGHT * window_scale_mult ) ) ) {
+      window.setSize( { static_cast<unsigned int>( graphics::WINDOW_WIDTH * window_scale_mult ),
+                        static_cast<unsigned int>( graphics::WINDOW_HEIGHT * window_scale_mult ) } );
+      window.setView( sf::View{ sf::FloatRect{ { 0.F, 0.F }, sf::Vector2f{ window.getSize() } } } );
     }
-    // sf::Time start_time = clock.getElapsedTime();
 
     game::state::transition::UserCommand command = game::state::transition::None{};
 
-    while ( std::optional event = window->pollEvent() ) {
+    while ( std::optional event = window.pollEvent() ) {
       if ( event->is<sf::Event::Closed>() ) {
-        window->close();
+        window.close();
         return 0;
       }
       if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Q ) ) {
         command = game::state::transition::SwitchCharacter{};
+      } else if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Num1 ) ) {
+        window_scale_mult = 1;
+      } else if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Num2 ) ) {
+        window_scale_mult = 2;
+      } else if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Num3 ) ) {
+        window_scale_mult = 3;
+      } else if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Escape ) ) {
+        return 0;
       } else {
-        command = InputHandler::processInput( *event, game );  // only the last command of a game iteration is recorded
+        command = InputHandler::processInput( *event, game, window_scale_mult );
       }
     }
     game.applyCommand( command );
-    GameRenderer{ *window, game }.render();
-    // std::this_thread::sleep_for( std::chrono::milliseconds{ 500 } );
-    if ( !std::holds_alternative<game::state::transition::None>( command.command_ ) ) {
-      // const auto& state = game->getState();
-      // std::cout << typeid( state ).name() << '\n';
-    }
-    // if ( game->getFrameCountSinceStart() == 4 ) {
-    //   std::chrono::milliseconds timespan{ 5'000 };
-    //   std::this_thread::sleep_for( timespan );
-    // }
+    GameRenderer{ window, target, game }.render();
   }
 };
+
+// NOLINTEND(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)

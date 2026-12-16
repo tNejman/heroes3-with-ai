@@ -6,5 +6,6 @@ add_library(Magic SHARED
 target_include_directories(Magic PRIVATE
 )
 
-target_link_libraries(Magic PRIVATE
+target_link_libraries(Magic PUBLIC
+    magic_enum::magic_enum
 )

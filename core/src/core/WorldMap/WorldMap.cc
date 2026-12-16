@@ -3,6 +3,7 @@
 #include <array>
 #include <cassert>
 #include <cstddef>
+#include <magic_enum/magic_enum.hpp>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -15,23 +16,24 @@
 #include "core/Misc/Formatter.hpp"  // IWYU pragma: keep
 #include "core/Misc/ProjectLib.h"
 #include "core/WorldMap/OverworldObstacle.h"
-#include "engine/IGame/Coords.h"
-#include "engine/IGame/IState.h"
+#include "engine/model/IGame/Coords.h"
+#include "engine/model/IGame/IState.h"
 
 void WorldMap::loadBackground( const WorldMapGrid<int>& new_grid ) noexcept {
   // SINGLE_CALL_GUARD();
   for ( size_t col = 0; col < WORLD_MAP_WIDTH; ++col ) {
     for ( size_t row = 0; row < WORLD_MAP_HEIGHT; ++row ) {
-      assert( new_grid[col][row] <= static_cast<int>( Terrain::COUNT ) && ( new_grid[col][row] >= 0 ) );
+      assert( new_grid[col][row] >= 0 && new_grid[col][row] < static_cast<int>( magic_enum::enum_count<Terrain>() ) );
       background_[col][row] = static_cast<Terrain>( new_grid[col][row] );
     }
   }
 }
 
-void WorldMap::loadObstacles( std::vector<std::shared_ptr<OverworldObstacle>> obstacles ) noexcept {
+void WorldMap::loadObstacles( const std::vector<std::shared_ptr<OverworldObstacle>>& obstacles ) noexcept {
   // SINGLE_CALL_GUARD()
-  for ( auto& obstacle : obstacles ) {
-    setMapObject( obstacle->getCoords(), std::move( obstacle ) );
+  for ( const auto& obstacle : obstacles ) {
+    err::passCondOrAbort( obstacle != nullptr );
+    setMapObject( obstacle->getCoords(), obstacle );
   }
 }
 
@@ -44,9 +46,9 @@ WorldMap::WorldMap( const WorldMapGrid<int>& new_grid ) noexcept {
 }
 
 WorldMap::WorldMap( const WorldMapGrid<int>& new_grid,
-                    std::vector<std::shared_ptr<OverworldObstacle>> new_obstacles ) noexcept
+                    const std::vector<std::shared_ptr<OverworldObstacle>>& new_obstacles ) noexcept
     : WorldMap( new_grid ) {
-  loadObstacles( std::move( new_obstacles ) );
+  loadObstacles( new_obstacles );
 }
 
 bool WorldMap::areCoordsInBounds( CoordPair coords ) noexcept {

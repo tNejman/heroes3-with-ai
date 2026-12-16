@@ -1,11 +1,10 @@
 #pragma once
 
-#include <engine/IGame/Coords.h>
-
 #include <variant>
 
 #include "aux/IsVariantMember.hpp"
 #include "core/Misc/ProjectLib.h"
+#include "engine/model/IGame/Coords.h"
 
 namespace game::state::transition {
 
