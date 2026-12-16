@@ -68,11 +68,10 @@ void CharacterInventory::unequipArtifact( EquipmentSlots slot ) {
   return getStatBonus<&ArtifactData::speed_>();
 }
 
-
 [[nodiscard]] CharacterInventory CharacterInventory::copy() const noexcept {
   CharacterInventory inventory_copy{};
   inventory_copy.equipment_ = this->equipment_;
   inventory_copy.backpack_ = this->backpack_;
-  
+
   return inventory_copy;
 }

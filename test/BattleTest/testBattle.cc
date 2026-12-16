@@ -8,11 +8,11 @@
 #include "core/Character/Character.h"
 #include "core/Character/CharacterBuilder.h"
 #include "core/Character/CharacterStats.h"
-#include "engine/Graphics/Visitor.h"
-#include "engine/IGame/Coords.h"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/Faction.hpp"
 #include "core/Unit/UnitsLib.h"
+#include "engine/Graphics/Visitor.h"
+#include "engine/IGame/Coords.h"
 
 // Easy factory constructor
 // const std::shared_ptr<FactionCastle> faction_castle = std::make_shared<FactionCastle>();
@@ -233,19 +233,14 @@ TEST( BattleTestAttack, check_attacking_armies ) {
                                                   .attack_ = 0, .defense_ = 0, .power_ = 10, .knowledge_ = 10 } } )
                                               .buildSharedPtr();
 
-  auto& pikeman_army = character1->army().recruitUnitStack( UnitStack{  CastleUnitType::PIKEMAN , 30 } );
-  auto& pikeman_2_army =
-      character1->army().recruitUnitStack( UnitStack{  CastleUnitType::PIKEMAN , 30 } );
-  auto& pikeman_3_army =
-      character1->army().recruitUnitStack( UnitStack{  CastleUnitType::PIKEMAN , 30 } );
+  auto& pikeman_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
+  auto& pikeman_2_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
+  auto& pikeman_3_army = character1->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 30 } );
 
-  auto& angel_army = character2->army().recruitUnitStack( UnitStack{  CastleUnitType::ANGEL , 1 } );
-  auto& swordsman_army =
-      character2->army().recruitUnitStack( UnitStack{  CastleUnitType::SWORDSMAN , 2 } );
-  auto& swordsman_2_army =
-      character2->army().recruitUnitStack( UnitStack{  CastleUnitType::SWORDSMAN , 3 } );
-  auto& swordsman_3_army =
-      character2->army().recruitUnitStack( UnitStack{  CastleUnitType::SWORDSMAN , 4 } );
+  auto& angel_army = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::ANGEL, 1 } );
+  auto& swordsman_army = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::SWORDSMAN, 2 } );
+  auto& swordsman_2_army = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::SWORDSMAN, 3 } );
+  auto& swordsman_3_army = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::SWORDSMAN, 4 } );
 
   std::unique_ptr<Battle> battle = std::make_unique<Battle>( character1, character2, Terrain::GRASS );
 

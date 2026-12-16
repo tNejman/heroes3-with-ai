@@ -1,10 +1,10 @@
 #include "core/Unit/UnitStack.h"
 
-#include "core/Battle/TileObject.hpp"
 #include "aux/Err.hpp"
+#include "core/Battle/TileObject.hpp"
 #include "core/Exceptions/UnknownStateException.hpp"
-#include "engine/IGame/Coords.h"
 #include "core/Unit/UnitsLib.h"
+#include "engine/IGame/Coords.h"
 
 UnitStack::UnitStack( UnitTypeV type, int size )
     : TileObject( false ),

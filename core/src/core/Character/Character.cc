@@ -14,8 +14,8 @@
 #include "core/Exceptions/NotEmptySlotException.hpp"
 #include "core/Magic/SpellBook.h"
 #include "core/MapObject/MapObject.h"
-#include "engine/IGame/Coords.h"
 #include "core/Misc/ProjectLib.h"
+#include "engine/IGame/Coords.h"
 
 /* ==== @PRIVATE ==== */
 

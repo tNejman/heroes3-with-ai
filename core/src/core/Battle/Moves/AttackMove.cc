@@ -3,12 +3,12 @@
 #include <memory>
 #include <string>
 
+#include "aux/Err.hpp"
 #include "core/Battle/Battle.h"
 #include "core/Battle/Moves/Move.hpp"
-#include "aux/Err.hpp"
 #include "core/Exceptions/UnknownStateException.hpp"
-#include "engine/IGame/Coords.h"
 #include "core/Unit/UnitStack.h"  // IWYU pragma: keep
+#include "engine/IGame/Coords.h"
 
 AttackMove::AttackMove( CoordPair attacker, CoordPair defender )
     : Move(), attacker_( attacker ), defender_( defender ) {
