@@ -14,6 +14,7 @@
 #include "core/Battle/Moves/MoveFactory.h"
 #include "core/Character/Character.h"
 #include "core/Game/Context.h"
+#include "core/Game/StateTransition.hpp"
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
@@ -21,33 +22,35 @@
 #include "engine/IGame/Coords.h"
 #include "engine/IGame/IState.h"
 
-game::StateTransition game::StateBattle::handleMoveStack( const BattleCommand &ms ) noexcept {
+game::state::transition::StateTransition game::StateBattle::handleMoveStack(
+    const game::state::transition::BattleCommand &ms ) noexcept {
   battle_.move( *battle_.getUnitInAction(), ms.destination );
   battle_.setBattleState( BattleState::ATTACKING );
-  return game::NoTransition{};
+  return game::state::transition::NoTransition{};
 }
-game::StateTransition game::StateBattle::handleAttackStack( const BattleCommand &as ) noexcept {
+game::state::transition::StateTransition game::StateBattle::handleAttackStack(
+    const game::state::transition::BattleCommand &as ) noexcept {
   auto *attacker = battle_.getUnitInAction();
   auto *defender = battle_.getUnitFromCoords( as.destination );
   battle_.attack( *attacker, *defender );
 
   if ( battle_.getBattleState() == BattleState::WIN_ATTACKER ) {
-    return PopState{};  // TODO actual change
+    return game::state::transition::PopState{};  // TODO actual change
   }
   if ( battle_.getBattleState() == BattleState::WIN_DEFENDER ) {
-    return PopState{};  // TODO actual change
+    return game::state::transition::PopState{};  // TODO actual change
   }
   battle_.nextUnit();
-  return NoTransition{};
+  return game::state::transition::NoTransition{};
 }
-game::StateTransition game::StateBattle::handleWait() noexcept {
+game::state::transition::StateTransition game::StateBattle::handleWait() noexcept {
   if ( battle_.getBattleState() == BattleState::ATTACKING ) {
     battle_.setBattleState( BattleState::MOVING );
     battle_.nextUnit();
   } else if ( battle_.getBattleState() == BattleState::MOVING ) {
     battle_.setBattleState( BattleState::ATTACKING );
   }
-  return NoTransition{};
+  return game::state::transition::NoTransition{};
 }
 // StateTransition GameStateBattle::handleDefend( const Defend & ) noexcept {
 //   err::raise<NotImplementedException>();
@@ -60,26 +63,27 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
     : battle_( std::move( attacker ), std::move( defender ), background ) {
 }
 
-[[nodiscard]] bool game::StateBattle::isCommandForThisState( const game::UserCommand &command ) const noexcept {
-  return std::holds_alternative<BattleCommand>( command.command_ );
+[[nodiscard]] bool game::StateBattle::isCommandForThisState(
+    const state::transition::UserCommand &command ) const noexcept {
+  return std::holds_alternative<state::transition::BattleCommand>( command.command_ );
 }
 [[nodiscard]] bool game::StateBattle::isCommandForThisState( const SystemCommand &command ) const noexcept {
-  return std::holds_alternative<>();
+  return std::holds_alternative<BattleSystemCommand>( command );
 }
 
-[[nodiscard]] std::vector<UserCommand> game::StateBattle::legalCommands() const noexcept {
+[[nodiscard]] std::vector<game::state::transition::UserCommand> game::StateBattle::legalCommands() const noexcept {
   err::raise<NotImplementedException>();
 }
 
-[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const game::UserCommand &command,
-                                                                     game::Context & ) noexcept {
+[[nodiscard]] game::state::transition::StateTransition game::StateBattle::applyCommand(
+    const state::transition::UserCommand &command, [[maybe_unused]] game::Context & /*unused*/ ) noexcept {
   MoveFactory::generateMoves( battle_ );  // updates graphics
 
   if ( !isLegalCommand( command ) ) {
     // TODO log what got here
-    return NoTransition{};
+    return game::state::transition::NoTransition{};
   }
-  auto battle_command = std::get<BattleCommand>( command );
+  auto battle_command = std::get<state::transition::BattleCommand>( command.command_ );
   std::cout << battle_command.destination << '\n';
   if ( battle_command.destination == battle_.getUnitInAction()->getCoordsInBattle() ) {
     return handleWait();
@@ -97,14 +101,14 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
   //                              [&]( const Defend &d ) -> StateTransition { return handleDefend( d ); } },
   //                    std::get<BattleCommand>( command ) );
 }
-[[nodiscard]] bool game::StateBattle::isLegalCommand( const game::UserCommand &command ) const noexcept {
+[[nodiscard]] bool game::StateBattle::isLegalCommand( const state::transition::UserCommand &command ) const noexcept {
   if ( !isCommandForThisState( command ) ) {
     return false;
   }
-  return battle_.isLegalCommand( std::get<BattleCommand>( command ) );
+  return battle_.isLegalCommand( std::get<state::transition::BattleCommand>( command.command_ ) );
 }
 
-void game::StateBattle::applySystemCommand( const SystemCommand &, game::Context & ) noexcept {
+void game::StateBattle::applySystemCommand( const SystemCommand & /*unused*/, game::Context & /*unused*/ ) noexcept {
   err::raise<NotImplementedException>();
 }
 

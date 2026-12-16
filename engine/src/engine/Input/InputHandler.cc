@@ -18,9 +18,10 @@ CoordPair InputHandler::calculateNewCharacterPosition( CoordPair old_coords,
   return old_coords + WORLD_MAP_DIRECTIONS[static_cast<size_t>( direction )];
 }
 
-[[nodiscard]] game::UserCommandInputHandler::processMouseInput( const sf::Event& event, const Game& game ) noexcept {
+[[nodiscard]] game::state::transition::UserCommand InputHandler::processMouseInput( const sf::Event& event,
+                                                                                    const Game& game ) noexcept {
   if ( event.getIf<sf::Event::MouseButtonPressed>()->button != sf::Mouse::Button::Left ) {
-    return None{};
+    return game::state::transition::None{};
   }
   MouseHandler mouse_handler{};
   mouse_handler.updateMouseCoords( MouseCoords{ .x = event.getIf<sf::Event::MouseButtonPressed>()->position.x,
@@ -29,19 +30,20 @@ CoordPair InputHandler::calculateNewCharacterPosition( CoordPair old_coords,
   return mouse_handler.getCommand();
 }
 
-[[nodiscard]] game::UserCommandInputHandler::processKeyboardInput( const sf::Event&, const Game& game ) noexcept {
+[[nodiscard]] game::state::transition::UserCommand InputHandler::processKeyboardInput( const sf::Event&,
+                                                                                       const Game& game ) noexcept {
   KeyHandler key_handler{ false };
   key_handler.monitorKeyPresses();
   CharacterMoveDirection move_direction = key_handler.getMove();
   if ( move_direction == CharacterMoveDirection::NONE ) {
-    return None{};
+    return game::state::transition::None{};
   }
   CoordPair source = game.getContext().getCurrentCharacter().getCoords();
   CoordPair destination = calculateNewCharacterPosition( source, move_direction );
-  return MoveCharacter{ .source_ = source, .destination_ = destination };
+  return game::state::transition::MoveCharacter{ .source_ = source, .destination_ = destination };
 }
 
-game::UserCommandInputHandler::processInput( const sf::Event& event, const Game& game ) noexcept {
+game::state::transition::UserCommand InputHandler::processInput( const sf::Event& event, const Game& game ) noexcept {
   if ( event.is<sf::Event::MouseButtonPressed>() ) {
     return processMouseInput( event, game );
   }

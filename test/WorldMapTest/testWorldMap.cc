@@ -7,6 +7,7 @@
 
 #include "aux/BuildVector.hpp"
 #include "aux/DiscardReturn.hpp"
+#include "core/Game/StateTransition.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "core/WorldMap/OverworldObstacle.h"
 #include "core/WorldMap/WorldMap.h"

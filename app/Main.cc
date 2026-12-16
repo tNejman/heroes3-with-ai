@@ -105,7 +105,7 @@ int main() {
     }
     // sf::Time start_time = clock.getElapsedTime();
 
-    game::UserCommandcommand = None{};
+    game::state::transition::UserCommand command = game::state::transition::None{};
 
     while ( std::optional event = window->pollEvent() ) {
       if ( event->is<sf::Event::Closed>() ) {
@@ -113,7 +113,7 @@ int main() {
         return 0;
       }
       if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Q ) ) {
-        command = SwitchCharacter{};
+        command = game::state::transition::SwitchCharacter{};
       } else {
         command = InputHandler::processInput( *event, game );  // only the last command of a game iteration is recorded
       }
@@ -121,7 +121,7 @@ int main() {
     game.applyCommand( command );
     GameRenderer{ *window, game }.render();
     // std::this_thread::sleep_for( std::chrono::milliseconds{ 500 } );
-    if ( !std::holds_alternative<None>( command ) ) {
+    if ( !std::holds_alternative<game::state::transition::None>( command.command_ ) ) {
       // const auto& state = game->getState();
       // std::cout << typeid( state ).name() << '\n';
     }

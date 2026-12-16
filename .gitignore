@@ -7,13 +7,17 @@ CMakeCache.txt
 CMakeFiles/
 compile_commands.json
 .clangd
+.clangd-stubs
 lsan.supp
 notes.md
 .cache/
 .mypy_cache/
+__pycache__
 
 Sprites/
 Sprites.old/
+assets/sprites/
+assets/fonts/
 
 sprites/*
 !sprites/battle/

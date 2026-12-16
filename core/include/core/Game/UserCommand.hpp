@@ -2,10 +2,12 @@
 
 #include <variant>
 
+#include "aux/IsNestedVariant.hpp"
+#include "aux/IsVariant.hpp"
 #include "aux/IsVariantMember.hpp"
 #include "engine/IGame/Coords.h"
 
-namespace game {
+namespace game::state::transition {
 
 /* === WORLD MAP === */
 struct MoveCharacter {
@@ -51,13 +53,16 @@ using StateIndependentCommand = std::variant<SwitchCharacter>;
 using None = std::monostate;
 
 struct UserCommand {
+  // this whole shenenigan is because std::variant cannot be forward declared in C++
+  // but in this project UserCommand is forward declared by engine and implemented by the user
+
   using V = std::variant<WorldMapCommand, TownCommand, BattleCommand, StateIndependentCommand, None>;
   V command_;
 
   template <typename T>
-  requires IS_VARIANT_MEMBER_V<T, V>
+  requires( VariantMember<T, V> || member_of_nested_variant<T, V> )
   UserCommand( T opt ) : command_( opt ) {
   }
 };
 
-};  // namespace game
+}  // namespace game::state::transition

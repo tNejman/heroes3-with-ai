@@ -5,25 +5,29 @@
 
 namespace game {
 
+namespace state {
+
 class IState;
+
+}  // namespace state
 
 class StateStack {
  private:
-  std::vector<std::unique_ptr<game::IState>> buf_;
+  std::vector<std::unique_ptr<state::IState>> buf_;
 
  public:
   StateStack();
 
-  [[nodiscard]] const IState& nth( int i ) const noexcept;
-  [[nodiscard]] IState& nth( int i ) noexcept;
+  [[nodiscard]] const state::IState& nth( int i ) const noexcept;
+  [[nodiscard]] state::IState& nth( int i ) noexcept;
 
-  [[nodiscard]] const IState& top() const noexcept;
-  [[nodiscard]] IState& top() noexcept;
+  [[nodiscard]] const state::IState& top() const noexcept;
+  [[nodiscard]] state::IState& top() noexcept;
 
-  void push( std::unique_ptr<IState> ) noexcept;
+  void push( std::unique_ptr<state::IState> ) noexcept;
   void pop() noexcept;
 
   [[nodiscard]] bool empty() const noexcept;
 };
 
-};  // namespace game
+}  // namespace game

@@ -14,7 +14,7 @@
 namespace game {
 
 // class StateOverworld : public game::StateOf<WorldMapCommand, WorldMapSystemCommand> {
-class StateOverworld : public IState {
+class StateOverworld : public state::IState {
  private:
   WorldMap map_;
 
@@ -29,16 +29,16 @@ class StateOverworld : public IState {
    */
   explicit StateOverworld( CtorKey, WorldMap&& world_map ) noexcept;
 
-  [[nodiscard]] bool isCommandForThisState( const game::UserCommand& command ) const noexcept override;
-  [[nodiscard]] bool isCommandForThisState( const game::SystemCommand& command ) const noexcept override;
+  [[nodiscard]] bool isCommandForThisState( const state::transition::UserCommand& command ) const noexcept override;
+  [[nodiscard]] bool isCommandForThisState( const SystemCommand& command ) const noexcept override;
 
   [[nodiscard]] static game::StateOverworld create() noexcept;
-  [[nodiscard]] static std::unique_ptr<game::IState> createUniqueptr() noexcept;
+  [[nodiscard]] static std::unique_ptr<IState> createUniqueptr() noexcept;
 
-  [[nodiscard]] std::vector<UserCommand> legalCommands() const noexcept override;
-  [[nodiscard]] game::StateTransition applyCommand( const game::UserCommand& command,
-                                                    game::Context& context ) noexcept override;
-  [[nodiscard]] bool isLegalCommand( const UserCommand& command ) const noexcept override;
+  [[nodiscard]] std::vector<state::transition::UserCommand> legalCommands() const noexcept override;
+  [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,
+                                                                 game::Context& context ) noexcept override;
+  [[nodiscard]] bool isLegalCommand( const game::state::transition::UserCommand& command ) const noexcept override;
 
   void applySystemCommand( const SystemCommand& command, game::Context& context ) noexcept override;
 

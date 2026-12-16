@@ -95,7 +95,7 @@ void Battle::nextRound() {
   defender_threw_spell_ = false;
 }
 
-[[nodiscard]] bool Battle::isMoveLegal( const BattleCommand& command ) const noexcept {
+[[nodiscard]] bool Battle::isMoveLegal( const game::state::transition::BattleCommand& command ) const noexcept {
   // TODO account for obstacles
   const auto is_free_destination = battlefield_->getTileByProxy( command.destination )->getObject() == nullptr;
   const auto is_distance_in_speed_range =
@@ -103,7 +103,7 @@ void Battle::nextRound() {
   return is_free_destination && is_distance_in_speed_range;
   // err::raise<NotImplementedException>();
 }
-[[nodiscard]] bool Battle::isAttackLegal( const BattleCommand& bc ) const noexcept {
+[[nodiscard]] bool Battle::isAttackLegal( const game::state::transition::BattleCommand& bc ) const noexcept {
   /**
    * @TODO
    * check ammo
@@ -124,7 +124,7 @@ void Battle::nextRound() {
 
   return next_to_defender || ( is_ranged_unit && !is_unit_blocked );
 }
-[[nodiscard]] bool Battle::isWaitLegal( const BattleCommand& ) const noexcept {
+[[nodiscard]] bool Battle::isWaitLegal( const game::state::transition::BattleCommand& ) const noexcept {
   // TODO actually write logic
   return true;
 }
@@ -268,7 +268,7 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
   return it != neighbours.end();
 }
 
-[[nodiscard]] bool Battle::isLegalCommand( const BattleCommand& command ) const noexcept {
+[[nodiscard]] bool Battle::isLegalCommand( const game::state::transition::BattleCommand& command ) const noexcept {
   if ( command.destination == unit_in_action_->getCoordsInBattle() ) {
     return isWaitLegal( command );
   }
