@@ -67,8 +67,9 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
     const state::transition::UserCommand &command ) const noexcept {
   return std::holds_alternative<state::transition::BattleCommand>( command.command_ );
 }
-[[nodiscard]] bool game::StateBattle::isCommandForThisState( const SystemCommand &command ) const noexcept {
-  return std::holds_alternative<BattleSystemCommand>( command );
+[[nodiscard]] bool game::StateBattle::isCommandForThisState(
+    const state::transition::SystemCommand &command ) const noexcept {
+  return std::holds_alternative<state::transition::BattleSystemCommand>( command.command_ );
 }
 
 [[nodiscard]] std::vector<game::state::transition::UserCommand> game::StateBattle::legalCommands() const noexcept {
@@ -108,7 +109,8 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
   return battle_.isLegalCommand( std::get<state::transition::BattleCommand>( command.command_ ) );
 }
 
-void game::StateBattle::applySystemCommand( const SystemCommand & /*unused*/, game::Context & /*unused*/ ) noexcept {
+void game::StateBattle::applySystemCommand( const state::transition::SystemCommand & /*unused*/,
+                                            game::Context & /*unused*/ ) noexcept {
   err::raise<NotImplementedException>();
 }
 

@@ -63,7 +63,8 @@ void Game::removeCharactersWithNoUnits() {
         }
       }
       if ( all_empty ) {
-        this->getStateStack().top().applySystemCommand( EraseTile{ ( *it )->getCoords() }, context_ );
+        this->getStateStack().top().applySystemCommand( game::state::transition::EraseTile{ ( *it )->getCoords() },
+                                                        context_ );
         player->getCharacters().erase( it );
         break;
       }
@@ -75,7 +76,8 @@ void Game::placeCharactersOnWorldMap() noexcept {
   for ( const auto& player_ptr : context_.getPlayers() ) {
     for ( const auto& character_ptr : player_ptr->getCharacters() ) {
       this->getStateStack().top().applySystemCommand(
-          PlaceCharacter{ .character_id_ = character_ptr->getId(), .destination_ = character_ptr->getCoords() },
+          game::state::transition::PlaceCharacter{ .character_id_ = character_ptr->getId(),
+                                                   .destination_ = character_ptr->getCoords() },
           context_ );
     }
   }
