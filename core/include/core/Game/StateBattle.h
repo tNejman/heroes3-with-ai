@@ -29,14 +29,15 @@ class StateBattle : public state::IState {
   StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
 
   [[nodiscard]] bool isCommandForThisState( const state::transition::UserCommand &command ) const noexcept override;
-  [[nodiscard]] bool isCommandForThisState( const SystemCommand &command ) const noexcept override;
+  [[nodiscard]] bool isCommandForThisState( const state::transition::SystemCommand &command ) const noexcept override;
 
   [[nodiscard]] std::vector<state::transition::UserCommand> legalCommands() const noexcept override;
   [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand &incoming_command,
                                                                  game::Context &game_context ) noexcept override;
   [[nodiscard]] bool isLegalCommand( const state::transition::UserCommand &incoming_command ) const noexcept override;
 
-  void applySystemCommand( const SystemCommand &incoming_command, game::Context &gmae_context ) noexcept override;
+  void applySystemCommand( const state::transition::SystemCommand &incoming_command,
+                           game::Context &gmae_context ) noexcept override;
 
   void accept( IRVisitor &v ) const noexcept override;
 

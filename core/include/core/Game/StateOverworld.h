@@ -30,7 +30,7 @@ class StateOverworld : public state::IState {
   explicit StateOverworld( CtorKey, WorldMap&& world_map ) noexcept;
 
   [[nodiscard]] bool isCommandForThisState( const state::transition::UserCommand& command ) const noexcept override;
-  [[nodiscard]] bool isCommandForThisState( const SystemCommand& command ) const noexcept override;
+  [[nodiscard]] bool isCommandForThisState( const state::transition::SystemCommand& command ) const noexcept override;
 
   [[nodiscard]] static game::StateOverworld create() noexcept;
   [[nodiscard]] static std::unique_ptr<IState> createUniqueptr() noexcept;
@@ -40,7 +40,7 @@ class StateOverworld : public state::IState {
                                                                  game::Context& context ) noexcept override;
   [[nodiscard]] bool isLegalCommand( const game::state::transition::UserCommand& command ) const noexcept override;
 
-  void applySystemCommand( const SystemCommand& command, game::Context& context ) noexcept override;
+  void applySystemCommand( const state::transition::SystemCommand& command, game::Context& context ) noexcept override;
 
   void accept( IRVisitor& v ) const noexcept override;
 

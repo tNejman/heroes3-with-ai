@@ -35,8 +35,9 @@ game::StateOverworld::StateOverworld( CtorKey, WorldMap&& world_map ) noexcept :
   return std::holds_alternative<state::transition::WorldMapCommand>( command.command_ );
 }
 
-[[nodiscard]] bool game::StateOverworld::isCommandForThisState( const SystemCommand& command ) const noexcept {
-  return std::holds_alternative<WorldMapSystemCommand>( command );
+[[nodiscard]] bool game::StateOverworld::isCommandForThisState(
+    const state::transition::SystemCommand& command ) const noexcept {
+  return std::holds_alternative<state::transition::WorldMapSystemCommand>( command.command_ );
 }
 
 [[nodiscard]] game::StateOverworld game::StateOverworld::create() noexcept {
@@ -73,21 +74,22 @@ game::state::transition::StateTransition game::StateOverworld::applyCommand(
   err::raise<NotImplementedException>();
 }
 
-void game::StateOverworld::applySystemCommand( const SystemCommand& command, game::Context& context ) noexcept {
+void game::StateOverworld::applySystemCommand( const state::transition::SystemCommand& command,
+                                               game::Context& context ) noexcept {
   if ( !isCommandForThisState( command ) ) {
     return;
   }
   // game command is to apply the state transition not recieve it
-  std::visit( Overload{ [&]( const MoveMapObject& mmo ) {
+  std::visit( Overload{ [&]( const state::transition::MoveMapObject& mmo ) {
                          DISCARD_RETURN()
                          map_.moveMapObject( mmo.from_, mmo.to_ );
                        },
-                        [&]( const EraseTile& et ) { map_.resetMapObject( et.desitnation_ ); },
-                        [&]( const PlaceCharacter& pc ) {
+                        [&]( const state::transition::EraseTile& et ) { map_.resetMapObject( et.desitnation_ ); },
+                        [&]( const state::transition::PlaceCharacter& pc ) {
                           auto character = context.findCharacterById( pc.character_id_ );
                           map_.setMapObject( pc.destination_, std::move( character ) );
                         } },
-              std::get<WorldMapSystemCommand>( command ) );
+              std::get<state::transition::WorldMapSystemCommand>( command.command_ ) );
 }
 
 void game::StateOverworld::accept( IRVisitor& v ) const noexcept {
