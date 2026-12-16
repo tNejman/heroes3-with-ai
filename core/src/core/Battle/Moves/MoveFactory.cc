@@ -9,17 +9,17 @@
 #include <utility>
 #include <vector>
 
+#include "aux/Err.hpp"
+#include "aux/_NotImplementedException.hpp"
 #include "core/Battle/Battle.h"
 #include "core/Battle/BattleField.h"
 #include "core/Battle/Moves/AttackMove.h"
 #include "core/Battle/Moves/MoveMove.h"
 #include "core/Battle/Moves/WaitMove.h"
 #include "core/Battle/Tile.h"
-#include "aux/Err.hpp"
 #include "core/Exceptions/UnknownStateException.hpp"
-#include "aux/_NotImplementedException.hpp"
-#include "engine/IGame/Coords.h"
 #include "core/Unit/UnitStack.h"
+#include "engine/IGame/Coords.h"
 
 std::vector<std::shared_ptr<Move>> MoveFactory::createMoveMove( Battle& battle ) {
   std::vector<std::shared_ptr<Move>> valid_moves;

@@ -12,9 +12,9 @@
 
 #include "aux/Err.hpp"
 #include "core/Exceptions/UnknownStateException.hpp"
-#include "engine/Input/KeyboardHandler.h"
-#include "engine/IGame/Coords.h"
 #include "core/Misc/ProjectLib.h"
+#include "engine/IGame/Coords.h"
+#include "engine/Input/KeyboardHandler.h"
 
 // void KeyHandler::processBufferedInput() {
 //   removeEmptyFramesFromFront();

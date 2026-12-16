@@ -4,10 +4,10 @@
 #include <algorithm>
 #include <type_traits>
 
-#include "engine/Graphics/Renderers/IRenderer.hpp"
-#include "engine/IGame/Coords.h"
 #include "core/Misc/ProjectLib.h"
 #include "core/WorldMap/WorldMap.h"
+#include "engine/Graphics/Renderers/IRenderer.hpp"
+#include "engine/IGame/Coords.h"
 
 class MapRenderer : public IRenderer<WorldMap> {
  private:

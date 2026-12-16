@@ -15,10 +15,10 @@
 #include "core/Battle/Obstacle.hpp"
 #include "core/Character/Character.h"
 #include "core/Character/SecondarySkill.h"
-#include "engine/Graphics/Visitor.h"
 #include "core/Magic/Spell.h"
 #include "core/Resource/Resource.h"
 #include "core/WorldMap/OverworldObstacle.h"
+#include "engine/Graphics/Visitor.h"
 
 class SpriteVisitor : public Visitor {
  private:

@@ -9,8 +9,8 @@
 #include <vector>
 
 #include "engine/Character/Character.h"
-#include "engine/LoadAndSaveTools/ILoader.hpp"
 #include "engine/IGame/Coords.h"
+#include "engine/LoadAndSaveTools/ILoader.hpp"
 
 struct CharacterSaveContainer {
  public:

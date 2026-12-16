@@ -12,8 +12,8 @@
 #include <string>
 #include <variant>
 
-#include "aux/Err.hpp"
 #include "aux/DisableCopyMoveStructHelper.hpp"
+#include "aux/Err.hpp"
 #include "aux/Overload.hpp"
 
 enum class FactionAttitude : char { EVIL, NEUTRAL, GOOD };

@@ -4,17 +4,17 @@
 #include <optional>
 #include <utility>
 
+#include "aux/Err.hpp"
 #include "core/Artifact/Artifact.h"
 #include "core/Battle/Battle.h"
 #include "core/Battle/Obstacle.hpp"
 #include "core/Character/Character.h"
 #include "core/Character/SecondarySkill.h"
-#include "aux/Err.hpp"
-#include "engine/Graphics/SpriteFactory.h"
-#include "engine/Graphics/Visitor.h"
 #include "core/Magic/Spell.h"
 #include "core/Resource/Resource.h"
 #include "core/WorldMap/OverworldObstacle.h"
+#include "engine/Graphics/SpriteFactory.h"
+#include "engine/Graphics/Visitor.h"
 
 void SpriteVisitor::visit( const Artifact& e ) {
   sprite_ = SpriteFactory::getSpriteFromBindingV( e.getData().type_ );

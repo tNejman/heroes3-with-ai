@@ -7,8 +7,8 @@
 #include <set>
 #include <vector>
 
-#include "engine/Input/IKeyboardInput.hpp"
 #include "core/Misc/ProjectLib.h"
+#include "engine/Input/IKeyboardInput.hpp"
 
 // Movement OverworldOnly
 class KeyHandler {

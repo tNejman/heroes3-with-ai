@@ -26,7 +26,6 @@
 #include "core/Misc/ProjectLib.h"
 #include "engine/IGame/Coords.h"
 
-
 constexpr inline int SECONDARY_SKILLS_SLOTS_COUNT = 8;
 
 class Character : public MapObject {

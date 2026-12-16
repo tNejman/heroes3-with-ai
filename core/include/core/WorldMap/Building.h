@@ -3,8 +3,8 @@
 
 #include <string>
 
-#include "engine/Graphics/Visitor.h"
 #include "core/MapObject/MapObject.h"
+#include "engine/Graphics/Visitor.h"
 #include "engine/IGame/Coords.h"
 
 class Building : public MapObject {

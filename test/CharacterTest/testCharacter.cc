@@ -9,10 +9,10 @@
 #include "core/Character/CharacterStats.h"
 #include "core/Exceptions/InvalidArtifactTypeException.hpp"
 #include "core/Exceptions/NotEmptySlotException.hpp"
-#include "engine/IGame/Coords.h"
 #include "core/Unit/Faction.hpp"
 #include "core/Unit/UnitStack.h"
 #include "core/Unit/UnitsLib.h"
+#include "engine/IGame/Coords.h"
 
 TEST( CharacterTest, createValidCharacter ) {
   // std::unique_ptr<Character> character1 = std::make_unique<Character>(

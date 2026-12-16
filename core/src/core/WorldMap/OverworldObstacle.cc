@@ -3,8 +3,8 @@
 #include <string>
 #include <utility>
 
-#include "engine/Graphics/Visitor.h"
 #include "core/MapObject/MapObject.h"
+#include "engine/Graphics/Visitor.h"
 #include "engine/IGame/Coords.h"
 
 OverworldObstacle::OverworldObstacle( OverworldObstacleType type, CoordPair coords )

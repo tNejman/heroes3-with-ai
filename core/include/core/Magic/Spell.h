@@ -34,4 +34,3 @@ class Spell {
   [[nodiscard]] uint32_t getLevel() const;
   [[nodiscard]] uint32_t getManaCost() const;
 };
-
