@@ -56,7 +56,8 @@ jobs:
       - name: Check formatting
         shell: bash
         run: |
-          find core/include core/src engine/include engine/src -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cc' \) \
+          find engine/model/include engine/model/src core/include core/src engine/platform/include engine/platform/src \
+            -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cc' \) \
             -exec clang-format --dry-run --Werror {} + 2> clang-format.log || {
             cat clang-format.log
             echo "### Files needing formatting" >> "$GITHUB_STEP_SUMMARY"
