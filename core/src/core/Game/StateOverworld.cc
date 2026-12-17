@@ -39,7 +39,8 @@ game::StateOverworld::StateOverworld( CtorKey, WorldMap&& world_map ) noexcept :
   return std::holds_alternative<state::transition::WorldMapSystemCommand>( command.command_ );
 }
 
-[[nodiscard]] std::unique_ptr<game::state::IState> game::StateOverworld::createUniqueptr( WorldMap&& world_map ) noexcept {
+[[nodiscard]] std::unique_ptr<game::state::IState> game::StateOverworld::createUniqueptr(
+    WorldMap&& world_map ) noexcept {
   return std::make_unique<game::StateOverworld>( CtorKey{}, std::move( world_map ) );
 }
 
