@@ -64,8 +64,8 @@ class Battle : public std::enable_shared_from_this<Battle> {
   Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
   Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
           bool is_minimax );
-  Battle( const Battle& ) = delete;
-  Battle( Battle&& ) = delete;
+  Battle( const Battle& ) = default;
+  Battle( Battle&& ) = default;
 
   [[nodiscard]] BattleState getState() const;
   [[nodiscard]] bool setUnit( UnitStack& unit_stack, CoordPair new_coords );

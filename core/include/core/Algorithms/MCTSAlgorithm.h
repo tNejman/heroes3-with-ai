@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -24,30 +25,31 @@ class MCTSAlgorithm : public IAlgorithm {
     double score_ = 0.0;
     UserCommand move_;
     std::vector<MCTSNode> children_;
-    void populateNodeWithMoves( std::reference_wrapper<Battle> battle );
+    void populateNodeWithMoves( Battle& battle );
 
    public:
-    MCTSNode( MCTSNode& parent, const UserCommand& move );
+    MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept;
     [[nodiscard]] std::vector<MCTSAlgorithm::MCTSNode> getChildren() const noexcept;
     [[nodiscard]] UserCommand getMove() const noexcept; 
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChild() noexcept;
 
     void setMoves( const std::vector<UserCommand>& moves );
+    void setMoves( std::vector<UserCommand>&& moves );
     [[nodiscard]] MCTSNode* selection() noexcept;
     void backPropagate( double value ) noexcept;
-    [[nodiscard]] double rollout() const noexcept;
-    MCTSNode* nodeExpansion( std::reference_wrapper<game::StateBattle> state_battle );
+    [[nodiscard]] double rollout( game::StateBattle& state_battle ) const noexcept;
+    [[nodiscard]] MCTSNode* nodeExpansion( game::StateBattle& state_battle );
     friend class MCTS;
     [[nodiscard]] double uctValue() const noexcept;
   };
 
  private:
-  uint16_t time_limit_{};
+  std::chrono::milliseconds time_limit_{};
   MCTSNode base_node_;
 
   // static double evaluator(std::shared_ptr<Battle> battle, std::shared_ptr<Move> move);
  public:
   MCTSAlgorithm() = delete;
-  MCTSAlgorithm( uint16_t time_limit, MCTSNode base_node );
-  [[nodiscard]] UserCommand getBestMove( std::reference_wrapper<game::StateBattle> state_battle ) override;
+  MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept;
+  [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
 };

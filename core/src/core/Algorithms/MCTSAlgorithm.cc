@@ -2,33 +2,27 @@
 
 #include <sys/types.h>
 
-#include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
-#include <execution>
 #include <functional>
-#include <memory>
-#include <mutex>
 #include <numbers>
 #include <utility>
+#include <variant>
 #include <vector>
 
-#include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
 #include "core/Game/UserCommand.h"
-#include "core/Misc/ProjectLib.h"
-#include "core/Unit/UnitStack.h"
+#include "core/Battle/Battle.h"
+
 
 constexpr inline double INF_SCORE = 1e9;
-constexpr inline char ITER_CHECKER = 127;  // after that many iterations loop will check time
 constexpr inline double CP_CONSTANT = 2 * ( 1 / std::numbers::sqrt2 );
 
-MCTSAlgorithm::MCTSAlgorithm( uint16_t time_limit, MCTSNode base_node )
+MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept
     : time_limit_( time_limit ), base_node_( std::move( base_node ) ) {};
 
-MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode& parent, const UserCommand& move ) : parent_( &parent ), move_( move ) {};
+MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept : parent_( &parent ), move_( move ) {};
 
 std::vector<MCTSAlgorithm::MCTSNode> MCTSAlgorithm::MCTSNode::getChildren() const noexcept {
   return children_;
@@ -52,7 +46,14 @@ MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getBestChild() noexcept {
   return *best_child;
 }
 void MCTSAlgorithm::MCTSNode::setMoves( const std::vector<UserCommand>& moves ) {
+  this->children_.reserve(this->children_.size() + moves.size());
   for ( const auto& move : moves ) {
+    this->children_.emplace_back( *this, move );
+  }
+}
+void MCTSAlgorithm::MCTSNode::setMoves( std::vector<UserCommand>&& moves ) {
+  this->children_.reserve(this->children_.size() + moves.size());
+  for ( const auto& move : std::move(moves) ) {
     this->children_.emplace_back( *this, move );
   }
 }
@@ -81,7 +82,7 @@ MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::selection() noexcept {
         best_child = &child;
         best_uct = tmp_uct;
         if ( best_uct == INF_SCORE ) {
-          break;  // we chose unseen node
+          break;
         }
       }
     }
@@ -90,21 +91,27 @@ MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::selection() noexcept {
   return current;
 }
 
-MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::nodeExpansion(
-    std::reference_wrapper<game::StateBattle> state_battle ) {
-  assert( children_.empty() );
+MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::nodeExpansion( game::StateBattle& state_battle ) {
+  err::passCondOrAbort( children_.empty() );
   if ( visits_ != 0 ) {
-    this->setMoves( state_battle.get().legalCommands() );
+    this->setMoves( state_battle.legalCommands() );
   }
   if ( children_.empty() ) {
-    return this;  // we are in terminal state
+    return this;
   }
   return &children_.front();
 }
 
-double MCTSAlgorithm::MCTSNode::rollout() const noexcept {
+double MCTSAlgorithm::MCTSNode::rollout( game::StateBattle& state_battle ) const noexcept {
   //@TODO add true rollout policy
-  return this->score_;
+  while(state_battle.getBattle()->getState() !=  BattleState::WIN_ATTACKER 
+    && state_battle.getBattle()->getState() != BattleState::WIN_DEFENDER)
+  {
+    auto state_transition = state_battle.applyCommand(this->move_);
+    if (std::holds_alternative<game::PopState>(state_transition) ){
+      return 0;
+    }
+  }
 }
 
 void MCTSAlgorithm::MCTSNode::backPropagate( double value ) noexcept {
@@ -118,20 +125,24 @@ void MCTSAlgorithm::MCTSNode::backPropagate( double value ) noexcept {
   }
 }
 
-UserCommand MCTSAlgorithm::getBestMove( std::reference_wrapper<game::StateBattle> state_battle ) {
-  base_node_.setMoves( state_battle.get().legalCommands() );
+UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
+  constexpr static int ITER_COUNT_TO_CHECK_TIME = 127; 
+  base_node_.setMoves( state_battle.legalCommands() );
   // start timer
   int iterations = 0;
-  auto time_limit = std::chrono::milliseconds( time_limit_ );
+  auto time_limit = time_limit_;
   auto start_time = std::chrono::steady_clock::now();
   MCTSNode* current = nullptr;
   double value = NAN;
-  // every ITER_CHECKER we check whether we are out of time
-  while ( ( ( iterations++ & ITER_CHECKER ) != 0 )
+  Battle base_battle = *state_battle.getBattle()->copy();
+  Battle current_battle = *base_battle.copy();
+  // every ITER_COUNT_TO_CHECK_TIME we check whether we are out of time
+  while ( ( ( iterations++ & ITER_COUNT_TO_CHECK_TIME ) != 0 )
           || !( std::chrono::steady_clock::now() - start_time >= time_limit ) ) {
+    
     current = base_node_.selection();
     current = current->nodeExpansion( state_battle );
-    value = current->rollout();
+    value = current->rollout(state_battle);
     current->backPropagate( value );
   }
   return base_node_.getBestChild().getMove();
