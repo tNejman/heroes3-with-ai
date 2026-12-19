@@ -4,7 +4,7 @@
   - Klasa Visitor odpowiada za interfejs odwiedzania różnych obiektów w grze.
 */
 
-#include "aux/Visitor.hpp"
+#include <aux/Visitor.hpp>
 
 class Artifact;
 class Character;

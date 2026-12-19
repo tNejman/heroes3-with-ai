@@ -4,7 +4,7 @@
 #include <string>
 
 #include "core/MapObject/MapObject.h"
-#include "engine/model/IGame/Coords.h"
+#include <engine/model/IGame/Coords.h>
 
 /**
  * @note don't derive visitor::Visitable here, Building is not final child

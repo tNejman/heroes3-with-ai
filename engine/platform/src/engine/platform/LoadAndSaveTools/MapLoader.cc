@@ -1,4 +1,4 @@
-#include "engine/platform/LoadAndSaveTools/MapLoader.h"
+#include <engine/platform/LoadAndSaveTools/MapLoader.h>
 
 #include <cassert>
 #include <cmath>
@@ -6,12 +6,12 @@
 #include <memory>
 #include <vector>
 
-#include "core/Exceptions/CoordinateOutOfBoundsException.hpp"
-#include "aux/Err.hpp"
-#include "engine/model/IGame/Coords.h"
-#include "core/Misc/ProjectLib.h"
-#include "core/WorldMap/OverworldObstacle.h"
-#include "core/WorldMap/WorldMap.h"
+#include <core/Exceptions/CoordinateOutOfBoundsException.hpp>
+#include <aux/Err.hpp>
+#include <engine/model/IGame/Coords.h>
+#include <core/Misc/ProjectLib.h>
+#include <core/WorldMap/OverworldObstacle.h>
+#include <core/WorldMap/WorldMap.h>
 
 void MapLoader::resetCounters() {
   x_counter_ = 0;

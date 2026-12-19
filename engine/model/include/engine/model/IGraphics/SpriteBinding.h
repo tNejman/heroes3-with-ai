@@ -9,7 +9,7 @@
 #include <string>
 #include <type_traits>
 
-#include "aux/Enum.hpp"
+#include <aux/Enum.hpp>
 
 static const inline std::string DEFAULT_TEX_FILE_FORMAT = ".png";
 

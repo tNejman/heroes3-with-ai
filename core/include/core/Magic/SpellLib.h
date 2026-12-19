@@ -5,7 +5,7 @@
 #include <magic_enum/magic_enum.hpp>
 #include <variant>
 
-#include "aux/DisableCopyMoveStructHelper.hpp"
+#include <aux/DisableCopyMoveStructHelper.hpp>
 #include "core/Character/SecondarySkill.h"
 #include "core/Unit/UnitsLib.h"
 

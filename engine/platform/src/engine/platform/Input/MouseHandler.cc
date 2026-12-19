@@ -1,5 +1,5 @@
 
-#include "engine/platform/Input/MouseHandler.h"
+#include <engine/platform/Input/MouseHandler.h>
 
 #include <engine/model/IGraphics/IRVisitor.h>
 #include <engine/platform/Graphics/GraphicsLib.h>
@@ -9,12 +9,12 @@
 #include <memory>
 #include <optional>
 
-#include "aux/Err.hpp"
-#include "core/Battle/Battle.h"
-#include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
-#include "core/Misc/ProjectLib.h"
-#include "engine/model/IGame/Coords.h"
+#include <aux/Err.hpp>
+#include <core/Battle/Battle.h>
+#include <core/Game/StateBattle.h>
+#include <core/Game/UserCommand.h>
+#include <core/Misc/ProjectLib.h>
+#include <engine/model/IGame/Coords.h>
 
 [[nodiscard]] std::optional<CoordPair> MouseHandler::getHexagonCoordsFromClick( int mx, int my ) const noexcept {
   if ( mx < 0 || my < 0 ) {

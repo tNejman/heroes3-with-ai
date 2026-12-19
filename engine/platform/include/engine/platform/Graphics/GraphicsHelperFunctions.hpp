@@ -13,13 +13,13 @@
 #include <utility>
 #include <variant>
 
-#include "aux/DiscardReturn.hpp"
-#include "aux/Err.hpp"
-#include "core/Game/StateBattle.h"
-#include "core/Unit/UnitStack.h"
-#include "engine/model/IGraphics/ISpriteFactory.h"
-#include "engine/platform/Graphics/GraphicsLib.h"
-#include "engine/platform/Graphics/SpriteBindingDefs.h"
+#include <aux/DiscardReturn.hpp>
+#include <aux/Err.hpp>
+#include <core/Game/StateBattle.h>
+#include <core/Unit/UnitStack.h>
+#include <engine/model/IGraphics/ISpriteFactory.h>
+#include <engine/platform/Graphics/GraphicsLib.h>
+#include <engine/platform/Graphics/SpriteBindingDefs.h>
 
 namespace graphics {
 

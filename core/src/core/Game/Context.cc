@@ -5,8 +5,8 @@
 #include <utility>
 #include <vector>
 
-#include "aux/CycleEnumVal.hpp"
-#include "aux/Err.hpp"
+#include <aux/CycleEnumVal.hpp>
+#include <aux/Err.hpp>
 #include "core/Character/Character.h"
 #include "core/Player/Player.h"
 

@@ -5,8 +5,8 @@
 #include <SFML/Window/Window.hpp>
 #include <functional>
 
-#include "core/Game/Game.h"
-#include "engine/platform/Graphics/Renderers/IRenderer.hpp"
+#include <core/Game/Game.h>
+#include <engine/platform/Graphics/Renderers/IRenderer.hpp>
 
 class GameRenderer : public IRenderer<Game> {
  private:

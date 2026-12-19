@@ -2,11 +2,11 @@
 
 #include <string>
 
-#include "aux/Builder.hpp"
+#include <aux/Builder.hpp>
 #include "core/Misc/BuilderDefaults.hpp"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
-#include "engine/model/IGame/Coords.h"
+#include <engine/model/IGame/Coords.h>
 
 // NOLINTBEGIN(readability-identifier-naming)
 

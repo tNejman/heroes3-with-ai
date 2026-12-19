@@ -8,8 +8,8 @@
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.h"
 #include "core/WorldMap/WorldMap.h"
-#include "engine/model/IGraphics/IRVisitor.h"
-#include "engine/model/IGraphics/Visitor.h"
+#include <engine/model/IGraphics/IRVisitor.h>
+#include <engine/model/IGraphics/Visitor.h>
 
 namespace game {
 

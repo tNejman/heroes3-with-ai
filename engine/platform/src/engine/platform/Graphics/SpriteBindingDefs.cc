@@ -1,4 +1,4 @@
-#include "engine/platform/Graphics/SpriteBindingDefs.h"
+#include <engine/platform/Graphics/SpriteBindingDefs.h>
 
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
@@ -9,21 +9,21 @@
 #include <utility>
 #include <variant>
 
-#include "aux/Err.hpp"
-#include "aux/ToLowerString.hpp"
-#include "core/Artifact/Artifact.h"
-#include "core/Artifact/ArtifactLib.h"
-#include "core/Character/Character.h"
-#include "core/Game/StateBattle.h"
-#include "core/Game/StateOverworld.h"
-#include "core/Misc/ProjectLib.h"
-#include "core/Unit/UnitStack.h"
-#include "core/Unit/UnitsLib.h"
-#include "core/WorldMap/OverworldObstacle.h"
-#include "engine/model/IGraphics/ISpriteFactory.h"
-#include "engine/model/IGraphics/SpriteBinding.h"
-#include "engine/platform/Graphics/GraphicsHelperFunctions.hpp"
-#include "engine/platform/Graphics/GraphicsLib.h"
+#include <aux/Err.hpp>
+#include <aux/ToLowerString.hpp>
+#include <core/Artifact/Artifact.h>
+#include <core/Artifact/ArtifactLib.h>
+#include <core/Character/Character.h>
+#include <core/Game/StateBattle.h>
+#include <core/Game/StateOverworld.h>
+#include <core/Misc/ProjectLib.h>
+#include <core/Unit/UnitStack.h>
+#include <core/Unit/UnitsLib.h>
+#include <core/WorldMap/OverworldObstacle.h>
+#include <engine/model/IGraphics/ISpriteFactory.h>
+#include <engine/model/IGraphics/SpriteBinding.h>
+#include <engine/platform/Graphics/GraphicsHelperFunctions.hpp>
+#include <engine/platform/Graphics/GraphicsLib.h>
 
 static const inline std::string SPRITE_ROOT_DIR = "assets/sprites";
 

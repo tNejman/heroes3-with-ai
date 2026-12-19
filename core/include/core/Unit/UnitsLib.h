@@ -11,9 +11,9 @@
 #include <magic_enum/magic_enum.hpp>
 #include <variant>
 
-#include "aux/DisableCopyMoveStructHelper.hpp"
-#include "aux/Enum.hpp"
-#include "aux/Overload.hpp"
+#include <aux/DisableCopyMoveStructHelper.hpp>
+#include <aux/Enum.hpp>
+#include <aux/Overload.hpp>
 
 enum class FactionAttitude : char { EVIL, NEUTRAL, GOOD };
 

@@ -1,8 +1,8 @@
-#include "engine/platform/LoadAndSaveTools/MapSaver.h"
+#include <engine/platform/LoadAndSaveTools/MapSaver.h>
 
 #include <fstream>
 
-#include "aux/_NotImplementedException.hpp"
+#include <aux/_NotImplementedException.hpp>
 
 void MapSaver::doSave( std::ofstream& out ) const {
   out << "hello" << std::endl;                          // placeholder, zeby kompilator sie nie czepial

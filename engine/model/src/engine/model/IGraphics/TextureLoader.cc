@@ -3,8 +3,8 @@
 #include <SFML/Graphics/Texture.hpp>
 #include <string>
 
-#include "aux/Err.hpp"
-#include "aux/StringHash.hpp"
+#include <aux/Err.hpp>
+#include <aux/StringHash.hpp>
 #include "engine/model/IGraphics/SpriteBinding.h"
 
 [[nodiscard]] sf::Texture TextureLoader::loadTextureOrAbort( const std::string& path ) noexcept {

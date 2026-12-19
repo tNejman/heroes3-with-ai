@@ -5,9 +5,9 @@
 #include <SFML/Window/Window.hpp>
 #include <utility>
 
-#include "core/Battle/Battle.h"
-#include "engine/platform/Graphics/Renderers/IRenderer.hpp"
-#include "engine/model/IGame/Coords.h"
+#include <core/Battle/Battle.h>
+#include <engine/platform/Graphics/Renderers/IRenderer.hpp>
+#include <engine/model/IGame/Coords.h>
 
 class BattleRenderer : public IRenderer<Battle> {
  private:

@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-#include "aux/Err.hpp"
+#include <aux/Err.hpp>
 #include "core/Exceptions/CoordinateOutOfBoundsException.hpp"  // IWYU pragma: keep
 #include "core/Exceptions/InvalidMapMoveException.hpp"
 #include "core/Game/IState.h"
@@ -16,7 +16,7 @@
 #include "core/Misc/Formatter.hpp"  // IWYU pragma: keep
 #include "core/Misc/ProjectLib.h"
 #include "core/WorldMap/OverworldObstacle.h"
-#include "engine/model/IGame/Coords.h"
+#include <engine/model/IGame/Coords.h>
 
 void WorldMap::loadBackground( const WorldMapGrid<int>& new_grid ) noexcept {
   // SINGLE_CALL_GUARD();

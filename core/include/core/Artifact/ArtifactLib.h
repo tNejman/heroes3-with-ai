@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <magic_enum/magic_enum.hpp>
 
-#include "aux/DisableCopyMoveStructHelper.hpp"
+#include <aux/DisableCopyMoveStructHelper.hpp>
 
 enum class EquipmentSlots : char {
   HELMET = 0,

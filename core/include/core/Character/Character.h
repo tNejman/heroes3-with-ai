@@ -16,7 +16,7 @@
 #include <optional>
 #include <string>
 
-#include "aux/Visitor.hpp"
+#include <aux/Visitor.hpp>
 #include "core/Character/Army.h"
 #include "core/Character/Inventory.h"
 #include "core/Character/SecondarySkill.h"
@@ -24,9 +24,9 @@
 #include "core/Magic/SpellBook.h"
 #include "core/MapObject/MapObject.h"
 #include "core/Misc/ProjectLib.h"
-#include "engine/model/IGame/Coords.h"
-#include "engine/model/IGraphics/IPrintable.h"
-#include "engine/model/IGraphics/Visitor.h"
+#include <engine/model/IGame/Coords.h>
+#include <engine/model/IGraphics/IPrintable.h>
+#include <engine/model/IGraphics/Visitor.h>
 
 constexpr inline int SECONDARY_SKILLS_SLOTS_COUNT = 8;
 

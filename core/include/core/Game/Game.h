@@ -15,7 +15,7 @@
 #include "core/Player/Player.h"
 #include "core/Unit/Faction.hpp"
 #include "core/WorldMap/WorldMap.h"
-#include "engine/model/IGame/IGame.h"
+#include <engine/model/IGame/IGame.h>
 
 
 class Game : public game::IGame {

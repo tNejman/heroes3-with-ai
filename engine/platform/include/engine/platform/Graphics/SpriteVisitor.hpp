@@ -15,15 +15,15 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Texture.hpp>
 
-#include "engine/model/IGraphics/ISpriteFactory.h"
-#include "engine/model/IGraphics/SpriteBinding.h"
-#include "engine/model/IGraphics/Visitor.h"
+#include <engine/model/IGraphics/ISpriteFactory.h>
+#include <engine/model/IGraphics/SpriteBinding.h>
+#include <engine/model/IGraphics/Visitor.h>
 
-#include "aux/Err.hpp"
-#include "aux/HasMethod.hpp"
-#include "aux/Visitor.hpp"
+#include <aux/Err.hpp>
+#include <aux/HasMethod.hpp>
+#include <aux/Visitor.hpp>
 
-#include "core/Game/IState.h"
+#include <core/Game/IState.h>
 
 template <typename GameState>
 requires( std::derived_from<GameState, game::IState> )

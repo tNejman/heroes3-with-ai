@@ -1,4 +1,4 @@
-#include "engine/platform/Graphics/Renderers/MapRenderer.h"
+#include <engine/platform/Graphics/Renderers/MapRenderer.h>
 
 #include <algorithm>
 
@@ -16,9 +16,9 @@
 #include <engine/platform/Graphics/SpriteBindingDefs.h>
 #include <engine/platform/Graphics/SpriteVisitor.hpp>
 
-#include "core/Game/StateOverworld.h"
-#include "core/Misc/ProjectLib.h"
-#include "core/WorldMap/WorldMap.h"
+#include <core/Game/StateOverworld.h>
+#include <core/Misc/ProjectLib.h>
+#include <core/WorldMap/WorldMap.h>
 
 void MapRenderer::renderGridWithFun( void ( MapRenderer::*fun )( int, int ) const ) const noexcept {
   static constexpr int MAX_TILES_VISIBLE_FROM_CENTER_HORIZONTALLY = 13;

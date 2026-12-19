@@ -5,8 +5,8 @@
 #include <set>
 #include <utility>
 
-#include "core/Game/IKeyHandler.h"
-#include "core/Game/KeyHandler.h"
+#include <core/Game/IKeyHandler.h>
+#include <core/Game/KeyHandler.h>
 
 template <typename MoveType>
 class KeyHandlerUnbuffered : public IKeyboardHandler<MoveType> {
