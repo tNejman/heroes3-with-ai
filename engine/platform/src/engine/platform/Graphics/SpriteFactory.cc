@@ -156,7 +156,7 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
 [[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( Tagged<Terrain, SpriteDomain::WORLD> t ) noexcept {
   static const std::string file_location = SPRITE_ROOT_DIR + "/terrain/bg/";
   const std::string tex_filename = file_location + [&] -> const char* {
-    switch ( t.val ) {
+    switch ( t.val_ ) {
       case Terrain::GRASS: return "tgrb000";
       case Terrain::DIRT: return "tdtb000";
       case Terrain::MOSTLY_GRASS: return "tgrb022";
@@ -166,16 +166,16 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
     }
     err::abort( "unknown terrain type requested to render" );
   }() + ".png";
-  err::passCondOrAbort( getTexture<Terrain, SpriteDomain::WORLD>( t.val, tex_filename ).getSize()
+  err::passCondOrAbort( getTexture<Terrain, SpriteDomain::WORLD>( t.val_, tex_filename ).getSize()
                         == sf::Vector2u{ 32, 32 } );
-  return sf::Sprite{ getTexture<Terrain, SpriteDomain::WORLD>( t.val, tex_filename ) };
+  return sf::Sprite{ getTexture<Terrain, SpriteDomain::WORLD>( t.val_, tex_filename ) };
 }
 
 [[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( Tagged<Terrain, SpriteDomain::BATTLE> t ) noexcept {
   static const std::string file_location = SPRITE_ROOT_DIR + "/battle_backgrounds/";
   const std::string tex_filename = file_location + [&] -> const char* {
     // TODO find actual sprite names maybe
-    switch ( t.val ) {
+    switch ( t.val_ ) {
       case Terrain::GRASS:
       case Terrain::DIRT:
       case Terrain::MOSTLY_GRASS:
@@ -185,7 +185,7 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
     }
     err::abort( "unknown terrain type requested to render" );
   }() + ".png";
-  return sf::Sprite{ getTexture<Terrain, SpriteDomain::BATTLE>( t.val, tex_filename ) };
+  return sf::Sprite{ getTexture<Terrain, SpriteDomain::BATTLE>( t.val_, tex_filename ) };
 }
 
 [[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( OverworldObstacleType obt ) noexcept {
@@ -239,7 +239,7 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
       case character::Type::FIRE_HERO: return 16;
       case character::Type::BLACK_HERO_WHITE_HORSE: return 9;
     }
-  err::abort( "requested rendering an unknown character::Type" );
+    err::abort( "requested rendering an unknown character::Type" );
   }();
 
   sf::Vector2<int> sprite_local_position{ HERO_SPRITE_WIDTH * horizontal_multiplier,

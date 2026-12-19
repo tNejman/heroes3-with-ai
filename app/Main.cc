@@ -21,17 +21,19 @@
 #include <utility>
 #include <vector>
 
+#include "aux/Builder.hpp"  // IWYU pragma: keep
 #include "aux/Err.hpp"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
 #include "core/Game/Game.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/BuilderDefaults.hpp"  // IWYU pragma: keep
 #include "core/Misc/ProjectLib.h"
 #include "core/Player/Player.h"
 #include "core/Unit/Faction.hpp"
 #include "core/Unit/UnitStack.h"
 #include "core/Unit/UnitsLib.h"
+#include "engine/model/IGame/IState.h"
 #include "engine/platform/LoadAndSaveTools/MapLoader.h"
 
 constexpr inline int FRAMES_PER_SECOND = 30;
@@ -139,7 +141,7 @@ int main() {
       window.setView( sf::View{ sf::FloatRect{ { 0.F, 0.F }, sf::Vector2f{ window.getSize() } } } );
     }
 
-    UserCommand command = None{};
+    game::state::transition::UserCommand command = game::state::transition::None{};
 
     while ( std::optional event = window.pollEvent() ) {
       if ( event->is<sf::Event::Closed>() ) {
@@ -147,7 +149,7 @@ int main() {
         return 0;
       }
       if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Q ) ) {
-        command = SwitchCharacter{};
+        command = game::state::transition::SwitchCharacter{};
       } else if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Num1 ) ) {
         window_scale_mult = 1;
       } else if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Num2 ) ) {

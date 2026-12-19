@@ -4,16 +4,17 @@
 #include <vector>
 
 #include "core/Game/Context.h"
-#include "core/Game/IState.h"
 #include "core/Game/SystemCommand.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/WorldMap/WorldMap.h"
+#include "engine/model/IGame/IState.h"
 #include "engine/model/IGraphics/IRVisitor.h"
 #include "engine/model/IGraphics/Visitor.h"
 
 namespace game {
 
-class StateOverworld : public game::StateOf<WorldMapCommand, WorldMapSystemCommand> {
+// class StateOverworld : public game::StateOf<WorldMapCommand, WorldMapSystemCommand> {
+class StateOverworld : public state::IState {
  private:
   WorldMap map_;
 
@@ -28,15 +29,17 @@ class StateOverworld : public game::StateOf<WorldMapCommand, WorldMapSystemComma
    */
   explicit StateOverworld( CtorKey, WorldMap&& world_map ) noexcept;
 
-  [[nodiscard]] static game::StateOverworld create( WorldMap&& ) noexcept;
-  [[nodiscard]] static std::unique_ptr<game::IState> createUniqueptr( WorldMap&& ) noexcept;
+  [[nodiscard]] bool isCommandForThisState( const state::transition::UserCommand& command ) const noexcept override;
+  [[nodiscard]] bool isCommandForThisState( const state::transition::SystemCommand& command ) const noexcept override;
 
-  [[nodiscard]] std::vector<UserCommand> legalCommands() const noexcept override;
-  [[nodiscard]] game::StateTransition applyCommand( const UserCommand& command,
-                                                    game::Context& context ) noexcept override;
-  [[nodiscard]] bool isLegalCommand( const UserCommand& command ) const noexcept override;
+  [[nodiscard]] static std::unique_ptr<IState> createUniqueptr( WorldMap&& world_map ) noexcept;
 
-  void applySystemCommand( const SystemCommand& command, game::Context& context ) noexcept override;
+  [[nodiscard]] std::vector<state::transition::UserCommand> legalCommands() const noexcept override;
+  [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,
+                                                                 game::Context& context ) noexcept override;
+  [[nodiscard]] bool isLegalCommand( const game::state::transition::UserCommand& command ) const noexcept override;
+
+  void applySystemCommand( const state::transition::SystemCommand& command, game::Context& context ) noexcept override;
 
   void accept( IRVisitor& v ) const noexcept override;
 

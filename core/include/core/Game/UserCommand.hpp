@@ -2,7 +2,11 @@
 
 #include <variant>
 
+#include "aux/IsNestedVariant.hpp"
+#include "aux/IsVariantMember.hpp"
 #include "engine/model/IGame/Coords.h"
+
+namespace game::state::transition {
 
 /* === WORLD MAP === */
 struct MoveCharacter {
@@ -32,14 +36,14 @@ using TownCommand = std::variant<std::monostate>;
 // using BattleCommand = std::variant<MoveStack, AttackStack, Wait, Defend>;
 
 struct BattleCommand {
-  enum class Action : char { MOVE, ATTACK, WAIT, DEFEND } action;
+  enum class Action : char { MOVE, ATTACK, WAIT, DEFEND } action_;
 
-  CoordPair destination;
+  CoordPair destination_;
 };
 
 constexpr bool operator==( const BattleCommand& one, const BattleCommand& other ) noexcept {
   // operator defined outside of struct to keep it's aggregate property
-  return one.action == other.action && one.destination == other.destination;
+  return one.action_ == other.action_ && one.destination_ == other.destination_;
 }
 
 /* === GAME === */
@@ -52,4 +56,17 @@ using StateIndependentCommand = std::variant<SwitchCharacter>;
 
 using None = std::monostate;
 
-using UserCommand = std::variant<WorldMapCommand, TownCommand, BattleCommand, StateIndependentCommand, None>;
+struct UserCommand {
+  // this whole shenenigan is because std::variant cannot be forward declared in C++
+  // but in this project UserCommand is forward declared by engine and implemented by the user
+
+  using V = std::variant<WorldMapCommand, TownCommand, BattleCommand, StateIndependentCommand, None>;
+  V command_;
+
+  template <typename T>
+  requires( VariantMember<T, V> || member_of_nested_variant<T, V> )
+  UserCommand( T opt ) : command_( opt ) {
+  }
+};
+
+}  // namespace game::state::transition

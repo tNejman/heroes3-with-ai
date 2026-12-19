@@ -19,7 +19,7 @@ enum class SpriteDomain : char { WORLD, BATTLE };
 
 template <Enum E, SpriteDomain D>
 struct Tagged {
-  E val;
+  E val_;
 };
 
 enum class HexagonType : char { EMPTY, ATTACK, MOVE, IN_ACTION };

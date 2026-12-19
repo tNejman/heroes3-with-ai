@@ -20,7 +20,7 @@
 #include "core/Character/Army.h"
 #include "core/Character/Character.h"
 #include "core/Exceptions/UnknownStateException.hpp"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitsLib.h"
 #include "engine/model/IGame/Coords.h"
@@ -96,12 +96,13 @@ void Battle::nextRound() {
   defender_threw_spell_ = false;
 }
 
-[[nodiscard]] bool Battle::isMoveLegal( const BattleCommand& command_in_question ) const noexcept {
-  return std::ranges::any_of( possible_moves_, [&]( const UserCommand& available_command ) {
-    return std::get<BattleCommand>( available_command ) == command_in_question;
+[[nodiscard]] bool Battle::isMoveLegal(
+    const game::state::transition::BattleCommand& command_in_question ) const noexcept {
+  return std::ranges::any_of( possible_moves_, [&]( const game::state::transition::UserCommand& available_command ) {
+    return std::get<game::state::transition::BattleCommand>( available_command.command_ ) == command_in_question;
   } );
 }
-[[nodiscard]] bool Battle::isAttackLegal( const BattleCommand& bc ) const noexcept {
+[[nodiscard]] bool Battle::isAttackLegal( const game::state::transition::BattleCommand& bc ) const noexcept {
   /**
    * @TODO
    * check ammo
@@ -112,17 +113,17 @@ void Battle::nextRound() {
   if ( state_ != battle::State::ATTACKING ) {
     return false;
   }
-  const auto* const target = getUnitFromCoords( bc.destination );
+  const auto* const target = getUnitFromCoords( bc.destination_ );
   if ( target == nullptr || isSameArmy( *unit_in_action_, *target ) ) {
     return false;
   }
   const bool is_ranged_unit = unit_in_action_->getData().is_range_;
-  const bool next_to_defender = unit_in_action_->getCoordsInBattle().distanceFrom( bc.destination ) < 2;
+  const bool next_to_defender = unit_in_action_->getCoordsInBattle().distanceFrom( bc.destination_ ) < 2;
   const bool is_unit_blocked = isUnitBlocked( *unit_in_action_ );
 
   return next_to_defender || ( is_ranged_unit && !is_unit_blocked );
 }
-[[nodiscard]] bool Battle::isWaitLegal( const BattleCommand& ) const noexcept {
+[[nodiscard]] bool Battle::isWaitLegal( const game::state::transition::BattleCommand& ) const noexcept {
   // TODO actually write logic
   return true;
 }
@@ -266,8 +267,8 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
   return it != neighbours.end();
 }
 
-[[nodiscard]] bool Battle::isLegalCommand( const BattleCommand& command ) const noexcept {
-  if ( command.destination == unit_in_action_->getCoordsInBattle() ) {
+[[nodiscard]] bool Battle::isLegalCommand( const game::state::transition::BattleCommand& command ) const noexcept {
+  if ( command.destination_ == unit_in_action_->getCoordsInBattle() ) {
     return isWaitLegal( command );
   }
   switch ( state_ ) {
@@ -385,13 +386,13 @@ UnitStack* Battle::getUnitInAction() noexcept {
   return unit_in_action_;
 }
 
-std::vector<UserCommand> Battle::getPossibleMoves() const noexcept {
+std::vector<game::state::transition::UserCommand> Battle::getPossibleMoves() const noexcept {
   return possible_moves_;
 }
 
-void Battle::setPossibleMoves( std::vector<UserCommand> possible_moves ) noexcept {
-  std::ranges::for_each( possible_moves, []( const UserCommand& uc ) {
-    err::passCondOrAbort( std::holds_alternative<BattleCommand>( uc ) );
+void Battle::setPossibleMoves( std::vector<game::state::transition::UserCommand> possible_moves ) noexcept {
+  std::ranges::for_each( possible_moves, []( const game::state::transition::UserCommand& uc ) {
+    err::passCondOrAbort( std::holds_alternative<game::state::transition::BattleCommand>( uc.command_ ) );
   } );
   possible_moves_ = std::move( possible_moves );
 }

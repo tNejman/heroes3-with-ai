@@ -1,0 +1,7 @@
+1. write script to check for unncessary semicolons, like after a namespace:
+namespace T {};
+              ^
+
+2. check if all headers have pragma
+3. normalize concept namestyle
+4. write scripts to normalize inscludes
