@@ -37,9 +37,9 @@ def checkFileIncludes(paths: List[Path], banned_includes: List[str], note: str =
             for line_num, line in enumerate(file, start=1):
                 for banned_include in banned_includes:
                     if line.startswith(banned_include):
-                        print_err(f"file {path} contains banned include: {line_num}:{line.rstrip('\n')}", end='')
+                        print_err(f"file ${path} contains banned include: ${line_num}:${line.rstrip('\n')}", end='')
                         if note:
-                            print_err(f"; note: {note}")
+                            print_err(f"; note: ${note}")
                         else:
                             print_err()
                         retv = False
@@ -55,20 +55,17 @@ def getFileLines(path: Path) -> List[str]:
     return lines
 
 def changeIncludeStyleToQuotations(line: str) -> str:
-    match = re.match(r'(#include\s*)<([^<>"]*)>', line)
-    if match is None:
+    if '<' not in line or '>' not in line:
         print_err("changeIncludeStyleToQuotations got a line without angled brackets")
         exit(1)
-
-    return f'{match.group(1)}"{match.group(2)}"' + line[match.end():]
+    
+    return line.replace('<', '"').replace('>', '"')
 
 def changeIncludeStyleToAngleBrackets(line: str) -> str:
-    match = re.match(r'(#include\s*)"([^<>"]*)"', line)
-    if match is None:
+    if line.count('"') != 2:
         print_err("changeIncludeStyleToAngleBrackets got a line without quotations")
-        exit(1)
-
-    return f'{match.group(1)}<{match.group(2)}>' + line[match.end():]
+    
+    return line.replace('"', '>').replace('>', '<', 1)
 
 
 def changeIncludeStyle(line: str, requested_style: RequestedSyle) -> str:
@@ -110,8 +107,7 @@ def fixIncludeStyle(lines: List[str], pattern: re.Pattern, requested_style: Requ
 def getDiffsBetweenLineLists(lines1: List[str], lines2: List[str]) -> List[Tuple[int, str, str]]:
     if len(lines1) != len(lines2):
         print_err(f"getDiffsBetweenLineLists got lists of differing lengths: {len(lines1)} vs {len(lines2)}")
-        exit(1)
-
+    
     differing_lines = []
     
     line_num = 1
@@ -162,8 +158,7 @@ def applyDiffs(diff_info: Iterable[Tuple[Path, List[Tuple[int, str, str]]]]) -> 
 def applyDiffsSep(paths: List[Path], all_diffs: List[List[Tuple[int, str, str]]]) -> None:
     if len(paths) != len(all_diffs):
         print_err(f"applyDiffsSep got differing length paths and diffs: {len(paths)} vs {len(all_diffs)}")
-        exit(1)
-
+        
     applyDiffs(zip(paths, all_diffs))
 
 def makeRegexPattern(base: str, end: str) -> re.Pattern:
@@ -234,10 +229,9 @@ def main() -> int:
     aux_wrong_style_includes = [INCLUDE_AUX_ANGLE_BRACKET]
     # checkFileIncludes(aux_file_paths, aux_banned_includes)
     aux_suggested_changes = suggestIncludeStyleChanges(aux_file_paths, convertBaseIncludesToRegexPatternsAndAddRequestedChange(aux_wrong_style_includes))
-    if aux_suggested_changes:
-        print(*aux_suggested_changes, sep='\n')
-        if input("apply suggested changes? [y/n]") == 'y':
-            applyDiffs(aux_suggested_changes)
+    print(*aux_suggested_changes, sep='\n')
+    if input("apply suggested changes? [y/n]") == 'y':
+        applyDiffs(aux_suggested_changes)
     
     # ### 2.1. engine/model mustn't include engine/platform or core
     # ### 2.2. engine/model must include engine/model with quotation marks
@@ -271,4 +265,4 @@ def main() -> int:
     return 0
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
