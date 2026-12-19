@@ -11,12 +11,12 @@ for req in "$@"; do
     [ ${#req} -gt $width ] && width=${#req}
 done
 for req in "$@"; do
-    name=$req
-    while [ ${#name} -lt $width ]; do
-        name="$name "
+    pad=""
+    while [ $((${#req} + ${#pad})) -lt $width ]; do
+        pad="$pad."
     done
-    if out=$(python3 -m "tools.pre_compile.$req" 2>&1); then
-        echo ">${name}: ${BOLD_GREEN}pass${CLEAR}"
+    if python3 -m "tools.pre_compile.$req"; then
+        echo "    > ${req}:..${pad}${BOLD_GREEN}pass${CLEAR}"
     else
         echo "$out\n"
     fi
