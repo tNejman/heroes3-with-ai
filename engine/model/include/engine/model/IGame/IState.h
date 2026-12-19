@@ -35,23 +35,6 @@ class IState {  // NOLINT(cppcoreguidelines-special-member-functions)
   virtual void accept( IRVisitor& v ) const noexcept = 0;
 };
 
-/* ==== ==== */
-
-// template <typename RequiredUserCommandType, typename RequiredSystemCommandType>
-// // requires( IS_VARIANT_MEMBER_V<RequiredUserCommandType, UserCommand> )
-// //         && (IS_VARIANT_MEMBER_V<RequiredSystemCommandType, SystemCommand>)
-// class StateOf : public IState {
-//  public:
-//   [[nodiscard]] bool isCommandForThisState( const game::state::transition::UserCommand& command ) const noexcept
-//   final {
-//     return std::holds_alternative<RequiredUserCommandType>( command );
-//   }
-
-//   [[nodiscard]] bool isCommandForThisState( const SystemCommand& command ) const noexcept final {
-//     return std::holds_alternative<RequiredSystemCommandType>( command );
-//   }
-// };
-
 }  // namespace state
 
 }  // namespace game
