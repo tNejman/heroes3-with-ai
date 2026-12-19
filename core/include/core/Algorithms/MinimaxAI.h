@@ -33,7 +33,7 @@ class MinimaxAI : public IAlgorithm{
  public:
   //MinimaxAI() = default;
   MinimaxAI(uint16_t depth);
-  [[nodiscard]] UserCommand getBestMove( std::reference_wrapper<game::StateBattle> state_battle ) override;
+  [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
   [[nodiscard]] static std::shared_ptr<Move> getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth );
   [[nodiscard]] static std::shared_ptr<Move> getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth, bool maximizing_player );
   [[nodiscard]] static double evaluate( std::reference_wrapper<Battle> battle_state );
