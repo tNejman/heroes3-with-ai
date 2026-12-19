@@ -20,7 +20,7 @@
 
 constexpr inline double INF_SCORE = 1e9;
 
-MinimaxAI::MinimaxAI( uint16_t depth ) : depth_( depth ){};
+MinimaxAI::MinimaxAI( uint16_t depth ) : depth_( depth ) {};
 
 UserCommand MinimaxAI::getBestMove( std::reference_wrapper<game::StateBattle> stat_battle ) {
   state_battle.get();

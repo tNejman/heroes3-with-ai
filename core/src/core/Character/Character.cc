@@ -25,7 +25,7 @@ Character::Character( int id, CoordPair coords, character::Type type, std::strin
       type_( type ),
       name_( std::move( name ) ),
       is_user_( is_user ),
-      stats_( std::move( stats ) ){};
+      stats_( std::move( stats ) ) {};
 
 void Character::accept( Visitor& v ) const {
   v.visit( *this );

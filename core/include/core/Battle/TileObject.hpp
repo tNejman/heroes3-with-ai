@@ -11,7 +11,7 @@ class TileObject {  // NOLINT(cppcoreguidelines-special-member-functions)
   bool traversable_;
 
  public:
-  TileObject( bool traversable ) noexcept : traversable_( traversable ){};
+  TileObject( bool traversable ) noexcept : traversable_( traversable ) {};
   virtual ~TileObject() = default;
   [[nodiscard]] bool isTraversable() const noexcept {
     return traversable_;
