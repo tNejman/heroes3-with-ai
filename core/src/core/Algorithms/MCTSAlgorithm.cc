@@ -11,18 +11,18 @@
 #include <variant>
 #include <vector>
 
+#include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
 #include "core/Game/UserCommand.h"
-#include "core/Battle/Battle.h"
-
 
 constexpr inline double INF_SCORE = 1e9;
 constexpr inline double CP_CONSTANT = 2 * ( 1 / std::numbers::sqrt2 );
 
 MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept
-    : time_limit_( time_limit ), base_node_( std::move( base_node ) ) {};
+    : time_limit_( time_limit ), base_node_( std::move( base_node ) ){};
 
-MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept : parent_( &parent ), move_( move ) {};
+MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept
+    : parent_( &parent ), move_( move ){};
 
 std::vector<MCTSAlgorithm::MCTSNode> MCTSAlgorithm::MCTSNode::getChildren() const noexcept {
   return children_;
@@ -46,14 +46,14 @@ MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getBestChild() noexcept {
   return *best_child;
 }
 void MCTSAlgorithm::MCTSNode::setMoves( const std::vector<UserCommand>& moves ) {
-  this->children_.reserve(this->children_.size() + moves.size());
+  this->children_.reserve( this->children_.size() + moves.size() );
   for ( const auto& move : moves ) {
     this->children_.emplace_back( *this, move );
   }
 }
 void MCTSAlgorithm::MCTSNode::setMoves( std::vector<UserCommand>&& moves ) {
-  this->children_.reserve(this->children_.size() + moves.size());
-  for ( const auto& move : std::move(moves) ) {
+  this->children_.reserve( this->children_.size() + moves.size() );
+  for ( const auto& move : std::move( moves ) ) {
     this->children_.emplace_back( *this, move );
   }
 }
@@ -104,11 +104,10 @@ MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::nodeExpansion( game::StateBatt
 
 double MCTSAlgorithm::MCTSNode::rollout( game::StateBattle& state_battle ) const noexcept {
   //@TODO add true rollout policy
-  while(state_battle.getBattle()->getState() !=  BattleState::WIN_ATTACKER 
-    && state_battle.getBattle()->getState() != BattleState::WIN_DEFENDER)
-  {
-    auto state_transition = state_battle.applyCommand(this->move_);
-    if (std::holds_alternative<game::PopState>(state_transition) ){
+  while ( state_battle.getBattle()->getState() != BattleState::WIN_ATTACKER
+          && state_battle.getBattle()->getState() != BattleState::WIN_DEFENDER ) {
+    auto state_transition = state_battle.applyCommand( this->move_ );
+    if ( std::holds_alternative<game::PopState>( state_transition ) ) {
       return 0;
     }
   }
@@ -126,7 +125,7 @@ void MCTSAlgorithm::MCTSNode::backPropagate( double value ) noexcept {
 }
 
 UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
-  constexpr static int ITER_COUNT_TO_CHECK_TIME = 127; 
+  constexpr static int ITER_COUNT_TO_CHECK_TIME = 127;
   base_node_.setMoves( state_battle.legalCommands() );
   // start timer
   int iterations = 0;
@@ -139,10 +138,9 @@ UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
   // every ITER_COUNT_TO_CHECK_TIME we check whether we are out of time
   while ( ( ( iterations++ & ITER_COUNT_TO_CHECK_TIME ) != 0 )
           || !( std::chrono::steady_clock::now() - start_time >= time_limit ) ) {
-    
     current = base_node_.selection();
     current = current->nodeExpansion( state_battle );
-    value = current->rollout(state_battle);
+    value = current->rollout( state_battle );
     current->backPropagate( value );
   }
   return base_node_.getBestChild().getMove();

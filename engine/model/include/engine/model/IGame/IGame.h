@@ -16,7 +16,6 @@ class IGame {  // NOLINT(cppcoreguidelines-special-member-functions)
 
   [[nodiscard]] StateStack& getStateStack() noexcept;
   [[nodiscard]] const StateStack& getStateStack() const noexcept;
-  
 
   void incrementActionsSinceStart() noexcept;
   void incrementTickSinceStart() noexcept;

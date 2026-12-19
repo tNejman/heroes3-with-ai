@@ -107,8 +107,8 @@ consteval auto defaultOf( std::meta::info defaults, std::string_view field_name 
   return std::meta::info{};
 }
 
-consteval auto defaultsFor( std::meta::info defaults, std::span<const std::meta::info> fields )
-    -> std::vector<std::meta::info> {
+consteval auto defaultsFor( std::meta::info defaults,
+                            std::span<const std::meta::info> fields ) -> std::vector<std::meta::info> {
   std::vector<std::meta::info> result;
   for ( std::meta::info field : fields ) {
     result.push_back( defaultOf( defaults, std::meta::identifier_of( field ) ) );
@@ -186,8 +186,8 @@ consteval auto defaultsDiagnostic( std::meta::info type, std::meta::info default
   return defaults_name + " does not match the constructor of " + type_name + ":" + message;
 }
 
-consteval auto idGeneratorDiagnostic( std::meta::info type, std::meta::info generator_trait, bool specialized )
-    -> std::string {
+consteval auto idGeneratorDiagnostic( std::meta::info type, std::meta::info generator_trait,
+                                      bool specialized ) -> std::string {
   if ( constructorsOf( type ).size() != 1 ) {
     return {};
   }

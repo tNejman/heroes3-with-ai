@@ -29,7 +29,7 @@ void UnitStack::setLuck( int new_luck ) noexcept {
 }
 
 [[nodiscard]] int UnitStack::getHealthPool() const noexcept {
-  return current_health_ + ( data_.get().health_ * (size_-1) );
+  return current_health_ + ( data_.get().health_ * ( size_ - 1 ) );
 }
 
 void UnitStack::modifyCurrentHealth( int health_diff ) noexcept {
@@ -66,8 +66,8 @@ void UnitStack::setCoordsInBattle( CoordPair new_coords ) noexcept {
 // };
 
 [[nodiscard]] double UnitStack::getEffectiveFightValue() noexcept {
-  return data_.get().fight_value_ * ( ( ( size_ - 1 ) * data_.get().health_ + current_health_ ) / ( size_ * data_.get().health_ )
-  );
+  return data_.get().fight_value_
+         * ( ( ( size_ - 1 ) * data_.get().health_ + current_health_ ) / ( size_ * data_.get().health_ ) );
 }
 
 // std::shared_ptr<UnitStack> UnitStack::copy() const {

@@ -30,7 +30,7 @@ class MCTSAlgorithm : public IAlgorithm {
    public:
     MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept;
     [[nodiscard]] std::vector<MCTSAlgorithm::MCTSNode> getChildren() const noexcept;
-    [[nodiscard]] UserCommand getMove() const noexcept; 
+    [[nodiscard]] UserCommand getMove() const noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChild() noexcept;
 
     void setMoves( const std::vector<UserCommand>& moves );

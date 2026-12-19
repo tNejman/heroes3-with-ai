@@ -1,13 +1,13 @@
 #include <gtest/gtest.h>
 
+#include "aux/Builder.hpp"
 #include "core/Artifact/Artifact.h"
 #include "core/Artifact/ArtifactLib.h"
-#include "aux/Builder.hpp"
-#include "core/Misc/BuilderDefaults.hpp"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
 #include "core/Exceptions/InvalidArtifactTypeException.hpp"
 #include "core/Exceptions/NotEmptySlotException.hpp"
+#include "core/Misc/BuilderDefaults.hpp"
 #include "core/Unit/Faction.hpp"
 #include "engine/model/IGame/Coords.h"
 
