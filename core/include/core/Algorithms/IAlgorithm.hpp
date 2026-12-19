@@ -12,11 +12,11 @@ class UnitStack;
 class IAlgorithm {
  private:
  public:
-  IAlgorithm() = default;
-  IAlgorithm( const IAlgorithm& ) = default;
-  IAlgorithm& operator=( const IAlgorithm& ) = default;
+  IAlgorithm() noexcept = default;
+  IAlgorithm( const IAlgorithm& ) noexcept = default;
+  IAlgorithm& operator=( const IAlgorithm& ) noexcept = default;
   IAlgorithm( IAlgorithm&& ) noexcept = default;
   IAlgorithm& operator=( IAlgorithm&& ) noexcept = default;
-  virtual ~IAlgorithm() = default;
-  [[nodiscard]] virtual UserCommand getBestMove( std::reference_wrapper<game::StateBattle> state_battle ) = 0;
+  virtual ~IAlgorithm() noexcept = default;
+  [[nodiscard]] virtual UserCommand getBestMove( game::StateBattle& state_battle ) = 0;
 };
