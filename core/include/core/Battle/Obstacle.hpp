@@ -15,7 +15,7 @@ class Visitor;
 
 class Obstacle : public IPrintable, public TileObject {
  public:
-  Obstacle( std::string name ) : IPrintable(), TileObject( false ), name_( std::move( name ) ){};
+  Obstacle( std::string name ) : IPrintable(), TileObject( false ), name_( std::move( name ) ) {};
   void accept( Visitor& vis ) const override {
     return vis.visit( *this );
   }

@@ -19,10 +19,10 @@ constexpr inline double INF_SCORE = 1e9;
 constexpr inline double CP_CONSTANT = 2 * ( 1 / std::numbers::sqrt2 );
 
 MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept
-    : time_limit_( time_limit ), base_node_( std::move( base_node ) ){};
+    : time_limit_( time_limit ), base_node_( std::move( base_node ) ) {};
 
 MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept
-    : parent_( &parent ), move_( move ){};
+    : parent_( &parent ), move_( move ) {};
 
 std::vector<MCTSAlgorithm::MCTSNode> MCTSAlgorithm::MCTSNode::getChildren() const noexcept {
   return children_;

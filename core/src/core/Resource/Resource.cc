@@ -2,7 +2,7 @@
 
 #include "engine/model/IGraphics/Visitor.h"
 
-Resource::Resource( ResourceType type, int amount ) : type_( type ), amount_( amount ){};
+Resource::Resource( ResourceType type, int amount ) : type_( type ), amount_( amount ) {};
 
 void Resource::accept( Visitor& v ) const {
   v.visit( *this );
