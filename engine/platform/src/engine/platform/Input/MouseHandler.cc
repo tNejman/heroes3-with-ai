@@ -88,5 +88,5 @@ void MouseHandler::visit( const game::StateBattle& gbs ) noexcept {
     return;
   }
 
-  command_ =  std::get<BattleCommand>( *it );
+  command_ = std::get<BattleCommand>( *it );
 }

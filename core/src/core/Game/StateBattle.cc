@@ -27,7 +27,7 @@
 #include "engine/model/IGame/Coords.h"
 #include "engine/model/IGraphics/IRVisitor.h"
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createMoveCommands(const Battle& battle_) noexcept {
+[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createMoveCommands( const Battle &battle_ ) noexcept {
   std::vector<BattleCommand> valid_moves;
   if ( battle_.getUnitInAction() == nullptr ) {
     return valid_moves;
@@ -80,7 +80,7 @@
   return valid_moves;
 }
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createAttackCommands(const Battle& battle_) noexcept {
+[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createAttackCommands( const Battle &battle_ ) noexcept {
   std::vector<BattleCommand> valid_moves;
   if ( battle_.getUnitInAction() == nullptr ) {
     return valid_moves;
@@ -139,7 +139,7 @@
   return valid_moves;
 }
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createWaitCommands(const Battle& battle_) noexcept {
+[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createWaitCommands( const Battle &battle_ ) noexcept {
   return { BattleCommand{ .action = BattleCommand::Action::WAIT,
                           .destination = battle_.getUnitInAction()->getCoordsInBattle() } };
 }
@@ -182,9 +182,8 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
                                 Terrain background )
     : battle_( std::move( attacker ), std::move( defender ), background ) {
 }
-  game::StateBattle::StateBattle(Battle& battle) : battle_(*battle.copy()){
-  }
-
+game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
+}
 
 [[nodiscard]] std::vector<UserCommand> game::StateBattle::legalCommands() const noexcept {
   // @TODO add cacheingbattle_
@@ -193,12 +192,12 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
 
   switch ( battle_.getState() ) {
     case battle::State::MOVING:
-      legal_commands.append_range( createMoveCommands(battle_) );
-      legal_commands.append_range( createWaitCommands(battle_) );
+      legal_commands.append_range( createMoveCommands( battle_ ) );
+      legal_commands.append_range( createWaitCommands( battle_ ) );
       break;
     case battle::State::ATTACKING:
-      legal_commands.append_range( createAttackCommands(battle_) );
-      legal_commands.append_range( createWaitCommands(battle_) );
+      legal_commands.append_range( createAttackCommands( battle_ ) );
+      legal_commands.append_range( createWaitCommands( battle_ ) );
       break;
     default:
       err::abort( "illegal to get legalCommands in state: "
@@ -208,19 +207,19 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
   return { legal_commands.begin(), legal_commands.end() };
 }
 
-[[nodiscard]] std::vector<UserCommand> game::StateBattle::legalCommands(const Battle& battle) const noexcept {
+[[nodiscard]] std::vector<UserCommand> game::StateBattle::legalCommands( const Battle &battle ) const noexcept {
   // @TODO add cacheing
 
   std::vector<BattleCommand> legal_commands;
 
   switch ( battle.getState() ) {
     case battle::State::MOVING:
-      legal_commands.append_range( createMoveCommands(battle) );
-      legal_commands.append_range( createWaitCommands(battle) );
+      legal_commands.append_range( createMoveCommands( battle ) );
+      legal_commands.append_range( createWaitCommands( battle ) );
       break;
     case battle::State::ATTACKING:
-      legal_commands.append_range( createAttackCommands(battle) );
-      legal_commands.append_range( createWaitCommands(battle) );
+      legal_commands.append_range( createAttackCommands( battle ) );
+      legal_commands.append_range( createWaitCommands( battle ) );
       break;
     default:
       err::abort( "illegal to get legalCommands in state: "
@@ -232,10 +231,10 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
 
 [[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command,
                                                                      game::Context & ) noexcept {
-  return applyCommand(command);
+  return applyCommand( command );
 }
 
-[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command) noexcept {
+[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command ) noexcept {
   battle_.setPossibleMoves( this->legalCommands() );
 
   if ( !isLegalCommand( command ) ) {
@@ -289,4 +288,3 @@ Battle *game::StateBattle::getBattle() noexcept {
 const Battle &game::StateBattle::viewBattle() const noexcept {
   return battle_;
 }
-

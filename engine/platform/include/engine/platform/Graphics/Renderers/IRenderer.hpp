@@ -22,7 +22,7 @@ class IRenderer {
   IRenderer& operator=( const IRenderer& ) = delete;
   IRenderer& operator=( IRenderer&& ) = delete;
   IRenderer( sf::RenderTexture& target_render_texture, const T& object )
-      : target_render_texture_( target_render_texture ), object_( object ) {};
+      : target_render_texture_( target_render_texture ), object_( object ){};
   virtual ~IRenderer() = default;
   virtual void render() = 0;
 };

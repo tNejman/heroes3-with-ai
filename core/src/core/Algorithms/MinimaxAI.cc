@@ -14,31 +14,34 @@
 #include <vector>
 
 #include "core/Battle/Battle.h"
+#include "core/Game/UserCommand.h"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitStack.h"
-#include "core/Game/UserCommand.h"
 
 constexpr inline double INF_SCORE = 1e9;
 
-MinimaxAI::MinimaxAI(uint16_t depth) : depth_(depth){};
+MinimaxAI::MinimaxAI( uint16_t depth ) : depth_( depth ){};
 
-UserCommand MinimaxAI::getBestMove(std::reference_wrapper<game::StateBattle> stat_battle){
+UserCommand MinimaxAI::getBestMove( std::reference_wrapper<game::StateBattle> stat_battle ) {
   state_battle.get();
   return None{};
 }
 
 // std::shared_ptr<Move> MinimaxAI::getBestMove(std::shared_ptr<Battle> battle){
 //   std::shared_ptr<WaitMove> move = std::make_shared<WaitMove>( battle->getUnitInAction()->getCoordsInBattle() );
-//   return doMinimax( battle, depth_, -INF_SCORE, INF_SCORE, battle->isSameArmy( *(battle->getUnitInAction()), battle->getAttackingArmy()[0] ), move ).first;
+//   return doMinimax( battle, depth_, -INF_SCORE, INF_SCORE, battle->isSameArmy( *(battle->getUnitInAction()),
+//   battle->getAttackingArmy()[0] ), move ).first;
 // }
-// std::shared_ptr<Move> MinimaxAI::getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth, bool maximizing_player ) {
+// std::shared_ptr<Move> MinimaxAI::getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth, bool
+// maximizing_player ) {
 //   std::shared_ptr<WaitMove> move = std::make_shared<WaitMove>( battle.get().getUnitInAction()->getCoordsInBattle() );
 //   return doMinimax( battle, depth, -INF_SCORE, INF_SCORE, maximizing_player, move ).first;
 // }
 // std::shared_ptr<Move> MinimaxAI::getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth ) {
 //   std::shared_ptr<WaitMove> move = std::make_shared<WaitMove>( battle.get().getUnitInAction()->getCoordsInBattle() );
 //   return doMinimax( battle, depth, -INF_SCORE, INF_SCORE,
-//                     battle.get().isSameArmy( *battle.get().getUnitInAction(), *battle.get().getAttackingArmy().begin() ), move )
+//                     battle.get().isSameArmy( *battle.get().getUnitInAction(),
+//                     *battle.get().getAttackingArmy().begin() ), move )
 //       .first;
 // }
 // std::pair<std::shared_ptr<Move>, double> MinimaxAI::doMinimax( std::reference_wrapper<Battle> battle, uint32_t depth,
@@ -114,9 +117,11 @@ UserCommand MinimaxAI::getBestMove(std::reference_wrapper<game::StateBattle> sta
 //   return std::make_pair( best_move, min_eval );
 // }
 
-// std::pair<std::reference_wrapper<Move>, double> MinimaxAI::doMultiMinimax( std::reference_wrapper<Battle> battle, uint32_t depth,
-//                                                                     double alpha, double beta, bool maximizing_player,
-//                                                                     std::reference_wrapper<Move> move ) {
+// std::pair<std::reference_wrapper<Move>, double> MinimaxAI::doMultiMinimax( std::reference_wrapper<Battle> battle,
+// uint32_t depth,
+//                                                                     double alpha, double beta, bool
+//                                                                     maximizing_player, std::reference_wrapper<Move>
+//                                                                     move ) {
 //   /**
 //    * @WARNING
 //    * the @param minimizing_player is trying to get
@@ -151,7 +156,8 @@ UserCommand MinimaxAI::getBestMove(std::reference_wrapper<game::StateBattle> sta
 //     if ( moves.empty() ) {
 //       return std::make_pair( move, evaluate( battle ) );
 //     }
-//     std::for_each( std::execution::par, moves.begin(), moves.end(), [&]( const std::shared_ptr<Move>& move_to_check ) {
+//     std::for_each( std::execution::par, moves.begin(), moves.end(), [&]( const std::shared_ptr<Move>& move_to_check )
+//     {
 //       if ( alpha >= beta ) {
 //         return;
 //       }

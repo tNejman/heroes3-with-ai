@@ -162,7 +162,7 @@ int KeyHandler::getFrameCountLookup() const noexcept {
 }
 
 KeyHandler::KeyHandler( bool is_buffered_input )
-    : is_buffered_input_( is_buffered_input ), input_( std::make_shared<RealKeyboardInput>() ) {};
+    : is_buffered_input_( is_buffered_input ), input_( std::make_shared<RealKeyboardInput>() ){};
 
 KeyHandler::KeyHandler( bool is_buffered_input, bool is_mock_input ) : is_buffered_input_( is_buffered_input ) {
   if ( is_mock_input ) {

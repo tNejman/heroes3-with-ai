@@ -3,9 +3,9 @@
 #include <string>
 
 #include "aux/Builder.hpp"
-#include "core/Misc/BuilderDefaults.hpp"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
+#include "core/Misc/BuilderDefaults.hpp"
 #include "engine/model/IGame/Coords.h"
 // #include "core/Algorithms/MinimaxAI.h"
 
@@ -27,7 +27,7 @@ struct BuilderDefaults<Character> {
 
 template <>
 struct BuilderIdGenerator<Character> {
-    static inline auto generator = [next_id = 0]() mutable -> int { return next_id++; };
+  static inline auto generator = [next_id = 0]() mutable -> int { return next_id++; };
 };
 
 // NOLINTEND(readability-identifier-naming)

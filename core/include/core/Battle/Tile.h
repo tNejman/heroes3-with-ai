@@ -16,8 +16,8 @@ class Tile {
   CoordPair coords_;
 
  public:
-  Tile( TileObject* tile_object, CoordPair coords ) : tile_object_( tile_object ), coords_( coords ) {};
-  Tile( CoordPair coords ) : tile_object_( nullptr ), coords_( coords ) {};
+  Tile( TileObject* tile_object, CoordPair coords ) : tile_object_( tile_object ), coords_( coords ){};
+  Tile( CoordPair coords ) : tile_object_( nullptr ), coords_( coords ){};
   [[nodiscard]] CoordPair getCoords() const;
   //  Tile(std::string name, const CoordPair coords) : tileObject_(), coords_(coords) {};
   //  void setNeighbour( directions n, std::shared_ptr<Tile> neigbour );
