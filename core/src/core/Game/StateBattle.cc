@@ -192,11 +192,11 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
   std::vector<BattleCommand> legal_commands;
 
   switch ( battle_.getState() ) {
-    case BattleState::MOVING:
+    case battle::State::MOVING:
       legal_commands.append_range( createMoveCommands(battle_) );
       legal_commands.append_range( createWaitCommands(battle_) );
       break;
-    case BattleState::ATTACKING:
+    case battle::State::ATTACKING:
       legal_commands.append_range( createAttackCommands(battle_) );
       legal_commands.append_range( createWaitCommands(battle_) );
       break;
@@ -214,11 +214,11 @@ game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared
   std::vector<BattleCommand> legal_commands;
 
   switch ( battle.getState() ) {
-    case BattleState::MOVING:
+    case battle::State::MOVING:
       legal_commands.append_range( createMoveCommands(battle) );
       legal_commands.append_range( createWaitCommands(battle) );
       break;
-    case BattleState::ATTACKING:
+    case battle::State::ATTACKING:
       legal_commands.append_range( createAttackCommands(battle) );
       legal_commands.append_range( createWaitCommands(battle) );
       break;
