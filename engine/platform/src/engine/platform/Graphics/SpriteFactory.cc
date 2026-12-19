@@ -200,8 +200,8 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
   return sf::Sprite{ getTexture<OverworldObstacleType>( obt, tex_filename, cleanupRawMagentaAndCyanTexture ) };
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( character::Type ct,
-                                                               CharacterMoveDirection cmd ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( character::Type ct,
+                                                              CharacterMoveDirection cmd ) noexcept {
   static constexpr int HERO_SPRITE_WIDTH = 96;
   static constexpr int HERO_SPRITE_HEIGHT = 64;
 
@@ -239,7 +239,7 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
       case character::Type::FIRE_HERO: return 16;
       case character::Type::BLACK_HERO_WHITE_HORSE: return 9;
     }
-  err::abort( "requested rendering an unknown character::Type" );
+    err::abort( "requested rendering an unknown character::Type" );
   }();
 
   sf::Vector2<int> sprite_local_position{ HERO_SPRITE_WIDTH * horizontal_multiplier,
@@ -258,7 +258,7 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
   return cropped_sprite;
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( CastleUnitType cut ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( CastleUnitType cut ) noexcept {
   static const std::string file_location = SPRITE_ROOT_DIR + "/units/castle/";
   const std::string tex_filename = file_location + toLower( magic_enum::enum_name( cut ) ) + ".png";
 
@@ -279,47 +279,47 @@ void SpriteFactory::cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noex
   return sf::Sprite{ getTexture( cut, tex_filename ), sf::IntRect{ { 0, 0 }, crop } };
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( RampartUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( RampartUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( TowerUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( TowerUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( InfernoUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( InfernoUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( NecropolisUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( NecropolisUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( DungeonUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( DungeonUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( StrongholdUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( StrongholdUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( FortressUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( FortressUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( ConfluxUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( ConfluxUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }
 
-[[nodiscard]] sf::Sprite SpriteFactory ::getSpriteFromBinding( ForgeUnitType ) noexcept {
+[[nodiscard]] sf::Sprite SpriteFactory::getSpriteFromBinding( ForgeUnitType ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();
 }

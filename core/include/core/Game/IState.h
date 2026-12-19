@@ -8,8 +8,8 @@
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.h"
 #include "core/Misc/ProjectLib.h"
-#include "engine/model/IGraphics/IRVisitor.h"
 #include "engine/model/IGame/Coords.h"
+#include "engine/model/IGraphics/IRVisitor.h"
 
 namespace game {
 
@@ -32,10 +32,13 @@ class IState {  // NOLINT(cppcoreguidelines-special-member-functions)
 
   [[nodiscard]] virtual std::vector<UserCommand> legalCommands() const noexcept = 0;
   [[nodiscard]] virtual StateTransition applyCommand( const UserCommand&, Context& ) noexcept = 0;
+  [[nodiscard]] virtual StateTransition applyCommand( const UserCommand& ) noexcept = 0;
   [[nodiscard]] virtual bool isLegalCommand( const UserCommand& ) const noexcept = 0;
 
   virtual void applySystemCommand( const SystemCommand&, Context& ) noexcept = 0;
-
+  virtual Battle* getBattle() noexcept {
+    return nullptr;
+  }
   virtual void accept( IRVisitor& v ) const noexcept = 0;
 };
 

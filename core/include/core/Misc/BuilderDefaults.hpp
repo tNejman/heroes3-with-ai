@@ -3,10 +3,11 @@
 #include <string>
 
 #include "aux/Builder.hpp"
-#include "core/Misc/BuilderDefaults.hpp"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
+#include "core/Misc/BuilderDefaults.hpp"
 #include "engine/model/IGame/Coords.h"
+// #include "core/Algorithms/MinimaxAI.h"
 
 // NOLINTBEGIN(readability-identifier-naming)
 
@@ -19,9 +20,14 @@ struct BuilderDefaults<Character> {
   static constexpr character::Stats stats{};
 };
 
+// template <>
+// struct BuilderDefaults<MinimaxAI> {
+//   static constexpr short unsigned int depth = 0;
+// };
+
 template <>
 struct BuilderIdGenerator<Character> {
-    static inline auto generator = [next_id = 0]() mutable -> int { return next_id++; };
+  static inline auto generator = [next_id = 0]() mutable -> int { return next_id++; };
 };
 
 // NOLINTEND(readability-identifier-naming)
