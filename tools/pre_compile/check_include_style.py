@@ -229,8 +229,8 @@ def main() -> int:
     aux_wrong_style_includes = [INCLUDE_AUX_ANGLE_BRACKET]
     # checkFileIncludes(aux_file_paths, aux_banned_includes)
     aux_suggested_changes = suggestIncludeStyleChanges(aux_file_paths, convertBaseIncludesToRegexPatternsAndAddRequestedChange(aux_wrong_style_includes))
-    print(*aux_suggested_changes, sep='\n')
-    if input("apply suggested changes? [y/n]") == 'y':
+    if len(aux_suggested_changes) != 0 and input("apply suggested changes? [y/n]") == 'y':
+        print(*aux_suggested_changes, sep='\n')
         applyDiffs(aux_suggested_changes)
     
     # ### 2.1. engine/model mustn't include engine/platform or core

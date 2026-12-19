@@ -129,7 +129,12 @@ set(PRE_COMPILE_REQUIREMENTS
 )
 
 add_custom_target(t_pre_compile_requirements ALL
-    COMMAND sh tools/run_pre_compile_tests.sh ${PRE_COMPILE_REQUIREMENTS}
+    COMMAND sh tools/run_pre_compile_tools_tests.sh ${PRE_COMPILE_REQUIREMENTS}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
+    VERBATIM
+
+    COMMAND sh tools/run_pre_compile_tools.sh ${PRE_COMPILE_REQUIREMENTS}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     USES_TERMINAL
     VERBATIM
