@@ -128,16 +128,11 @@ set(PRE_COMPILE_REQUIREMENTS
     check_include_style
 )
 
-set(_pre_compile_req_commands)
-foreach(req ${PRE_COMPILE_REQUIREMENTS})
-    list(APPEND _pre_compile_req_commands COMMAND python3 -m tools.test.pre_compile.test_${req})
-    list(APPEND _pre_compile_req_commands COMMAND python3 -m tools.test.pre_compile.test_${req})
-endforeach()
-
 add_custom_target(t_pre_compile_requirements ALL
-    ${_pre_compile_req_commands}
+    COMMAND sh tools/run_pre_compile_tests.sh ${PRE_COMPILE_REQUIREMENTS}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     USES_TERMINAL
+    VERBATIM
 )
 
 function(apply_compiler_flags target)
@@ -182,6 +177,7 @@ foreach(module ${ENGINE_MODEL_MODULES})
         ${CMAKE_SOURCE_DIR}/engine/model/include/
     )
 
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 
@@ -211,6 +207,7 @@ foreach(module ${ENGINE_PLATFORM_MODULES})
         ${CMAKE_SOURCE_DIR}/engine/platform/include/
     )
 
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 
