@@ -5,3 +5,4 @@ namespace T {};
 2. check if all headers have pragma
 3. normalize concept namestyle
 4. write scripts to normalize inscludes
+5. check if .cc file matches .h file method order

@@ -4,7 +4,6 @@
 #include <string>
 
 #include "core/WorldMap/WorldMap.h"
-#include "engine/LoadAndSaveTools/ISaver.hpp"
 #include "engine/platform/LoadAndSaveTools/ISaver.hpp"
 
 class MapSaver : public ISaver {

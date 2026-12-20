@@ -29,19 +29,23 @@ class StateOverworld : public state::IState {
    */
   explicit StateOverworld( CtorKey, WorldMap&& world_map ) noexcept;
 
+  [[nodiscard]] static std::unique_ptr<IState> createUniqueptr( WorldMap&& world_map ) noexcept;
+
   [[nodiscard]] bool isCommandForThisState( const state::transition::UserCommand& command ) const noexcept override;
   [[nodiscard]] bool isCommandForThisState( const state::transition::SystemCommand& command ) const noexcept override;
 
-  [[nodiscard]] static std::unique_ptr<IState> createUniqueptr( WorldMap&& world_map ) noexcept;
-
   [[nodiscard]] std::vector<state::transition::UserCommand> legalCommands() const noexcept override;
+  [[nodiscard]] bool isLegalCommand( const state::transition::UserCommand& command ) const noexcept override;
+  [[nodiscard]] state::transition::StateTransition applyCommand(
+      const state::transition::UserCommand& command ) noexcept override;
   [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,
-                                                                 game::Context& context ) noexcept override;
-  [[nodiscard]] bool isLegalCommand( const game::state::transition::UserCommand& command ) const noexcept override;
+                                                                 Context& context ) noexcept override;
 
-  void applySystemCommand( const state::transition::SystemCommand& command, game::Context& context ) noexcept override;
+  void applySystemCommand( const state::transition::SystemCommand& command, Context& context ) noexcept override;
 
-  void accept( IRVisitor& v ) const noexcept override;
+  Battle* getBattle() noexcept override;
+
+  void accept( IRVisitor& visitor ) const noexcept override;
 
   [[nodiscard]] const WorldMap& viewMap() const noexcept;
 

@@ -8,7 +8,7 @@
 #include <memory>
 #include <vector>
 
-#include "core/Algorithms/MinimaxAI.h"
+// #include "core/Algorithms/MinimaxAI.h"
 #include "core/Game/Context.h"
 #include "core/Game/StateTransition.hpp"
 #include "core/Game/UserCommand.hpp"
@@ -16,6 +16,8 @@
 #include "core/Unit/Faction.hpp"
 #include "core/WorldMap/WorldMap.h"
 #include "engine/model/IGame/IGame.h"
+
+class MinimaxAI;
 
 class Game : public game::IGame {
  private:

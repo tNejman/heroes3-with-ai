@@ -4,6 +4,8 @@
 
 #include "engine/model/IGraphics/IRVisitor.h"
 
+class Battle;
+
 namespace game {
 
 class Context;  // user must implement
@@ -21,18 +23,21 @@ struct SystemCommand;    // user must implement
 class IState {  // NOLINT(cppcoreguidelines-special-member-functions)
  public:
   virtual ~IState() = default;
-  [[nodiscard]] virtual bool isCommandForThisState(
-      const game::state::transition::UserCommand& command ) const noexcept = 0;
+
+  [[nodiscard]] virtual bool isCommandForThisState( const transition::UserCommand& command ) const noexcept = 0;
   [[nodiscard]] virtual bool isCommandForThisState( const transition::SystemCommand& command ) const noexcept = 0;
 
   [[nodiscard]] virtual std::vector<transition::UserCommand> legalCommands() const noexcept = 0;
-  [[nodiscard]] virtual transition::StateTransition applyCommand( const game::state::transition::UserCommand&,
-                                                                  Context& ) noexcept = 0;
-  [[nodiscard]] virtual bool isLegalCommand( const game::state::transition::UserCommand& ) const noexcept = 0;
+  [[nodiscard]] virtual bool isLegalCommand( const transition::UserCommand& command ) const noexcept = 0;
+  [[nodiscard]] virtual transition::StateTransition applyCommand( const transition::UserCommand& command ) noexcept = 0;
+  [[nodiscard]] virtual transition::StateTransition applyCommand( const transition::UserCommand& command,
+                                                                  Context& context ) noexcept = 0;
 
-  virtual void applySystemCommand( const transition::SystemCommand&, Context& ) noexcept = 0;
+  virtual void applySystemCommand( const transition::SystemCommand& command, Context& context ) noexcept = 0;
 
-  virtual void accept( IRVisitor& v ) const noexcept = 0;
+  virtual Battle* getBattle() noexcept = 0;
+
+  virtual void accept( IRVisitor& visitor ) const noexcept = 0;
 };
 
 }  // namespace state
