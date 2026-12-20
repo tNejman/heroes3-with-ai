@@ -288,3 +288,7 @@ Battle *game::StateBattle::getBattle() noexcept {
 const Battle &game::StateBattle::viewBattle() const noexcept {
   return battle_;
 }
+
+void game::StateBattle::setBattle(Battle& battle) noexcept{
+  battle_ = std::move( *battle.copy() );
+}

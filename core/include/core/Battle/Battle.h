@@ -70,6 +70,9 @@ class Battle : public std::enable_shared_from_this<Battle> {
           bool is_minimax );
   Battle( const Battle& ) = default;
   Battle( Battle&& ) = default;
+  Battle& operator=( const Battle& ) = default;
+  Battle& operator=( Battle&& ) = default;
+  ~Battle() = default;
 
   [[nodiscard]] battle::State getState() const;
   [[nodiscard]] bool setUnit( UnitStack& unit_stack, CoordPair new_coords );

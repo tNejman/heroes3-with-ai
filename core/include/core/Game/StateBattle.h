@@ -44,7 +44,7 @@ class StateBattle : public game::StateOf<BattleCommand, BattleSystemCommand> {
   void accept( IRVisitor &v ) const noexcept override;
   [[gnu::returns_nonnull]] Battle *getBattle() noexcept override;
   const Battle &viewBattle() const noexcept;
-  void setBattle() noexcept;
+  void setBattle(Battle& battle) noexcept;
   game::StateBattle copy();
 };
 

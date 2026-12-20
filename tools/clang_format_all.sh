@@ -19,4 +19,4 @@ listFiles \
     | while IFS= read -r -d '' file_path; do
           [[ -f "$file_path" ]] && printf '%s\0' "$file_path"
       done \
-    | xargs -0 -r -P "$(nproc)" -n 16 clang-format -i --style=file --fallback-style=none
+    | xargs -0 -r -P "$(nproc)" -n 16 clang-format-23 -i --style=file --fallback-style=none
