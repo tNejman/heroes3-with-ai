@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <optional>
+#include <ranges>
+#include <vector>
 
 #include "aux/Err.hpp"
 #include "core/Exceptions/NotEmptySlotException.hpp"
@@ -18,6 +21,15 @@
 }
 [[nodiscard]] character::Army::Party& character::Army::getParty() noexcept {
   return party_;
+}
+
+[[nodiscard]] std::vector<std::reference_wrapper<const UnitStack>> character::Army::getPartyNonNullOnly()
+    const noexcept {
+  return party_
+         | std::views::filter( []( const auto& maybe_stack ) { return maybe_stack.has_value(); } )
+         | std::views::transform(
+             []( const auto& maybe_stack ) -> std::reference_wrapper<const UnitStack> { return *maybe_stack; } )
+         | std::ranges::to<std::vector>();
 }
 
 [[nodiscard]] const std::optional<UnitStack>& character::Army::getPartyMember( PartySlot slot ) const noexcept {

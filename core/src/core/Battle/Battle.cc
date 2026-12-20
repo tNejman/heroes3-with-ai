@@ -171,7 +171,8 @@ bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
 
   std::for_each(
       character->army().getParty().begin(), character->army().getParty().end(), [&]( std::optional<UnitStack>& unit ) {
-        if ( unit && &*unit == &( unit_stack_to_kill ) )  // compare addresses, must kill the exactly same unit
+        if ( unit && &*unit == &( unit_stack_to_kill ) )  // compare addresses, must kill the
+                                                          // exactly same unit
         {
           // Remove the unit from the round_queue_
           getBattlefield()->getTileByProxy( unit_stack_to_kill.getCoordsInBattle() )->resetObject();
@@ -214,8 +215,8 @@ bool Battle::move( UnitStack& unit_stack, CoordPair new_coords ) {
 }
 
 bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
-  // in this attacker is the unit attacking not matter which champion attacked who
-  // assertion checks if attacker and defender are in different armies
+  // in this attacker is the unit attacking not matter which champion attacked
+  // who assertion checks if attacker and defender are in different armies
   auto attacking_army = getAttackingArmy();
   auto defending_army = getDefendingArmy();
   assert( !isSameArmy( attacker, defender ) );
@@ -240,7 +241,8 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
   int min_damage = attacker_unit.min_damage_ * attacker.getSize();
   int max_damage = attacker_unit.max_damage_ * attacker.getSize();
   int attacker_dmg = min_damage + ( rand() % ( max_damage - min_damage + 1 ) );
-  // dmg  = base DMG * size * (1+0.05*(attack-defense)) * (1-0.025*(defense-attack)) * luck_multiplier
+  // dmg  = base DMG * size * (1+0.05*(attack-defense)) *
+  // (1-0.025*(defense-attack)) * luck_multiplier
   double dmg = static_cast<double>( attacker_dmg ) * ( 1.0 + ( 0.05 * static_cast<double>( positive_attack ) ) )
                * ( 1.0 - ( 0.025 * static_cast<double>( positive_defense ) ) ) * luck_multiplier;
   int dmg_rounded = static_cast<int>( dmg );
@@ -361,8 +363,8 @@ std::vector<std::reference_wrapper<UnitStack>> Battle::getUnitsInBattleSortedToP
   } );
   return units_in_battle_sorted;
   // std::vector<std::reference_wrapper<UnitStack>> units_in_battle_sorted;
-  // units_in_battle_sorted.reserve( static_cast<size_t>( MAX_PARTY_SIZE ) * 2 );
-  // for ( const auto& row : battlefield_->getGrid() ) {
+  // units_in_battle_sorted.reserve( static_cast<size_t>( MAX_PARTY_SIZE ) * 2
+  // ); for ( const auto& row : battlefield_->getGrid() ) {
   //   for ( const auto& tile : row ) {
   //     if ( tile->getObject() != nullptr ) {
   //       if ( const auto* object = tile->getObject()->asUnit() ) {
@@ -414,8 +416,11 @@ bool Battle::isAIMove() const {
   if ( unit_in_action_ == nullptr ) {
     err::raise<UnknownStateException>( "unit in action is null" );
   }
-  return ( isSameArmy( *unit_in_action_, attacker_->army().getParty()[0].value() ) && !attacker_->getIfUser() )
-         || ( isSameArmy( *unit_in_action_, defender_->army().getParty()[0].value() ) && !defender_->getIfUser() );
+
+  // there's at least 1 unit in each party because battle has not ended yet
+  return ( isSameArmy( *unit_in_action_, attacker_->army().getPartyNonNullOnly()[0].get() ) && !attacker_->getIfUser() )
+         || ( isSameArmy( *unit_in_action_, defender_->army().getPartyNonNullOnly()[0].get() )
+              && !defender_->getIfUser() );
 }
 
 void Battle::forceUnplaceUnitStacks() {
