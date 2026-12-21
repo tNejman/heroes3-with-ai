@@ -249,6 +249,34 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
   }
   return false;
 }
+bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
+  // in this attacker is the unit attacking not matter which champion attacked who
+  // assertion checks if attacker and defender are in different armies
+  auto attacking_army = getAttackingArmy();
+  auto defending_army = getDefendingArmy();
+  assert( !isSameArmy( attacker, defender ) );
+  const auto& attacker_unit = attacker.getData();
+  const auto& defender_unit = defender.getData();
+
+  int attack_defense = attacker_unit.attack_ + attacker_->stats().getPrimarySkills().attack_ - defender_unit.defense_
+                       - defender_->stats().getPrimarySkills().defense_;
+  int positive_attack = std::max( 0, attack_defense );
+  positive_attack = std::min( 60, positive_attack );
+  int positive_defense = std::max( 0, -attack_defense );
+  positive_defense = std::min( 28, positive_defense );
+  int min_damage = attacker_unit.min_damage_ * attacker.getSize();
+  int max_damage = attacker_unit.max_damage_ * attacker.getSize();
+  int attacker_dmg = (min_damage+max_damage+1)/2;
+  // dmg  = base DMG * size * (1+0.05*(attack-defense)) * (1-0.025*(defense-attack)) * luck_multiplier
+  double dmg = static_cast<double>( attacker_dmg ) * ( 1.0 + ( 0.05 * static_cast<double>( positive_attack ) ) )
+               * ( 1.0 - ( 0.025 * static_cast<double>( positive_defense ) ) );
+  int dmg_rounded = static_cast<int>( dmg );
+  defender.modifyCurrentHealth( dmg_rounded );
+  if ( !defender.isAlive() ) {
+    return killUnit( defender );
+  }
+  return false;
+}
 
 [[nodiscard]] bool Battle::isUnitBlocked( const UnitStack& stack ) const noexcept {
   const auto neighbours = battlefield_->getTileNeighbours( stack.getCoordsInBattle() );

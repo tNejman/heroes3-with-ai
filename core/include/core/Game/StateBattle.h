@@ -22,7 +22,7 @@ class StateBattle : public game::StateOf<BattleCommand, BattleSystemCommand> {
   [[nodiscard]] static std::vector<BattleCommand> createWaitCommands( const Battle &battle ) noexcept;
 
   [[nodiscard]] game::StateTransition handleMoveStack( const BattleCommand & ) noexcept;
-  [[nodiscard]] game::StateTransition handleAttackStack( const BattleCommand & ) noexcept;
+  [[nodiscard]] game::StateTransition handleAttackStack( const BattleCommand &, bool deterministic) noexcept;
   [[nodiscard]] game::StateTransition handleWait() noexcept;
   // StateTransition handleDefend( const Defend & ) noexcept;
 
@@ -37,6 +37,7 @@ class StateBattle : public game::StateOf<BattleCommand, BattleSystemCommand> {
   [[nodiscard]] std::vector<UserCommand> legalCommands( const Battle &battle ) const noexcept;
   [[nodiscard]] game::StateTransition applyCommand( const UserCommand &, game::Context & ) noexcept override;
   [[nodiscard]] game::StateTransition applyCommand( const UserCommand & ) noexcept override;
+  [[nodiscard]] game::StateTransition applyCommand( const UserCommand &command, bool deterministic ) noexcept override;
   [[nodiscard]] bool isLegalCommand( const UserCommand & ) const noexcept override;
 
   void applySystemCommand( const SystemCommand &, game::Context & ) noexcept override;

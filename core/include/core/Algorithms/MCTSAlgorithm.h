@@ -18,6 +18,7 @@ class Battle;
 class UnitStack;
 
 class MCTSAlgorithm : public IAlgorithm {
+  public:
   class MCTSNode {
    private:
     MCTSNode* parent_ = nullptr;
@@ -29,6 +30,7 @@ class MCTSAlgorithm : public IAlgorithm {
 
    public:
     MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept;
+    MCTSNode( MCTSNode* parent, const UserCommand& move ) noexcept;
     [[nodiscard]] std::vector<MCTSAlgorithm::MCTSNode> getChildren() const noexcept;
     [[nodiscard]] UserCommand getMove() const noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChild() noexcept;
@@ -36,7 +38,7 @@ class MCTSAlgorithm : public IAlgorithm {
 
     void setMoves( const std::vector<UserCommand>& moves );
     void setMoves( std::vector<UserCommand>&& moves );
-    [[nodiscard]] MCTSNode* selection() noexcept;
+    [[nodiscard]] std::pair<MCTSAlgorithm::MCTSNode*, bool> selection(game::StateBattle& state_battle) noexcept;
     void backPropagate( double value ) noexcept;
     [[nodiscard]] double rollout( game::StateBattle& state_battle ) const noexcept;
     [[nodiscard]] MCTSNode* nodeExpansion( game::StateBattle& state_battle );
@@ -51,6 +53,7 @@ class MCTSAlgorithm : public IAlgorithm {
   // static double evaluator(std::shared_ptr<Battle> battle, std::shared_ptr<Move> move);
  public:
   MCTSAlgorithm() = delete;
-  MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept;
+  // MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept;
+  MCTSAlgorithm( std::chrono::milliseconds time_limit) noexcept;
   [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
 };

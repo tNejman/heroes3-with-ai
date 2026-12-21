@@ -1,11 +1,12 @@
 #pragma once
 
+#include <chrono>
 #include <string>
 
 #include "aux/Builder.hpp"
+#include "core/Algorithms/MCTSAlgorithm.h"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
-#include "core/Misc/BuilderDefaults.hpp"
 #include "engine/model/IGame/Coords.h"
 // #include "core/Algorithms/MinimaxAI.h"
 
@@ -24,6 +25,12 @@ struct BuilderDefaults<Character> {
 // struct BuilderDefaults<MinimaxAI> {
 //   static constexpr short unsigned int depth = 0;
 // };
+
+template <>
+struct BuilderDefaults<MCTSAlgorithm> {
+static constexpr std::chrono::milliseconds time_limit{std::chrono::milliseconds(2000)};
+};
+
 
 template <>
 struct BuilderIdGenerator<Character> {

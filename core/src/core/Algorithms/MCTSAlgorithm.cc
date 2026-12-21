@@ -20,11 +20,16 @@ constexpr inline double CP_CONSTANT = 2 * ( 1 / std::numbers::sqrt2 );
 #include <cassert>
 #include <vector>
 
-MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept
-    : time_limit_( time_limit ), base_node_( std::move( base_node ) ) {};
+// MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept
+//     : time_limit_( time_limit ), base_node_( std::move( base_node ) ) {};
+
+MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit) noexcept
+    : time_limit_( time_limit ), base_node_( nullptr, UserCommand{None{}} ) {};
 
 MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept
     : parent_( &parent ), move_( move ) {};
+MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode* parent, const UserCommand& move ) noexcept
+    : parent_( parent ), move_( move ) {};
 
 std::vector<MCTSAlgorithm::MCTSNode> MCTSAlgorithm::MCTSNode::getChildren() const noexcept {
   return children_;
@@ -49,8 +54,8 @@ MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getBestChild() noexcept {
 }
 
 MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getMostVisitedChild() noexcept {
-  int best_visited = NAN;
-  int tmp_visited = NAN;
+  int best_visited = 0;
+  int tmp_visited = 0;
   MCTSNode* best_child = &children_.front();
   best_visited = 0;
 
@@ -78,7 +83,7 @@ void MCTSAlgorithm::MCTSNode::setMoves( std::vector<UserCommand>&& moves ) {
 }
 
 double MCTSAlgorithm::MCTSNode::uctValue() const noexcept {
-  assert( !parent_ );
+  assert( parent_ );
   // first time
   if ( visits_ == 0 ) {
     return INF_SCORE;  // pick instantly
@@ -87,7 +92,7 @@ double MCTSAlgorithm::MCTSNode::uctValue() const noexcept {
          + ( CP_CONSTANT * sqrt( 2 * std::log( parent_->visits_ ) / visits_ ) );
 }
 
-MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::selection() noexcept {
+std::pair<MCTSAlgorithm::MCTSNode*, bool> MCTSAlgorithm::MCTSNode::selection(game::StateBattle& state_battle) noexcept {
   MCTSNode* current = this;
   double best_uct = NAN;
   double tmp_uct = NAN;
@@ -106,8 +111,12 @@ MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::selection() noexcept {
       }
     }
     current = best_child;
+    auto state = state_battle.applyCommand(current->getMove(), true);
+    if(!std::holds_alternative<game::PopState>( state )){
+      return std::make_pair(current, true);
+    }
   }
-  return current;
+  return std::make_pair(current, false);
 }
 
 MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::nodeExpansion( game::StateBattle& state_battle ) {
@@ -123,88 +132,73 @@ MCTSAlgorithm::MCTSNode* MCTSAlgorithm::MCTSNode::nodeExpansion( game::StateBatt
 
 double MCTSAlgorithm::MCTSNode::rollout( game::StateBattle& state_battle ) const noexcept {
   //@TODO add true rollout policy
-  constexpr static int ITER_COUNT_TO_CHECK_TIME = 127;
-  constexpr static double NORMALIZATION_CONST = 0.5;
-  Battle* initial_battle = state_battle.getBattle();
-  double attacker_strength =
-      std::accumulate( initial_battle->getAttackingArmy().begin(), initial_battle->getAttackingArmy().end(), 0,
-                       []( int total, const UnitStack& unit_stack ) {
-                         return total + ( unit_stack.getSize() * unit_stack.getData().fight_value_ );
-                       } );
-  double defender_strength =
-      std::accumulate( initial_battle->getDefendingArmy().begin(), initial_battle->getDefendingArmy().end(), 0,
-                       []( int total, const UnitStack& unit_stack ) {
-                         return total + ( unit_stack.getSize() * unit_stack.getData().fight_value_ );
-                       } );
+  constexpr int ITER_COUNT_TO_CHECK_TIME = 127;
+  constexpr double NORMALIZATION_CONST = 0.5;
+
+  auto army_strength = []( const auto& army ) {
+    return std::accumulate(
+        army.begin(), army.end(), 0.0, []( double total, const UnitStack& unit ) {
+          return total + (unit.getSize()  *  unit.getData().fight_value_ );
+        } );
+  };
+
+  const double attacker_strength = army_strength( state_battle.viewBattle().getAttackingArmy() );
+  const double defender_strength = army_strength( state_battle.viewBattle().getDefendingArmy() );
+
   int iters = 0;
   game::StateTransition state_transition = None{};
-  while ( std::holds_alternative<game::PopState>( state_transition ) && ITER_COUNT_TO_CHECK_TIME > iters ) {
-    iters++;
-    // rollout
-    state_transition = state_battle.applyCommand( randomElement( state_battle.legalCommands() ) );
+  while ( !std::holds_alternative<game::PopState>( state_transition ) && iters++ < ITER_COUNT_TO_CHECK_TIME ) {
+    state_transition = state_battle.applyCommand( randomElement( state_battle.legalCommands() ), true );
   }
 
-  // wartosc do propagacji
-  if ( state_battle.viewBattle().getState() != battle::State::WIN_DEFENDER ) {
-    double remaining_attacker_strength =
-        std::accumulate( initial_battle->getAttackingArmy().begin(), initial_battle->getAttackingArmy().end(), 0,
-                         []( int total, const UnitStack& unit_stack ) {
-                           return total + ( unit_stack.getSize() * unit_stack.getData().fight_value_ );
-                         } );
-    return ( ( remaining_attacker_strength / attacker_strength ) / 2 ) + NORMALIZATION_CONST;
-  }
-  if ( state_battle.viewBattle().getState() != battle::State::WIN_ATTACKER ) {
-    double remaining_defender_strength =
-        std::accumulate( initial_battle->getDefendingArmy().begin(), initial_battle->getDefendingArmy().end(), 0,
-                         []( int total, const UnitStack& unit_stack ) {
-                           return total + ( unit_stack.getSize() * unit_stack.getData().fight_value_ );
-                         } );
-    return ( -( remaining_defender_strength / defender_strength ) / 2 ) + NORMALIZATION_CONST;
-  }
-  double remaining_attacker_strength =
-      std::accumulate( initial_battle->getAttackingArmy().begin(), initial_battle->getAttackingArmy().end(), 0,
-                       []( int total, const UnitStack& unit_stack ) {
-                         return total + ( unit_stack.getSize() * unit_stack.getData().fight_value_ );
-                       } );
-  double remaining_defender_strength =
-      std::accumulate( initial_battle->getDefendingArmy().begin(), initial_battle->getDefendingArmy().end(), 0,
-                       []( int total, const UnitStack& unit_stack ) {
-                         return total + ( unit_stack.getSize() * unit_stack.getData().fight_value_ );
-                       } );
-  return ( ( remaining_attacker_strength / attacker_strength ) / 2 )
-         - ( ( remaining_defender_strength / defender_strength ) / 2 ) + NORMALIZATION_CONST;
+  const Battle& final_battle = state_battle.viewBattle();
+  const auto state = final_battle.getState();
+
+  const double att_ratio = ( state == battle::State::WIN_DEFENDER )
+                               ? 0.0
+                               : army_strength( final_battle.getAttackingArmy() ) / attacker_strength;
+  const double def_ratio = ( state == battle::State::WIN_ATTACKER )
+                               ? 0.0
+                               : army_strength( final_battle.getDefendingArmy() ) / defender_strength;
+
+  return NORMALIZATION_CONST + ( ( att_ratio - def_ratio ) * 0.5 );
 }
 
 void MCTSAlgorithm::MCTSNode::backPropagate( double value ) noexcept {
   MCTSNode* current = this;
   current->score_ += value;
   current->visits_++;
-  while ( parent_ != nullptr ) {
-    current = parent_;
+  while ( current->parent_ != nullptr ) {
+    current = current->parent_;
     current->score_ += value;
     current->visits_++;
   }
 }
 
 UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
-  constexpr static int ITER_COUNT_TO_CHECK_TIME = 127;
-  base_node_.setMoves( state_battle.legalCommands() );
-  // start timer
-  int iterations = 0;
-  auto time_limit = time_limit_;
-  auto start_time = std::chrono::steady_clock::now();
+  // constexpr static int ITER_COUNT_TO_CHECK_TIME = 127;
+  const auto deadline = std::chrono::steady_clock::now() + time_limit_;
+  auto legal_moves = state_battle.legalCommands();
+  if ( legal_moves.empty() ) {
+    return UserCommand{None{}};
+  }
+  if ( legal_moves.size() == 1 ) {
+    return legal_moves.front();
+  }
+  MCTSNode root{nullptr, UserCommand{None{}}};
+  root.setMoves( std::move( legal_moves ) );
   MCTSNode* current = nullptr;
   double value = NAN;
-  Battle base_battle = *state_battle.getBattle();
-  state_battle.setBattle(base_battle);
+  std::shared_ptr<Battle> base_battle = state_battle.getBattle()->copy();
+
   // every ITER_COUNT_TO_CHECK_TIME we check whether we are out of time
-  while ( ( ( iterations++ & ITER_COUNT_TO_CHECK_TIME ) != 0 )
-          || !( std::chrono::steady_clock::now() - start_time >= time_limit ) ) {
-    current = base_node_.selection();
-    current = current->nodeExpansion( state_battle );
+  while ( std::chrono::steady_clock::now() < deadline) {
+        state_battle.setBattle( *base_battle );
+    std::pair<MCTSAlgorithm::MCTSNode*, bool> selected_node = base_node_.selection(state_battle);
+    current = selected_node.first->nodeExpansion( state_battle );
     value = current->rollout( state_battle );
     current->backPropagate( value );
   }
-  state_battle.setBattle(base_battle);
+  state_battle.setBattle(*base_battle);
   return base_node_.getMostVisitedChild().getMove();
 }

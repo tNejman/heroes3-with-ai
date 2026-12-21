@@ -15,19 +15,23 @@
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Window/Window.hpp>
 #include <SFML/Window/WindowEnums.hpp>
+#include <chrono>
 #include <memory>
+#include <meta>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include "aux/Builder.hpp"
 #include "aux/Err.hpp"
 // #include "core/Algorithms/IAlgorithm.hpp"
 // #include "core/Algorithms/MinimaxAI.h"
+#include "core/Algorithms/IAlgorithm.hpp"
+#include "core/Algorithms/MCTSAlgorithm.h"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
 #include "core/Game/Game.h"
+#include "core/Game/StateBattle.h"
 #include "core/Game/UserCommand.h"
 #include "core/Misc/BuilderDefaults.hpp"  // IWYU pragma: keep
 #include "core/Misc/ProjectLib.h"
@@ -121,9 +125,11 @@ int main() {
   preMain();
 
   Game game{ producePresetPlayers(), MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
-  // std::shared_ptr<IAlgorithm> AIPlayerEngine = Builder<MinimaxAI>{}
-  //         .setDepth(uint16_t{4})
+  // std::shared_ptr<IAlgorithm> ai_player_engine = Builder<MCTSAlgorithm>{}
   //         .build<std::shared_ptr>() ;
+  std::shared_ptr<IAlgorithm> ai_player_engine_mcts = Builder<MCTSAlgorithm>{}
+          .setTimeLimit(std::chrono::milliseconds(4000))
+          .build<std::shared_ptr>() ; 
   int window_scale_mult = 3;
   sf::RenderWindow window{
       sf::VideoMode{ sf::Vector2u{ static_cast<unsigned int>( graphics::WINDOW_WIDTH * window_scale_mult ),
@@ -171,9 +177,12 @@ int main() {
 
     auto* battle = game.getState().getBattle();
     if ( battle != nullptr && battle->isAIMove() ) {
-      auto battle_copy = battle->copy();
-      // std::shared_ptr<Move> move = AIPlayerEngine->getBestMove( battle_copy );
-      // std::cout << move->getInfo( battle_copy ) << "\n";
+      std::shared_ptr<Battle> battle_copy = battle->copy();
+      game::StateBattle state_battle( *battle_copy );
+      std::shared_ptr<UserCommand> user_command = std::make_shared<UserCommand>( ai_player_engine_mcts->getBestMove( state_battle ) );
+      auto command_to_print = std::get<BattleCommand>( *user_command.get() );
+      std::cout << "prediction " << command_to_print.destination;
+
     }
     GameRenderer{ window, target, game }.render();
   }

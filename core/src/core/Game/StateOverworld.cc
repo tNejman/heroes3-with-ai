@@ -44,6 +44,9 @@ game::StateOverworld::StateOverworld( CtorKey, WorldMap&& world_map ) noexcept :
 game::StateTransition game::StateOverworld::applyCommand( const UserCommand& command, game::Context& ) noexcept {
   return applyCommand( command );
 }
+game::StateTransition game::StateOverworld::applyCommand( const UserCommand& command, bool ) noexcept {
+  return applyCommand( command );
+}
 game::StateTransition game::StateOverworld::applyCommand( const UserCommand& command ) noexcept {
   if ( !isCommandForThisState( command ) ) {
     return game::NoTransition{};

@@ -149,11 +149,17 @@ game::StateTransition game::StateBattle::handleMoveStack( const BattleCommand &m
   battle_.setBattleState( battle::State::ATTACKING );
   return game::NoTransition{};
 }
-game::StateTransition game::StateBattle::handleAttackStack( const BattleCommand &as ) noexcept {
+game::StateTransition game::StateBattle::handleAttackStack( const BattleCommand &as, bool deterministic ) noexcept {
   auto *attacker = battle_.getUnitInAction();
   auto *defender = battle_.getUnitFromCoords( as.destination );
-  battle_.attack( *attacker, *defender );
-
+  if(deterministic)
+  {
+    battle_.deterministicAttack(*attacker, *defender );
+  }
+  else
+  {
+    battle_.attack( *attacker, *defender );
+  }
   if ( battle_.getState() == battle::State::WIN_ATTACKER ) {
     return PopState{};  // TODO actual change
   }
@@ -172,6 +178,7 @@ game::StateTransition game::StateBattle::handleWait() noexcept {
   }
   return NoTransition{};
 }
+
 // StateTransition GameStateBattle::handleDefend( const Defend & ) noexcept {
 //   err::raise<NotImplementedException>();
 // }
@@ -233,23 +240,25 @@ game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
                                                                      game::Context & ) noexcept {
   return applyCommand( command );
 }
-
 [[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command ) noexcept {
+  return applyCommand(command, false);
+}
+[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command, bool deterministic ) noexcept {
   battle_.setPossibleMoves( this->legalCommands() );
-
+  
   if ( !isLegalCommand( command ) ) {
     // TODO log what got here
     return NoTransition{};
   }
   auto battle_command = std::get<BattleCommand>( command );
-  std::cout << battle_command.destination << '\n';
-
+  //std::cout << battle_command.destination << '\n';
+  
   game::StateTransition transition = None{};
-
+  
   if ( battle_command.destination == battle_.getUnitInAction()->getCoordsInBattle() ) {
     transition = handleWait();
   } else if ( battle_.getState() == battle::State::ATTACKING ) {
-    transition = handleAttackStack( battle_command );
+    transition = handleAttackStack( battle_command, deterministic );
   } else if ( battle_.getState() == battle::State::MOVING ) {
     transition = handleMoveStack( battle_command );
   } else {
@@ -265,6 +274,7 @@ game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
   }
   return transition;
 }
+
 
 [[nodiscard]] bool game::StateBattle::isLegalCommand( const UserCommand &command ) const noexcept {
   if ( !isCommandForThisState( command ) ) {
