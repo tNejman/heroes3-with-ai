@@ -5,47 +5,59 @@
 
 #include "core/Battle/Battle.h"
 #include "core/Game/Context.h"
-#include "core/Game/IState.h"
 #include "core/Game/SystemCommand.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
+#include "engine/model/IGame/IState.h"
 #include "engine/model/IGraphics/IRVisitor.h"
 
 namespace game {
-// NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
-class StateBattle : public game::StateOf<BattleCommand, BattleSystemCommand> {
+
+// class StateBattle : public game::StateOf<BattleCommand, BattleSystemCommand> {
+class StateBattle : public state::IState {
  private:
   Battle battle_;
 
-  [[nodiscard]] static std::vector<BattleCommand> createMoveCommands( const Battle &battle ) noexcept;
-  [[nodiscard]] static std::vector<BattleCommand> createAttackCommands( const Battle &battle ) noexcept;
-  [[nodiscard]] static std::vector<BattleCommand> createWaitCommands( const Battle &battle ) noexcept;
+  [[nodiscard]] static std::vector<state::transition::BattleCommand> createMoveCommands( const Battle& ) noexcept;
+  [[nodiscard]] static std::vector<state::transition::BattleCommand> createAttackCommands( const Battle& ) noexcept;
+  [[nodiscard]] static std::vector<state::transition::BattleCommand> createWaitCommands( const Battle& ) noexcept;
 
-  [[nodiscard]] game::StateTransition handleMoveStack( const BattleCommand & ) noexcept;
-  [[nodiscard]] game::StateTransition handleAttackStack( const BattleCommand & ) noexcept;
-  [[nodiscard]] game::StateTransition handleWait() noexcept;
+  [[nodiscard]] state::transition::StateTransition handleMoveStack( const state::transition::BattleCommand& ) noexcept;
+  [[nodiscard]] state::transition::StateTransition handleAttackStack(
+      const state::transition::BattleCommand& ) noexcept;
+  [[nodiscard]] state::transition::StateTransition handleWait() noexcept;
   // StateTransition handleDefend( const Defend & ) noexcept;
 
  public:
-  StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
-  StateBattle( const StateBattle & ) = default;
-  StateBattle( StateBattle && ) = default;
-  ~StateBattle() override = default;
-  StateBattle( Battle &battle );
+  StateBattle() = delete;
+  [[nodiscard]] StateBattle( const StateBattle& ) noexcept = default;
+  [[nodiscard]] StateBattle( StateBattle&& ) noexcept = default;
+  [[nodiscard]] StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
+                             Terrain background ) noexcept;
+  [[nodiscard]] StateBattle( Battle& battle ) noexcept;
+  ~StateBattle() noexcept override = default;
+  StateBattle& operator=( const StateBattle& ) = delete;
+  StateBattle& operator=( StateBattle&& ) = delete;
 
-  [[nodiscard]] std::vector<UserCommand> legalCommands() const noexcept override;
-  [[nodiscard]] std::vector<UserCommand> legalCommands( const Battle &battle ) const noexcept;
-  [[nodiscard]] game::StateTransition applyCommand( const UserCommand &, game::Context & ) noexcept override;
-  [[nodiscard]] game::StateTransition applyCommand( const UserCommand & ) noexcept override;
-  [[nodiscard]] bool isLegalCommand( const UserCommand & ) const noexcept override;
+  [[nodiscard]] bool isCommandForThisState( const state::transition::UserCommand& command ) const noexcept override;
+  [[nodiscard]] bool isCommandForThisState( const state::transition::SystemCommand& command ) const noexcept override;
 
-  void applySystemCommand( const SystemCommand &, game::Context & ) noexcept override;
+  [[nodiscard]] std::vector<state::transition::UserCommand> legalCommands() const noexcept override;
+  [[nodiscard]] bool isLegalCommand( const state::transition::UserCommand& command ) const noexcept override;
+  [[nodiscard]] state::transition::StateTransition applyCommand(
+      const state::transition::UserCommand& command ) noexcept override;
+  [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,
+                                                                 Context& context ) noexcept override;
 
-  void accept( IRVisitor &v ) const noexcept override;
-  [[gnu::returns_nonnull]] Battle *getBattle() noexcept override;
-  const Battle &viewBattle() const noexcept;
+  void applySystemCommand( const state::transition::SystemCommand& command, Context& context ) noexcept override;
+
+  [[gnu::returns_nonnull]] Battle* getBattle() noexcept override;
+
+  void accept( IRVisitor& visitor ) const noexcept override;
+
+  [[nodiscard]] const Battle& viewBattle() const noexcept;
   void setBattle() noexcept;
-  game::StateBattle copy();
+  StateBattle copy();
 };
 
 }  // namespace game

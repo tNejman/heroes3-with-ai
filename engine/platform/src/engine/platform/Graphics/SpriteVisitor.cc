@@ -1,7 +1,6 @@
 #include "engine/platform/Graphics/SpriteVisitor.h"
 
 #include <SFML/Graphics/Sprite.hpp>
-#include <optional>
 #include <utility>
 
 #include "aux/Err.hpp"

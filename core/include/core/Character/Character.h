@@ -32,7 +32,7 @@ namespace character {
 
 enum class Type : char { FIRE_HERO, BLACK_HERO_WHITE_HORSE };
 
-};
+};  // namespace character
 
 class Character : public MapObject {
  private:

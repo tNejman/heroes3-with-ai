@@ -62,6 +62,9 @@ class Stats {
   [[nodiscard]] const Mana& getMana() const noexcept;
   [[nodiscard]] const Misc& getMisc() const noexcept;
   [[nodiscard]] const Movement& getMovement() const noexcept;
+
+  [[nodiscard]] character::Stats copy() const noexcept;
+
   //   [[nodiscard]] uint32_t getAttack() const;
   //   void setAttack( const uint32_t new_attack );
   //   void modifyAttack( const uint32_t attack_diff );

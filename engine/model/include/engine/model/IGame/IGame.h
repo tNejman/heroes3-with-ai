@@ -23,10 +23,10 @@ class IGame {  // NOLINT(cppcoreguidelines-special-member-functions)
  public:
   virtual ~IGame() = default;
 
-  [[nodiscard]] const IState& getState() const noexcept;
-  [[nodiscard]] IState& getState() noexcept;
+  [[nodiscard]] const state::IState& getState() const noexcept;
+  [[nodiscard]] state::IState& getState() noexcept;
   [[nodiscard]] int getActionsSinceStart() const noexcept;
   [[nodiscard]] int getTicksSinceStart() const noexcept;
 };
 
-};  // namespace game
+}  // namespace game

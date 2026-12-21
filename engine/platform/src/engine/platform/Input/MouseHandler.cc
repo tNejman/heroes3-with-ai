@@ -12,7 +12,7 @@
 #include "aux/Err.hpp"
 #include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "engine/model/IGame/Coords.h"
 
@@ -64,9 +64,9 @@ void MouseHandler::updateMouseCoords( MouseCoords new_coords ) noexcept {
   mouse_coords_ = new_coords;
 }
 
-UserCommand MouseHandler::getCommand() noexcept {
-  UserCommand moved_command = command_;
-  command_ = None{};
+game::state::transition::UserCommand MouseHandler::getCommand() noexcept {
+  game::state::transition::UserCommand moved_command = command_;
+  command_ = game::state::transition::None{};
   return moved_command;
 }
 
@@ -74,19 +74,19 @@ void MouseHandler::visit( const game::StateOverworld& ) noexcept {
 }
 
 void MouseHandler::visit( const game::StateBattle& gbs ) noexcept {
-  auto maybe_coords = getHexagonCoordsFromClick( mouse_coords_.x, mouse_coords_.y );
+  auto maybe_coords = getHexagonCoordsFromClick( mouse_coords_.x_, mouse_coords_.y_ );
   if ( !maybe_coords.has_value() ) {
     return;
   }
   const auto possible_moves = gbs.viewBattle().getPossibleMoves();
 
-  auto it = std::ranges::find_if( possible_moves, [&]( const UserCommand& user_command ) {
-    return std::get<BattleCommand>( user_command ).destination == *maybe_coords;
+  auto it = std::ranges::find_if( possible_moves, [&]( const game::state::transition::UserCommand& user_command ) {
+    return std::get<game::state::transition::BattleCommand>( user_command.command_ ).destination_ == *maybe_coords;
   } );
 
   if ( it == possible_moves.end() ) {
     return;
   }
 
-  command_ = std::get<BattleCommand>( *it );
+  command_ = std::get<game::state::transition::BattleCommand>( it->command_ );
 }

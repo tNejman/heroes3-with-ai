@@ -8,9 +8,10 @@
 #include <optional>
 
 #include "core/Game/Game.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "engine/model/IGame/Coords.h"
+#include "engine/model/IGame/IState.h"
 #include "engine/platform/Input/KeyboardHandler.h"
 #include "engine/platform/Input/MouseHandler.h"
 
@@ -21,34 +22,35 @@ CoordPair InputHandler::calculateNewCharacterPosition( CoordPair old_coords,
   return old_coords + WORLD_MAP_DIRECTIONS[static_cast<size_t>( direction )];
 }
 
-[[nodiscard]] UserCommand InputHandler::processMouseInput( const sf::Event& event, const Game& game,
-                                                           int window_scale ) noexcept {
+[[nodiscard]] game::state::transition::UserCommand InputHandler::processMouseInput( const sf::Event& event,
+                                                                                    const Game& game,
+                                                                                    int window_scale ) noexcept {
   const auto* pressed = event.getIf<sf::Event::MouseButtonPressed>();
   if ( pressed->button != sf::Mouse::Button::Left ) {
-    return None{};
+    return game::state::transition::None{};
   }
   MouseHandler mouse_handler{};
   mouse_handler.updateMouseCoords(
-      MouseCoords{ .x = pressed->position.x / window_scale, .y = pressed->position.y / window_scale } );
+      MouseCoords{ .x_ = pressed->position.x / window_scale, .y_ = pressed->position.y / window_scale } );
   game.getState().accept( mouse_handler );
   return mouse_handler.getCommand();
 }
 
-[[nodiscard]] UserCommand InputHandler::processKeyboardInput( const sf::Event&, const Game& game ) noexcept {
+[[nodiscard]] game::state::transition::UserCommand InputHandler::processKeyboardInput( const sf::Event&,
+                                                                                       const Game& game ) noexcept {
   KeyHandler key_handler{ false };
   key_handler.monitorKeyPresses();
   std::optional<CharacterMoveDirection> move_direction = key_handler.getMove();
   if ( !move_direction.has_value() ) {
-    return None{};
+    return game::state::transition::None{};
   }
   CoordPair source = game.getContext().getCurrentCharacter().getCoords();
   CoordPair destination = calculateNewCharacterPosition( source, *move_direction );
-  return MoveCharacter{ .source_ = source, .destination_ = destination };
+  return game::state::transition::MoveCharacter{ .source_ = source, .destination_ = destination };
 }
 
-/* ===== @PUBLIC ===== */
-
-UserCommand InputHandler::processInput( const sf::Event& event, const Game& game, int window_scale ) noexcept {
+game::state::transition::UserCommand InputHandler::processInput( const sf::Event& event, const Game& game,
+                                                                 int window_scale ) noexcept {
   if ( event.is<sf::Event::MouseButtonPressed>() ) {
     return processMouseInput( event, game, window_scale );
   }

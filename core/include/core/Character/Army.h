@@ -7,8 +7,10 @@
 
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <magic_enum/magic_enum.hpp>
 #include <optional>
+#include <vector>
 
 #include "core/Unit/UnitStack.h"
 #include "core/Unit/UnitsLib.h"
@@ -48,6 +50,7 @@ class Army {
   [[nodiscard]] int getCurrentPartySize() const noexcept;
   [[nodiscard]] const Party& getParty() const noexcept;
   [[nodiscard]] Party& getParty() noexcept;
+  [[nodiscard]] std::vector<std::reference_wrapper<const UnitStack>> getPartyNonNullOnly() const noexcept;
   [[nodiscard]] const std::optional<UnitStack>& getPartyMember( PartySlot slot ) const noexcept;
   [[nodiscard]] const std::optional<UnitStack>& getWarMachine( WarMachineType slot ) const noexcept;
   UnitStack& recruitUnitStack( const UnitStack& stack, PartySlot slot );
