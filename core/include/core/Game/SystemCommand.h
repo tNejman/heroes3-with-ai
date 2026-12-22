@@ -2,7 +2,12 @@
 
 #include <variant>
 
+#include <aux/IsVariantMember.hpp>
 #include <engine/model/IGame/Coords.h>
+
+#include <aux/IsNestedVariant.hpp>
+
+namespace game::state::transition {
 
 /* === WORLD MAP === */
 
@@ -34,4 +39,15 @@ using BattleSystemCommand = std::variant<std::monostate>;
 
 /* === GENERAL WRAPPER === */
 
-using SystemCommand = std::variant<WorldMapSystemCommand, TownSystemCommand, BattleSystemCommand>;
+struct SystemCommand {
+  // same as UserCommand
+  using V = std::variant<WorldMapSystemCommand, TownSystemCommand, BattleSystemCommand>;
+  V command_;
+
+  template <typename T>
+  requires( VariantMember<T, V> || member_of_nested_variant<T, V> )
+  SystemCommand( T opt ) : command_( opt ) {
+  }
+};
+
+}  // namespace game::state::transition

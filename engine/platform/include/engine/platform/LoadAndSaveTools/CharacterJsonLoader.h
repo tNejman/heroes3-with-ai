@@ -14,6 +14,7 @@
 #include "engine/Unit/Unit.h"
 #include "engine/Unit/UnitStack.h"
 #include "engine/Unit/WarMachine.h"
+#include <engine/model/IGame/Coords.h>
 
 class CharacterJsonLoader : public IJsonLoader<Character> {
  private:

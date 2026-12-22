@@ -1,8 +1,4 @@
 #pragma once
-// Autor: Tomasz Naszkowski
-/* Zawartość klasy Visitor:
-  - Klasa Visitor odpowiada za interfejs odwiedzania różnych obiektów w grze.
-*/
 
 #include <aux/Visitor.hpp>
 

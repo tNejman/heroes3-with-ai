@@ -29,7 +29,7 @@
 #include <core/Battle/Battle.h>
 #include <core/Battle/Tile.h>  // IWYU pragma: keep
 #include <core/Game/StateBattle.h>
-#include <core/Game/UserCommand.h>
+#include <core/Game/UserCommand.hpp>
 #include <core/Misc/ProjectLib.h>
 #include <core/Unit/UnitStack.h>
 
@@ -97,26 +97,27 @@ void BattleRenderer::renderMoves() noexcept {
   for ( const auto& move : object_.get().getPossibleMoves() ) {
     std::pair<int, int> offset;
     sf::Sprite hex_sprite = [&] {
-      err::passCondOrAbort( std::holds_alternative<BattleCommand>( move ),
+      err::passCondOrAbort( std::holds_alternative<game::state::transition::BattleCommand>( move.command_ ),
                             "Battle::getPossibleMoves ought to return BattleCommand wrappers only" );
-      BattleCommand command = std::get<BattleCommand>( move );
-      switch ( command.action ) {
-        case BattleCommand::Action::MOVE: {
-          offset = getHexagonOffset( command.destination );
-          return SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::MOVE );
+      game::state::transition::BattleCommand command =
+          std::get<game::state::transition::BattleCommand>( move.command_ );
+      switch ( command.action_ ) {
+        case game::state::transition::BattleCommand::Action::MOVE: {
+          offset = getHexagonOffset( command.destination_ );
+          return SpriteFactory::getSpriteFromBindingV( HexagonType::MOVE );
           break;
         }
-        case BattleCommand::Action::ATTACK: {
-          offset = getHexagonOffset( command.destination );
-          return SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::ATTACK );
+        case game::state::transition::BattleCommand::Action::ATTACK: {
+          offset = getHexagonOffset( command.destination_ );
+          return SpriteFactory::getSpriteFromBindingV( HexagonType::ATTACK );
           break;
         }
-        case BattleCommand::Action::WAIT: {
+        case game::state::transition::BattleCommand::Action::WAIT: {
           offset = getHexagonOffset( object_.get().getUnitInAction()->getCoordsInBattle() );
           return SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::IN_ACTION );
           break;
         }
-        case BattleCommand::Action::DEFEND: {
+        case game::state::transition::BattleCommand::Action::DEFEND: {
           err::raise<NotImplementedException>();
           break;
         }

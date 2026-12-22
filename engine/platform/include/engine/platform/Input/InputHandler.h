@@ -5,7 +5,7 @@
 #include <engine/model/IGame/Coords.h>
 
 #include <core/Game/Game.h>
-#include <core/Game/UserCommand.h>
+#include <core/Game/UserCommand.hpp>
 #include <core/Misc/ProjectLib.h>
 
 class InputHandler {
@@ -14,9 +14,12 @@ class InputHandler {
 
   static CoordPair calculateNewCharacterPosition( CoordPair old_coords, CharacterMoveDirection direction ) noexcept;
 
-  [[nodiscard]] static UserCommand processMouseInput( const sf::Event&, const Game&, int window_scale ) noexcept;
-  [[nodiscard]] static UserCommand processKeyboardInput( const sf::Event&, const Game& ) noexcept;
+  [[nodiscard]] static game::state::transition::UserCommand processMouseInput( const sf::Event&, const Game&,
+                                                                               int window_scale ) noexcept;
+  [[nodiscard]] static game::state::transition::UserCommand processKeyboardInput( const sf::Event&,
+                                                                                  const Game& ) noexcept;
 
  public:
-  [[nodiscard]] static UserCommand processInput( const sf::Event&, const Game&, int window_scale ) noexcept;
+  [[nodiscard]] static game::state::transition::UserCommand processInput( const sf::Event&, const Game&,
+                                                                          int window_scale ) noexcept;
 };

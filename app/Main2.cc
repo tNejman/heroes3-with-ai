@@ -17,7 +17,9 @@
 
 #include "aux/CycleEnumVal.hpp"
 
+#include "aux/CycleEnumVal.hpp"
 #include "core/Artifact/ArtifactLib.h"
+#include <engine/model/IGraphics/ISpriteFactory.h>
 
 // int main( int, char* argv[] ) {
 int main() {

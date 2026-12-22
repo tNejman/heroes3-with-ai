@@ -21,6 +21,11 @@ struct BuilderDefaults<Character> {
   static constexpr character::Stats stats{};
 };
 
+// template <>
+// struct BuilderDefaults<MinimaxAI> {
+//   static constexpr short unsigned int depth = 0;
+// };
+
 template <>
 struct BuilderIdGenerator<Character> {
   static inline auto generator = [next_id = 0]() mutable -> int { return next_id++; };

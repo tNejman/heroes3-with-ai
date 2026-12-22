@@ -99,7 +99,7 @@ void KeyHandler::processBufferedInput() {
     return;
   }
 
-  auto &current_frame_keys = key_press_history_.front();
+  auto& current_frame_keys = key_press_history_.front();
 
   if ( isDoublePress( current_frame_keys ) || isSinglePress( current_frame_keys ) ) {
     pending_moves_.push_back( getMoveFromKeys( current_frame_keys ) );
@@ -108,10 +108,10 @@ void KeyHandler::processBufferedInput() {
   key_press_history_.pop_front();
 }
 
-std::optional<CharacterMoveDirection> KeyHandler::getMoveFromKeys( const std::vector<sf::Keyboard::Key> &key_vec ) {
+std::optional<CharacterMoveDirection> KeyHandler::getMoveFromKeys( const std::vector<sf::Keyboard::Key>& key_vec ) {
   int dx = 0;
   int dy = 0;
-  for ( const auto &key : key_vec ) {
+  for ( const auto& key : key_vec ) {
     switch ( key ) {
       case W: dy += 1; break;
       case S: dy -= 1; break;
@@ -124,7 +124,7 @@ std::optional<CharacterMoveDirection> KeyHandler::getMoveFromKeys( const std::ve
 
   ShiftPair shift{ dx, dy };
 
-  const auto *itr = std::ranges::find( WORLD_MAP_DIRECTIONS.begin(), WORLD_MAP_DIRECTIONS.end(), shift );
+  const auto* itr = std::ranges::find( WORLD_MAP_DIRECTIONS.begin(), WORLD_MAP_DIRECTIONS.end(), shift );
 
   if ( itr == WORLD_MAP_DIRECTIONS.end() ) {
     return std::nullopt;
@@ -143,11 +143,11 @@ bool KeyHandler::isValidDiagonalPair( sf::Keyboard::Key first, sf::Keyboard::Key
   return second == it->second[0] || second == it->second[1];
 }
 
-bool KeyHandler::isDoublePress( const std::vector<sf::Keyboard::Key> &keys ) const {
+bool KeyHandler::isDoublePress( const std::vector<sf::Keyboard::Key>& keys ) const {
   return keys.size() == 2;
 }
 
-bool KeyHandler::isSinglePress( const std::vector<sf::Keyboard::Key> &keys ) const {
+bool KeyHandler::isSinglePress( const std::vector<sf::Keyboard::Key>& keys ) const {
   return keys.size() == 1;
 }
 
@@ -184,7 +184,7 @@ void KeyHandler::monitorKeyPresses() {
   std::vector<sf::Keyboard::Key> keys_this_frame;
   std::set<sf::Keyboard::Key> currently_pressed = input_->pressedNow();
 
-  for ( const auto &key : MOVEMENT_KEYS ) {
+  for ( const auto& key : MOVEMENT_KEYS ) {
     //   if ( sf::Keyboard::isKeyPressed( key ) ) {
     //     currently_pressed.insert( key );
     //     if ( !held_keys_.contains( key ) && keys_this_frame.size() < 2 ) {

@@ -12,6 +12,7 @@
 
 #include "core/Battle/TileObject.hpp"
 #include "core/Unit/UnitsLib.h"
+
 class UnitStack : public TileObject {
  private:
   static constexpr int DEFAULT_UNIT_STACK_MORALE = 0;
@@ -43,6 +44,8 @@ class UnitStack : public TileObject {
   [[nodiscard]] CoordPair getCoordsInBattle() const noexcept;
 
   [[nodiscard]] UnitStack* asUnit() noexcept override;
+
+  [[nodiscard]] double getEffectiveFightValue() noexcept;
 };
 
 /* ===== @IMPL ===== */

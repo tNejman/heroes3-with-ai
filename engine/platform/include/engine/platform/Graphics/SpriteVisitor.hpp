@@ -15,6 +15,7 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Texture.hpp>
 
+#include <engine/model/IGame/IState.h>
 #include <engine/model/IGraphics/ISpriteFactory.h>
 #include <engine/model/IGraphics/SpriteBinding.h>
 #include <engine/model/IGraphics/Visitor.h>
@@ -23,10 +24,8 @@
 #include <aux/HasMethod.hpp>
 #include <aux/Visitor.hpp>
 
-#include <core/Game/IState.h>
-
 template <typename GameState>
-requires( std::derived_from<GameState, game::IState> )
+requires( std::derived_from<GameState, game::state::IState> )
 class SpriteVisitor : public GfxVisitor::Impl<SpriteVisitor<GameState>> {
  private:
   template <typename, typename, typename...>
@@ -42,7 +41,7 @@ class SpriteVisitor : public GfxVisitor::Impl<SpriteVisitor<GameState>> {
 };
 
 template <typename GameState>
-requires( std::derived_from<GameState, game::IState> )
+requires( std::derived_from<GameState, game::state::IState> )
 template <typename T>
 void SpriteVisitor<GameState>::handleVisit( const T& t ) noexcept {
   if constexpr ( SpriteBound<T, GameState> ) {
@@ -61,7 +60,7 @@ void SpriteVisitor<GameState>::handleVisit( const T& t ) noexcept {
 }
 
 template <typename GameState>
-requires( std::derived_from<GameState, game::IState> )
+requires( std::derived_from<GameState, game::state::IState> )
 sf::Sprite SpriteVisitor<GameState>::extractSprite() noexcept {
   sf::Sprite moved_sprite = std::move( *sprite_ );
   sprite_ = std::nullopt;

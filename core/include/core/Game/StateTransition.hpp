@@ -1,0 +1,33 @@
+#pragma once
+
+#include <variant>
+
+#include <aux/IsVariantMember.hpp>
+#include "core/Misc/ProjectLib.h"
+#include <engine/model/IGame/Coords.h>
+
+namespace game::state::transition {
+
+using NoTransition = std::monostate;
+
+struct PopState {};
+
+struct RequestBattle {
+  int attacker_id_;
+  int defender_id_;
+  CoordPair at_;
+  Terrain terrain_;
+};
+
+struct StateTransition {
+  using V =
+      std::variant<state::transition::NoTransition, state::transition::PopState, state::transition::RequestBattle>;
+  V transition_;
+
+  template <typename T>
+  requires( IS_VARIANT_MEMBER_V<T, V> )
+  StateTransition( T opt ) : transition_( opt ) {
+  }
+};
+
+}  // namespace game::state::transition

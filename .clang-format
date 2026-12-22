@@ -47,6 +47,11 @@ BraceWrapping:
   SplitEmptyRecord: true
   SplitEmptyNamespace: true
 BreakBeforeBinaryOperators: NonAssignment
+BreakBinaryOperations:
+  Default: Never
+  PerOperator:
+    - Operators: ["|"]
+      Style: OnePerLine
 BreakBeforeConceptDeclarations: true
 BreakBeforeBraces: Custom
 BreakBeforeInheritanceComma: false
@@ -64,7 +69,7 @@ ConstructorInitializerIndentWidth: 4
 ContinuationIndentWidth: 4
 Cpp11BracedListStyle: true
 LineEnding: LF
-DerivePointerAlignment: true
+DerivePointerAlignment: false
 DisableFormat: false
 EmptyLineAfterAccessModifier: Never
 EmptyLineBeforeAccessModifier: LogicalBlock
@@ -83,7 +88,7 @@ IfMacros:
 IncludeBlocks: Regroup
 IncludeCategories:
   # C++ standard library
-  - Regex: '^<[a-z_]+>$'
+  - Regex: "^<[a-z_]+>$"
     Priority: 1
     CaseSensitive: true
   # project modules (quoted or angle-bracket)
@@ -95,11 +100,12 @@ IncludeCategories:
     Priority: 5
   - Regex: '^["<]core/'
     Priority: 6
-  # system / third-party headers (SFML, magic_enum, gtest, C headers)
-  - Regex: '^<'
+    # system / third-party headers (SFML, magic_enum, gtest, C headers)
+    # btw has to be in that order so regex catches specializes "<" first
+  - Regex: "^<"
     Priority: 2
   # everything else
-  - Regex: '.*'
+  - Regex: ".*"
     Priority: 7
 IncludeIsMainRegex: "([-_](test|unittest))?$"
 IncludeIsMainSourceRegex: ""
@@ -172,7 +178,7 @@ ReferenceAlignment: Pointer
 ReflowComments: true
 RemoveBracesLLVM: false
 SeparateDefinitionBlocks: Leave
-ShortNamespaceLines: 1
+ShortNamespaceLines: 0
 SortIncludes: CaseSensitive
 SortJavaStaticImport: Before
 SortUsingDeclarations: true
@@ -209,13 +215,14 @@ SpacesInParentheses: True
 SpacesInSquareBrackets: false
 SpaceBeforeSquareBrackets: false
 BitFieldColonSpacing: Both
-Standard: Auto
+Standard: Latest
 StatementAttributeLikeMacros:
   - Q_EMIT
 StatementMacros:
   - Q_UNUSED
   - QT_REQUIRE_VERSION
 TabWidth: 8
+UseCRLF: false
 UseTab: Never
 WhitespaceSensitiveMacros:
   - STRINGIZE

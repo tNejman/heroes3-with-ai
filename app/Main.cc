@@ -29,7 +29,7 @@
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
 #include "core/Game/Game.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/BuilderDefaults.hpp"  // IWYU pragma: keep
 #include "core/Misc/ProjectLib.h"
 #include "core/Player/Player.h"
@@ -54,6 +54,7 @@ std::vector<std::shared_ptr<Player>> producePresetPlayers() noexcept {
       Builder<Character>{}
           .setName( "fire_hero_down_right" )
           .setCoords( CoordPair{ 0, 0 } )
+          .setIsUser( true )
           .setStats( character::Stats{
               character::Stats::PrimarySkills{ .attack_ = 10, .defense_ = 10, .power_ = 10, .knowledge_ = 10 },
               character::Stats::Misc{ .morale_ = 2, .luck_ = -3 } } )
@@ -62,6 +63,7 @@ std::vector<std::shared_ptr<Player>> producePresetPlayers() noexcept {
       Builder<Character>{}
           .setName( "john" )
           .setCoords( CoordPair{ 5, 5 } )
+          .setIsUser( true )
           .setStats( character::Stats{
               character::Stats::PrimarySkills{ .attack_ = 5, .defense_ = 5, .power_ = 5, .knowledge_ = 5 },
               character::Stats::Misc{ .morale_ = 1, .luck_ = 1 } } )
@@ -119,7 +121,6 @@ int main() {
   preMain();
 
   Game game{ producePresetPlayers(), MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
-
   int window_scale_mult = 3;
   sf::RenderWindow window{
       sf::VideoMode{ sf::Vector2u{ static_cast<unsigned int>( graphics::WINDOW_WIDTH * window_scale_mult ),
@@ -142,7 +143,7 @@ int main() {
       window.setView( sf::View{ sf::FloatRect{ { 0.F, 0.F }, sf::Vector2f{ window.getSize() } } } );
     }
 
-    UserCommand command = None{};
+    game::state::transition::UserCommand command = game::state::transition::None{};
 
     while ( std::optional event = window.pollEvent() ) {
       if ( event->is<sf::Event::Closed>() ) {
@@ -150,7 +151,7 @@ int main() {
         return 0;
       }
       if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Q ) ) {
-        command = SwitchCharacter{};
+        command = game::state::transition::SwitchCharacter{};
       } else if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Num1 ) ) {
         window_scale_mult = 1;
       } else if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::Num2 ) ) {
@@ -164,6 +165,13 @@ int main() {
       }
     }
     game.applyCommand( command );
+
+    auto* battle = game.getState().getBattle();
+    if ( battle != nullptr && battle->isAIMove() ) {
+      auto battle_copy = battle->copy();
+      // std::shared_ptr<Move> move = AIPlayerEngine->getBestMove( battle_copy );
+      // std::cout << move->getInfo( battle_copy ) << "\n";
+    }
     GameRenderer{ window, target, game }.render();
   }
 };

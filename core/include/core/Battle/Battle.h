@@ -13,7 +13,7 @@
 
 #include "core/Battle/BattleField.h"
 #include "core/Battle/TileObject.hpp"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitStack.h"
 
@@ -23,7 +23,9 @@ class UnitStack;
 class GridTile;
 class Visitor;
 
-enum class BattleState : char {
+namespace battle {
+
+enum class State : char {
   PREPPING,  //@Warning remove later possibly
   //   DEFENDING,
   MOVING,
@@ -34,9 +36,11 @@ enum class BattleState : char {
   WIN_DEFENDER
 };
 
+}  // namespace battle
+
 class Battle : public std::enable_shared_from_this<Battle> {
  private:
-  BattleState state_ = BattleState::PREPPING;
+  battle::State state_ = battle::State::PREPPING;
   std::shared_ptr<BattleField> battlefield_;
   std::shared_ptr<Character> attacker_;
   std::shared_ptr<Character> defender_;
@@ -52,31 +56,31 @@ class Battle : public std::enable_shared_from_this<Battle> {
   void createObstacles();
   void nextRound();
   UnitStack* unit_in_action_ = nullptr;
-  std::vector<UserCommand> possible_moves_;
+  std::vector<game::state::transition::UserCommand> possible_moves_;
 
   bool is_minimax_ = false;
 
-  [[nodiscard]] bool isMoveLegal( const BattleCommand& ) const noexcept;
-  [[nodiscard]] bool isAttackLegal( const BattleCommand& ) const noexcept;
-  [[nodiscard]] bool isWaitLegal( const BattleCommand& ) const noexcept;
+  [[nodiscard]] bool isMoveLegal( const game::state::transition::BattleCommand& ) const noexcept;
+  [[nodiscard]] bool isAttackLegal( const game::state::transition::BattleCommand& ) const noexcept;
+  [[nodiscard]] bool isWaitLegal( const game::state::transition::BattleCommand& ) const noexcept;
 
  public:
   friend MoveFactory;
   Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
   Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
           bool is_minimax );
-  Battle( const Battle& ) = delete;
-  Battle( Battle&& ) = delete;
+  Battle( const Battle& ) = default;
+  Battle( Battle&& ) = default;
 
-  [[nodiscard]] BattleState getState() const;
+  [[nodiscard]] battle::State getState() const;
   [[nodiscard]] bool setUnit( UnitStack& unit_stack, CoordPair new_coords );
   [[nodiscard]] bool killUnit( UnitStack& dead_unit_to_kill );
-  void setBattleState( BattleState state );
+  void setBattleState( battle::State state );
   bool move( UnitStack& unit_stack, CoordPair new_coords );
   bool attack( UnitStack& attacker, UnitStack& defender );
 
   [[nodiscard]] bool isUnitBlocked( const UnitStack& ) const noexcept;
-  [[nodiscard]] bool isLegalCommand( const BattleCommand& ) const noexcept;
+  [[nodiscard]] bool isLegalCommand( const game::state::transition::BattleCommand& ) const noexcept;
 
   [[nodiscard]] std::shared_ptr<BattleField> getBattlefield() const noexcept;
   [[nodiscard]] std::shared_ptr<BattleField> getBattlefield() noexcept;
@@ -95,11 +99,12 @@ class Battle : public std::enable_shared_from_this<Battle> {
   // [[nodiscard]] const std::vector<std::reference_wrapper<UnitStack>> getRoundQueue() const;
   [[nodiscard]] const UnitStack* getUnitInAction() const noexcept;
   [[nodiscard]] UnitStack* getUnitInAction() noexcept;
-  [[nodiscard]] std::vector<UserCommand> getPossibleMoves() const noexcept;
-  void setPossibleMoves( std::vector<UserCommand> ) noexcept;
+  [[nodiscard]] std::vector<game::state::transition::UserCommand> getPossibleMoves() const noexcept;
+  void setPossibleMoves( std::vector<game::state::transition::UserCommand> ) noexcept;
   [[nodiscard]] bool isSameArmy( const UnitStack& unit1, const UnitStack& unit2 ) const;
   [[nodiscard]] bool isAIMove() const;
   void forceUnplaceUnitStacks();
   void forcePlaceUnitStack( UnitStack& unit_stack, CoordPair new_coords );
+  [[nodiscard]] bool isFinished() const noexcept;
   [[nodiscard]] std::shared_ptr<Battle> copy();
 };

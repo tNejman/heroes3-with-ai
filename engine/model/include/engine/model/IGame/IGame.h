@@ -16,7 +16,6 @@ class IGame {  // NOLINT(cppcoreguidelines-special-member-functions)
 
   [[nodiscard]] StateStack& getStateStack() noexcept;
   [[nodiscard]] const StateStack& getStateStack() const noexcept;
-  [[nodiscard]] IState& getState() noexcept;
 
   void incrementActionsSinceStart() noexcept;
   void incrementTickSinceStart() noexcept;
@@ -24,8 +23,8 @@ class IGame {  // NOLINT(cppcoreguidelines-special-member-functions)
  public:
   virtual ~IGame() = default;
 
-  [[nodiscard]] const IState& getState() const noexcept;
-
+  [[nodiscard]] const state::IState& getState() const noexcept;
+  [[nodiscard]] state::IState& getState() noexcept;
   [[nodiscard]] int getActionsSinceStart() const noexcept;
   [[nodiscard]] int getTicksSinceStart() const noexcept;
 };
