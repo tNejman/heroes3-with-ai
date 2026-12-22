@@ -1,3 +1,5 @@
+#include "engine/platform/Graphics/Renderers/BattleRenderer.h"
+
 #include <cmath>
 #include <cstddef>
 #include <string>
@@ -6,7 +8,6 @@
 
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Font.hpp>
-#include <SFML/Graphics/Image.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
 #include <SFML/Graphics/RenderTexture.hpp>
@@ -20,9 +21,8 @@
 
 #include "engine/platform/Graphics/GraphicsHelperFunctions.hpp"
 #include "engine/platform/Graphics/GraphicsLib.h"
-#include "engine/platform/Graphics/Renderers/BattleRenderer.h"
 #include "engine/platform/Graphics/Renderers/IRenderer.hpp"
-#include "engine/platform/Graphics/SpriteBindingDefs.h" // IWYU pragma: keep
+#include "engine/platform/Graphics/SpriteBindingDefs.h"  // IWYU pragma: keep
 
 #include <aux/Err.hpp>
 #include <aux/_NotImplementedException.hpp>
@@ -33,7 +33,6 @@
 #include <core/Game/UserCommand.hpp>
 #include <core/Misc/ProjectLib.h>
 #include <core/Unit/UnitStack.h>
-#include "engine/platform/Graphics/SpriteBindingDefs.h" // IWYU pragma: keep
 
 [[nodiscard]] std::pair<int, int> BattleRenderer::getHexagonOffset( CoordPair coords ) noexcept {
   int offset_x = graphics::BATTLE_MAP_SPRITE_INITIAL_OFFSET_X_ODD + ( coords.x_ * graphics::BATTLE_MAP_SPRITE_X_DELTA );

@@ -1,8 +1,5 @@
 #include "core/WorldMap/OverworldObstacle.h"
 
-#include <string>
-#include <utility>
-
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/Visitor.h>
 

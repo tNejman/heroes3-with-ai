@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <memory>
-#include <stdexcept>
 #include <utility>
 
 #include "engine/model/IGame/IState.h"

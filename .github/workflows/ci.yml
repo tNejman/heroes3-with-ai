@@ -27,6 +27,31 @@ jobs:
             exit 1
           }
 
+  tools:
+    runs-on: ubuntu-26.04
+    env:
+      TOOLS: >-
+        sort_and_clean_visitor_template
+        check_include_style
+        check_semicolon_after_namespace_close
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Run tool tests
+        run: bash tools/run_pre_compile_tools_tests.sh $TOOLS
+
+      - name: Run tools
+        run: bash tools/run_pre_compile_tools.sh $TOOLS
+
+      - name: Check tools left sources unchanged
+        run: git diff --exit-code
+
   build:
     runs-on: ubuntu-26.04
     env:

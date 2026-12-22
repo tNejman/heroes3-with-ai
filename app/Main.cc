@@ -4,7 +4,6 @@
 #include <utility>
 #include <vector>
 
-#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderTexture.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
@@ -12,9 +11,7 @@
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/Window/Keyboard.hpp>
-#include <SFML/Window/Mouse.hpp>
 #include <SFML/Window/VideoMode.hpp>
-#include <SFML/Window/Window.hpp>
 #include <SFML/Window/WindowEnums.hpp>
 
 #include <engine/model/IGame/Coords.h>
@@ -24,6 +21,7 @@
 #include <engine/platform/Graphics/Renderers/GameRenderer.h>
 #include <engine/platform/Input/InputHandler.h>
 
+#include "aux/Builder.hpp"
 #include "aux/Err.hpp"
 
 #include "core/Character/Character.h"

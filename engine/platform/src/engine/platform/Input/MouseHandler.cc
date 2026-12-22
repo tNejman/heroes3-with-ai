@@ -1,16 +1,14 @@
 
+#include "engine/platform/Input/MouseHandler.h"
+
 #include <algorithm>
 #include <cmath>
-#include <memory>
 #include <optional>
 
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/IRVisitor.h>
 
 #include "engine/platform/Graphics/GraphicsLib.h"
-#include "engine/platform/Input/MouseHandler.h"
-
-#include <aux/Err.hpp>
 
 #include <core/Battle/Battle.h>
 #include <core/Game/StateBattle.h>

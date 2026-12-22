@@ -3,7 +3,6 @@
 #include "core/Game/StateOverworld.h"
 
 #include <cassert>
-#include <cstddef>
 #include <exception>
 #include <iostream>
 #include <memory>

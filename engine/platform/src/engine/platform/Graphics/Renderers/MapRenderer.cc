@@ -1,8 +1,9 @@
+#include "engine/platform/Graphics/Renderers/MapRenderer.h"
+
 #include <algorithm>
 
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderTexture.hpp>
-#include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/System/Vector2.hpp>
 
@@ -11,9 +12,7 @@
 
 #include "engine/platform/Graphics/GraphicsLib.h"
 #include "engine/platform/Graphics/Renderers/IRenderer.hpp"
-#include "engine/platform/Graphics/Renderers/MapRenderer.h"
 #include "engine/platform/Graphics/SpriteBindingDefs.h"
-#include "engine/platform/Graphics/SpriteVisitor.hpp"
 
 #include <core/Game/StateOverworld.h>
 #include <core/Misc/ProjectLib.h>
