@@ -2,10 +2,11 @@
 
 #include <SFML/Window/Event.hpp>
 
+#include <engine/model/IGame/Coords.h>
+
 #include <core/Game/Game.h>
 #include <core/Game/UserCommand.h>
 #include <core/Misc/ProjectLib.h>
-#include <engine/model/IGame/Coords.h>
 
 class InputHandler {
  private:

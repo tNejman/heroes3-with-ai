@@ -9,12 +9,13 @@
 #include <memory>
 #include <vector>
 
+#include <engine/model/IGame/Coords.h>
+
 #include "core/Battle/BattleField.h"
 #include "core/Battle/TileObject.hpp"
 #include "core/Game/UserCommand.h"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitStack.h"
-#include <engine/model/IGame/Coords.h>
 
 class MoveFactory;
 class Character;

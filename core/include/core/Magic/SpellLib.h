@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <array>
-#include <magic_enum/magic_enum.hpp>
 #include <variant>
 
+#include <magic_enum/magic_enum.hpp>
+
 #include <aux/DisableCopyMoveStructHelper.hpp>
+
 #include "core/Character/SecondarySkill.h"
 #include "core/Unit/UnitsLib.h"
 

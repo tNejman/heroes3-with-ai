@@ -1,5 +1,3 @@
-#include <engine/platform/Graphics/Renderers/MapRenderer.h>
-
 #include <algorithm>
 
 #include <SFML/Graphics/Rect.hpp>
@@ -13,6 +11,7 @@
 
 #include <engine/platform/Graphics/GraphicsLib.h>
 #include <engine/platform/Graphics/Renderers/IRenderer.hpp>
+#include <engine/platform/Graphics/Renderers/MapRenderer.h>
 #include <engine/platform/Graphics/SpriteBindingDefs.h>
 #include <engine/platform/Graphics/SpriteVisitor.hpp>
 

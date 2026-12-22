@@ -1,7 +1,8 @@
 #pragma once
 
-#include "engine/Character/Character.h"
 #include <engine/platform/LoadAndSaveTools/ISaver.hpp>
+
+#include "engine/Character/Character.h"
 
 class CharacterSaver : public ISaver {
  private:

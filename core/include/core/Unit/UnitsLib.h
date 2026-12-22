@@ -8,8 +8,9 @@
 
 #include <array>
 #include <cstddef>
-#include <magic_enum/magic_enum.hpp>
 #include <variant>
+
+#include <magic_enum/magic_enum.hpp>
 
 #include <aux/DisableCopyMoveStructHelper.hpp>
 #include <aux/Enum.hpp>

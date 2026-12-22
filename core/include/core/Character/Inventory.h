@@ -2,10 +2,11 @@
 
 #include <array>
 #include <cstddef>
-#include <magic_enum/magic_enum.hpp>
 #include <optional>
 #include <type_traits>
 #include <vector>
+
+#include <magic_enum/magic_enum.hpp>
 
 #include "core/Artifact/Artifact.h"
 #include "core/Artifact/ArtifactLib.h"

@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstddef>
+
 #include <magic_enum/magic_enum.hpp>
 
 #include <aux/DisableCopyMoveStructHelper.hpp>

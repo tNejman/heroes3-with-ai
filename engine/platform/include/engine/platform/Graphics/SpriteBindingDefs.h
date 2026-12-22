@@ -3,6 +3,9 @@
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
 
+#include <engine/model/IGraphics/ISpriteFactory.h>
+#include <engine/model/IGraphics/SpriteBinding.h>
+
 #include <core/Artifact/Artifact.h>
 #include <core/Character/Character.h>
 #include <core/Game/StateBattle.h>
@@ -11,8 +14,6 @@
 #include <core/Unit/UnitStack.h>
 #include <core/Unit/UnitsLib.h>
 #include <core/WorldMap/OverworldObstacle.h>
-#include <engine/model/IGraphics/ISpriteFactory.h>
-#include <engine/model/IGraphics/SpriteBinding.h>
 
 template <>
 struct SpriteBinding<HexagonType, game::StateBattle> {

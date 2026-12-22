@@ -1,7 +1,8 @@
 #pragma once
 
-#include <magic_enum/magic_enum.hpp>
 #include <utility>
+
+#include <magic_enum/magic_enum.hpp>
 
 #include "aux/Enum.hpp"
 

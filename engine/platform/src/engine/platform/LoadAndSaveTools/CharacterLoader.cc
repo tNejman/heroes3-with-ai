@@ -1,12 +1,13 @@
 
-#include <engine/platform/LoadAndSaveTools/CharacterLoader.h>
-
 #include <memory>
 #include <string>
 
+#include <engine/platform/LoadAndSaveTools/CharacterLoader.h>
+
+#include <aux/Err.hpp>
+
 #include <core/Character/Character.h>
 #include <core/Exceptions/DamagedSaveException.hpp>
-#include <aux/Err.hpp>
 
 CharacterSaveContainer::CharacterSaveContainer()
     : name_( std::nullopt ),

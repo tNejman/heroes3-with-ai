@@ -1,14 +1,14 @@
-#include <engine/platform/Graphics/Renderers/GameRenderer.h>
-
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/RenderTexture.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Window/Window.hpp>
 
-#include <core/Game/Game.h>
 #include <engine/platform/Graphics/RVisitor.h>
+#include <engine/platform/Graphics/Renderers/GameRenderer.h>
 #include <engine/platform/Graphics/Renderers/IRenderer.hpp>
+
+#include <core/Game/Game.h>
 
 GameRenderer::GameRenderer( sf::RenderWindow& window, sf::RenderTexture& target_render_texture,
                             const Game& game ) noexcept

@@ -10,9 +10,9 @@
 #include <memory>
 #include <vector>
 
-#include "core/Misc/ProjectLib.h"
 #include <engine/model/IGame/Coords.h>
 
+#include "core/Misc/ProjectLib.h"
 
 class Tile;
 class GridTile;

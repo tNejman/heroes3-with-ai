@@ -5,9 +5,9 @@
 #include <string>
 #include <utility>
 
-#include "core/Misc/Formatter.hpp"  // IWYU pragma: keep
 #include <engine/model/IGame/Coords.h>
 
+#include "core/Misc/Formatter.hpp"  // IWYU pragma: keep
 
 class InvalidMapMoveException : public std::exception {
  private:

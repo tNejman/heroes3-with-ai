@@ -5,8 +5,9 @@
   - Kafelek może zawierać obiekt, który jest na nim umieszczony oraz sąsiadujące kafelki.
 */
 
-#include "core/Battle/TileObject.hpp"
 #include <engine/model/IGame/Coords.h>
+
+#include "core/Battle/TileObject.hpp"
 
 class TileObject;
 

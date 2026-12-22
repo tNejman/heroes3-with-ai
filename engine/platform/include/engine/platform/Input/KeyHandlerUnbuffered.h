@@ -1,9 +1,10 @@
 #pragma once
 
-#include <SFML/Window/Keyboard.hpp>
 #include <memory>
 #include <set>
 #include <utility>
+
+#include <SFML/Window/Keyboard.hpp>
 
 #include <core/Game/IKeyHandler.h>
 #include <core/Game/KeyHandler.h>
@@ -12,8 +13,7 @@ template <typename MoveType>
 class KeyHandlerUnbuffered : public IKeyboardHandler<MoveType> {
  private:
   std::unique_ptr<IKeyboardInput> input_;
-  std::map
-  KeyHandlerUnbuffered( std::unique_ptr<IKeyboardInput> input ) : input_( std::move( input ) ) {
+  std::map KeyHandlerUnbuffered( std::unique_ptr<IKeyboardInput> input ) : input_( std::move( input ) ) {
   }
 
  public:

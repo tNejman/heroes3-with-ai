@@ -8,10 +8,12 @@
 #include <string>
 #include <utility>
 
-#include <aux/Visitor.hpp>
-#include "core/Battle/TileObject.hpp"
 #include <engine/model/IGraphics/IPrintable.h>
 #include <engine/model/IGraphics/Visitor.h>
+
+#include <aux/Visitor.hpp>
+
+#include "core/Battle/TileObject.hpp"
 
 class Visitor;
 

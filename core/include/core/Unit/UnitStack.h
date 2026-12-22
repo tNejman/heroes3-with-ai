@@ -6,12 +6,14 @@
 
 #include <functional>
 
+#include <engine/model/IGame/Coords.h>
+
 #include <aux/Err.hpp>
+
 #include "core/Battle/TileObject.hpp"
 #include "core/Unit/UnitsLib.h"
-#include <engine/model/IGame/Coords.h>
 class UnitStack : public TileObject {
- private: 
+ private:
   static constexpr int DEFAULT_UNIT_STACK_MORALE = 0;
   static constexpr int DEFAULT_UNIT_STACK_LUCK = 0;
 

@@ -7,9 +7,10 @@
 
 #include <array>
 #include <cstdint>
-#include <magic_enum/magic_enum.hpp>
 #include <memory>
 #include <vector>
+
+#include <magic_enum/magic_enum.hpp>
 
 #include "core/Character/Character.h"
 #include "core/Misc/ProjectLib.h"

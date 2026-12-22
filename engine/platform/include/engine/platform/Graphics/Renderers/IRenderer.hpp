@@ -12,7 +12,6 @@
 #include <core/Game/StateBattle.h>
 #include <core/Game/StateOverworld.h>
 
-
 template <class T>
 class IRenderer {
  protected:

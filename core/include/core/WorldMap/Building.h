@@ -3,8 +3,9 @@
 
 #include <string>
 
-#include "core/MapObject/MapObject.h"
 #include <engine/model/IGame/Coords.h>
+
+#include "core/MapObject/MapObject.h"
 
 /**
  * @note don't derive visitor::Visitable here, Building is not final child

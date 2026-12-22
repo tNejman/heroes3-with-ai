@@ -1,11 +1,13 @@
 #pragma once
 
 #include <fstream>
-#include <json.hpp>
 #include <string>
 
-#include <core/Exceptions/DamagedSaveException.hpp>
+#include <json.hpp>
+
 #include <aux/Err.hpp>
+
+#include <core/Exceptions/DamagedSaveException.hpp>
 #include <core/Exceptions/InvalidInputFileException.hpp>
 
 using json = nlohmann::json;

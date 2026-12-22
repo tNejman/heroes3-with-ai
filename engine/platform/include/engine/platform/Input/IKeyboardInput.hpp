@@ -1,8 +1,10 @@
 
-#include <SFML/Window/Keyboard.hpp>
 #include <set>
 
+#include <SFML/Window/Keyboard.hpp>
+
 #include <engine/platform/Input/KeyboardLib.h>
+
 #include <core/Misc/ProjectLib.h>
 
 struct IKeyboardInput {

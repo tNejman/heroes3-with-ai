@@ -1,16 +1,17 @@
 #pragma once
 
-#include <SFML/Window/Keyboard.hpp>
 #include <set>
 #include <unordered_map>
+
+#include <SFML/Window/Keyboard.hpp>
 
 using Chord = std::set<sf::Keyboard::Key>;
 
 enum class ActionId {};
 
 struct ChordHash {
-  size_t operator()(const Chord& c) const noexcept {
-    return (size_t(c) << 8) | 
+  size_t operator()( const Chord& c ) const noexcept {
+    return ( size_t( c ) << 8 ) |
   }
 }
 
