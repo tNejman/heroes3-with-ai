@@ -252,6 +252,41 @@ static const inline std::string SPRITE_ROOT_DIR = "assets/sprites";
   std::unreachable();
 }
 [[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
+    RampartUnitType /*unit_type*/ ) noexcept {
+  err::passCondOrAbort( false, "not implemented" );
+  std::unreachable();
+}
+[[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
+    TowerUnitType /*unit_type*/ ) noexcept {
+  err::passCondOrAbort( false, "not implemented" );
+  std::unreachable();
+}
+[[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
+    InfernoUnitType /*unit_type*/ ) noexcept {
+  err::passCondOrAbort( false, "not implemented" );
+  std::unreachable();
+}
+[[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
+    NecropolisUnitType /*unit_type*/ ) noexcept {
+  err::passCondOrAbort( false, "not implemented" );
+  std::unreachable();
+}
+[[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
+    DungeonUnitType /*unit_type*/ ) noexcept {
+  err::passCondOrAbort( false, "not implemented" );
+  std::unreachable();
+}
+[[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
+    StrongholdUnitType /*unit_type*/ ) noexcept {
+  err::passCondOrAbort( false, "not implemented" );
+  std::unreachable();
+}
+[[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
+    FortressUnitType /*unit_type*/ ) noexcept {
+  err::passCondOrAbort( false, "not implemented" );
+  std::unreachable();
+}
+[[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
     const UnitStack& unit_stack ) noexcept {
   return std::visit( [&]( const auto& concrete_unit_type ) { return source( concrete_unit_type ); },
                      unit_stack.getData().type_ );

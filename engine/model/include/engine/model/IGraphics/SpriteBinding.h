@@ -12,7 +12,7 @@
 
 #include <aux/Enum.hpp>
 
-static const inline std::string DEFAULT_TEX_FILE_FORMAT = ".png";
+const inline std::string DEFAULT_TEX_FILE_FORMAT = ".png";
 
 struct TextureSource {
   std::string path_prefix_;
@@ -27,24 +27,13 @@ struct TextureSource {
   }
 };
 
-namespace game {
+namespace game::state {
 
 class IState;
 
 }  // namespace game
 
-/**
- * @brief Specialize per rendered object type, optionally per global state type:
- *
- *   static constexpr TextureSource source( Params... ) noexcept;
- *
- * Every Param satisfies Enum. Params cover both object parameters and local state.
- * Zero params: one file per object, regardless of its parameters.
- * source() may be overloaded to accept several parameter sets.
- *
- * Lookup for ( Object, GlobalState ) falls back to ( Object, IState ) when not specialized.
- */
-template <typename Object, std::derived_from<game::IState> GlobalState = game::IState>
+template <typename Object, std::derived_from<game::state::IState> GlobalState = game::state::IState>
 struct SpriteBinding {
   static constexpr bool IS_UNBOUND = true;
 };
@@ -56,13 +45,13 @@ concept Specialized = !requires { SpriteBinding<Object, GlobalState>::IS_UNBOUND
 
 }  // namespace sprite_binding_detail
 
-template <typename Object, std::derived_from<game::IState> GlobalState = game::IState>
+template <typename Object, std::derived_from<game::state::IState> GlobalState = game::state::IState>
 using ResolvedSpriteBinding =
     std::conditional_t<sprite_binding_detail::Specialized<Object, GlobalState>, SpriteBinding<Object, GlobalState>,
-                       SpriteBinding<Object, game::IState>>;
+                       SpriteBinding<Object, game::state::IState>>;
 
 template <typename Object, typename GlobalState, typename... Params>
-concept SpriteBound = std::derived_from<GlobalState, game::IState> && ( Enum<Params> && ... )
+concept SpriteBound = std::derived_from<GlobalState, game::state::IState> && ( Enum<Params> && ... )
                       && requires( const Object& object, Params... params ) {
                            {
                              ResolvedSpriteBinding<Object, GlobalState>::source( object, params... )

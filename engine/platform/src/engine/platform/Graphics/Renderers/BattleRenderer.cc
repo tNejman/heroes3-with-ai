@@ -22,6 +22,7 @@
 #include "engine/platform/Graphics/GraphicsLib.h"
 #include "engine/platform/Graphics/Renderers/BattleRenderer.h"
 #include "engine/platform/Graphics/Renderers/IRenderer.hpp"
+#include "engine/platform/Graphics/SpriteBindingDefs.h" // IWYU pragma: keep
 
 #include <aux/Err.hpp>
 #include <aux/_NotImplementedException.hpp>
@@ -32,6 +33,7 @@
 #include <core/Game/UserCommand.hpp>
 #include <core/Misc/ProjectLib.h>
 #include <core/Unit/UnitStack.h>
+#include "engine/platform/Graphics/SpriteBindingDefs.h" // IWYU pragma: keep
 
 [[nodiscard]] std::pair<int, int> BattleRenderer::getHexagonOffset( CoordPair coords ) noexcept {
   int offset_x = graphics::BATTLE_MAP_SPRITE_INITIAL_OFFSET_X_ODD + ( coords.x_ * graphics::BATTLE_MAP_SPRITE_X_DELTA );
@@ -104,12 +106,12 @@ void BattleRenderer::renderMoves() noexcept {
       switch ( command.action_ ) {
         case game::state::transition::BattleCommand::Action::MOVE: {
           offset = getHexagonOffset( command.destination_ );
-          return SpriteFactory::getSpriteFromBindingV( HexagonType::MOVE );
+          return SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::MOVE );
           break;
         }
         case game::state::transition::BattleCommand::Action::ATTACK: {
           offset = getHexagonOffset( command.destination_ );
-          return SpriteFactory::getSpriteFromBindingV( HexagonType::ATTACK );
+          return SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::ATTACK );
           break;
         }
         case game::state::transition::BattleCommand::Action::WAIT: {
