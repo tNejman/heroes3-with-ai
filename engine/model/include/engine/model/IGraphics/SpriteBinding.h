@@ -31,7 +31,7 @@ namespace game::state {
 
 class IState;
 
-}  // namespace game
+}  // namespace game::state
 
 template <typename Object, std::derived_from<game::state::IState> GlobalState = game::state::IState>
 struct SpriteBinding {

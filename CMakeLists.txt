@@ -133,6 +133,7 @@ set(PRE_COMPILE_REQUIREMENTS
     check_include_style
     check_semicolon_after_namespace_close
     clang_update_auto_includes
+    clang_format_all
 )
 
 add_custom_target(t_pre_compile_requirements ALL

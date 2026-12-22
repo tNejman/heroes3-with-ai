@@ -15,9 +15,9 @@ template <typename UnitType>
 class UnitPresetTest : public ::testing::Test {};
 }  // namespace
 
-using UnitTypes = ::testing::Types<CastleUnitType, RampartUnitType, TowerUnitType, InfernoUnitType, NecropolisUnitType,
-                                   DungeonUnitType, StrongholdUnitType, FortressUnitType, ConfluxUnitType,
-                                   WarMachineType>;
+using UnitTypes =
+    ::testing::Types<CastleUnitType, RampartUnitType, TowerUnitType, InfernoUnitType, NecropolisUnitType,
+                     DungeonUnitType, StrongholdUnitType, FortressUnitType, ConfluxUnitType, WarMachineType>;
 TYPED_TEST_SUITE( UnitPresetTest, UnitTypes );
 
 TYPED_TEST( UnitPresetTest, lookupReturnsDataOfRequestedType ) {

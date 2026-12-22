@@ -10,8 +10,8 @@ enum class HexagonType : char { EMPTY, ATTACK, MOVE, IN_ACTION };
 namespace sprite_factory_detail {
 
 template <typename Object, typename GlobalState>
-concept BindingVisible =
-    sprite_binding_detail::Specialized<Object, GlobalState> || sprite_binding_detail::Specialized<Object, game::state::IState>;
+concept BindingVisible = sprite_binding_detail::Specialized<Object, GlobalState>
+                         || sprite_binding_detail::Specialized<Object, game::state::IState>;
 
 template <typename Object, typename GlobalState>
 concept BindingMissing = !BindingVisible<Object, GlobalState>;
@@ -54,8 +54,6 @@ class SpriteFactory {
   template <typename Object, typename GlobalState = game::state::IState, typename... Params>
   requires sprite_factory_detail::SourceMismatch<Object, GlobalState, Params...>
   static TextureSource source( const Object&, Params... ) = delete ( SPRITE_FACTORY_MSG_MISMATCH );
-
-
 
   template <typename Object, typename GlobalState = game::state::IState, typename... Params>
   requires sprite_factory_detail::BindingMissing<Object, GlobalState>
