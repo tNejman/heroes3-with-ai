@@ -24,24 +24,25 @@ class MCTSAlgorithm : public IAlgorithm {
     MCTSNode* parent_ = nullptr;
     int visits_ = 0;
     double score_ = 0.0;
+    bool moved_by_attacker_ = true;
     UserCommand move_;
     std::vector<MCTSNode> children_;
     void populateNodeWithMoves( Battle& battle );
 
    public:
     MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept;
-    MCTSNode( MCTSNode* parent, const UserCommand& move ) noexcept;
+    MCTSNode( MCTSNode* parent, const UserCommand& move, bool moved_by_attacker ) noexcept;
     [[nodiscard]] std::vector<MCTSAlgorithm::MCTSNode> getChildren() const noexcept;
     [[nodiscard]] UserCommand getMove() const noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChild() noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getMostVisitedChild() noexcept;
 
-    void setMoves( const std::vector<UserCommand>& moves );
-    void setMoves( std::vector<UserCommand>&& moves );
+    void setMoves( const std::vector<UserCommand>& moves, bool moved_by_attacker );
+    void setMoves( std::vector<UserCommand>&& moves, bool moved_by_attacker );
     [[nodiscard]] std::pair<MCTSAlgorithm::MCTSNode*, bool> selection(game::StateBattle& state_battle) noexcept;
     void backPropagate( double value ) noexcept;
-    [[nodiscard]] double rollout( game::StateBattle& state_battle ) const noexcept;
-    [[nodiscard]] MCTSNode* nodeExpansion( game::StateBattle& state_battle );
+    [[nodiscard]] static double rollout( game::StateBattle& state_battle, Battle& initial_battle ) noexcept;
+    [[nodiscard]] std::pair<MCTSAlgorithm::MCTSNode*, bool> nodeExpansion( game::StateBattle& state_battle );
     friend class MCTS;
     [[nodiscard]] double uctValue() const noexcept;
   };
@@ -54,6 +55,6 @@ class MCTSAlgorithm : public IAlgorithm {
  public:
   MCTSAlgorithm() = delete;
   // MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept;
-  MCTSAlgorithm( std::chrono::milliseconds time_limit) noexcept;
+  MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker) noexcept;
   [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
 };
