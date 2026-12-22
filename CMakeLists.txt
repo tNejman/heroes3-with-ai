@@ -126,6 +126,7 @@ add_compile_options(-freflection) # -fdiagnostics-all-candidates
 set(PRE_COMPILE_REQUIREMENTS
     sort_and_clean_visitor_template
     check_include_style
+    check_semicolon_after_namespace_close
 )
 
 add_custom_target(t_pre_compile_requirements ALL

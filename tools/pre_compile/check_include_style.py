@@ -1,12 +1,11 @@
-
-
 from pathlib import Path
 import sys
 from typing import Final, Iterable, List, Tuple
-from sys import stderr
 import re
 from enum import Enum
 import difflib
+
+from tools.pre_compile.tool_lib import CPP_FILE_EXT_GLOB_PATTERNS, findPathsMatchingGlobs, print_err, getFileLines, writeLinesToFile
 
 BOLD_GREEN_MARKER: Final[str] = "\033[1;32m"
 CLEAR_MARKER: Final[str] = "\033[0m"
@@ -40,21 +39,6 @@ class LineDiff:
     def __repr__(self) -> str:
         return self.__str__()
 
-def print_err(*args, **kwargs):
-    print(*args, file=stderr, **kwargs)
-
-def findPathsMatchingGlobs(search_start_path: Path, globs: List[str]) -> List[Path]:
-    if len(globs) == 0:
-        print_err("findPathsMatchingGlobs called with no glob")
-        exit(1)
-    
-    matching_file_paths = []
-
-    for glob in globs:
-        matching_file_paths += [path for path in search_start_path.rglob(glob)]
-    
-    return matching_file_paths
-
 def checkFileIncludes(paths: List[Path], banned_includes: List[str], note: str = "") -> bool:
     retv = True
     
@@ -74,14 +58,6 @@ def checkFileIncludes(paths: List[Path], banned_includes: List[str], note: str =
                         retv = False
              
     return retv
-
-def getFileLines(path: Path) -> List[str]:
-    lines = []
-    with open(path) as file:
-        for line in file:
-            lines.append(line)
-            
-    return lines
 
 def changeIncludeStyleToQuotations(line: str) -> str:
     if '<' not in line or '>' not in line:
@@ -177,8 +153,7 @@ def applyDiffsToLines(lines: List[str], diffs: List[LineDiff]) -> List[str]:
 
 def applyDiffsToFile(path: Path, diffs: List[LineDiff]) -> None:
     fixed_lines = applyDiffsToLines(getFileLines(path), diffs)
-    with open(path, "w") as file:
-        file.writelines(fixed_lines)
+    writeLinesToFile(path, fixed_lines)
 
 def applyDiffs(diff_info:Iterable[Tuple[Path, List[LineDiff]]]) -> None:
     for path, diffs in diff_info:
@@ -249,7 +224,6 @@ def checkFileIncludesAndSuggestIncludeStyleChanges(file_paths: List[Path], banne
     return ok
 
 def main() -> int:
-    CPP_FILE_EXT_GLOB_PATTERNS: Final[List[str]] = ["*.h", "*.hpp", "*.cc", "*.tpp"]
     CWD: Final[Path] = Path.cwd()
     INCLUDE_ENGINE_QUOTATION: Final[str] = r'#include "engine'
     INCLUDE_ENGINE_ANGLE_BRACKET: Final[str] = r"#include <engine"

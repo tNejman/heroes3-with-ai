@@ -26,4 +26,4 @@ class StateStack {
   [[nodiscard]] bool empty() const noexcept;
 };
 
-};  // namespace game
+}  // namespace game

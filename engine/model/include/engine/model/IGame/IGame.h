@@ -30,4 +30,4 @@ class IGame {  // NOLINT(cppcoreguidelines-special-member-functions)
   [[nodiscard]] int getTicksSinceStart() const noexcept;
 };
 
-};  // namespace game
+}  // namespace game

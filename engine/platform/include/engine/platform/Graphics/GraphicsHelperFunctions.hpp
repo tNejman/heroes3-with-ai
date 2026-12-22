@@ -114,4 +114,4 @@ inline void cleanupRawMagentaAndCyanTexture( sf::Texture& texture ) noexcept {
   DISCARD_RETURN() texture.loadFromImage( image );
 }
 
-};  // namespace graphics
+}  // namespace graphics

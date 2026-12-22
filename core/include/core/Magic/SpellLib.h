@@ -108,7 +108,7 @@ struct Special {
   // what does it do?
 };
 
-};  // namespace effect
+}  // namespace effect
 using Effect = std::variant<effect::Damage, effect::UnitBuff, effect::Summon, effect::Special>;
 
 // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
