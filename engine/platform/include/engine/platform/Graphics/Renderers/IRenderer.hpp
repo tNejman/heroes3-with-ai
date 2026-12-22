@@ -7,7 +7,7 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Window/Window.hpp>
 
-#include <engine/platform/Graphics/SpriteVisitor.hpp>
+#include "engine/platform/Graphics/SpriteVisitor.hpp"
 
 #include <core/Game/StateBattle.h>
 #include <core/Game/StateOverworld.h>

@@ -9,8 +9,8 @@
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/IRVisitor.h>
 
-#include <engine/platform/Graphics/Renderers/BattleRenderer.h>
-#include <engine/platform/Graphics/Renderers/MapRenderer.h>
+#include "engine/platform/Graphics/Renderers/BattleRenderer.h"
+#include "engine/platform/Graphics/Renderers/MapRenderer.h"
 
 #include <core/Game/Context.h>
 #include <core/Game/StateBattle.h>

@@ -18,10 +18,10 @@
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/ISpriteFactory.h>
 
-#include <engine/platform/Graphics/GraphicsHelperFunctions.hpp>
-#include <engine/platform/Graphics/GraphicsLib.h>
-#include <engine/platform/Graphics/Renderers/BattleRenderer.h>
-#include <engine/platform/Graphics/Renderers/IRenderer.hpp>
+#include "engine/platform/Graphics/GraphicsHelperFunctions.hpp"
+#include "engine/platform/Graphics/GraphicsLib.h"
+#include "engine/platform/Graphics/Renderers/BattleRenderer.h"
+#include "engine/platform/Graphics/Renderers/IRenderer.hpp"
 
 #include <aux/Err.hpp>
 #include <aux/_NotImplementedException.hpp>

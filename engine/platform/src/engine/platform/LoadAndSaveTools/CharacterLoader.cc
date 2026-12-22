@@ -1,8 +1,8 @@
 
+#include "engine/platform/LoadAndSaveTools/CharacterLoader.h"
+
 #include <memory>
 #include <string>
-
-#include <engine/platform/LoadAndSaveTools/CharacterLoader.h>
 
 #include <aux/Err.hpp>
 

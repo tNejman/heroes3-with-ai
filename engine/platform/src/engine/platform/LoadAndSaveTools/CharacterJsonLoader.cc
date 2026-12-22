@@ -1,3 +1,5 @@
+#include "engine/platform/LoadAndSaveTools/CharacterJsonLoader.h"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -9,8 +11,6 @@
 #include <utility>
 
 #include <engine/model/IGame/Coords.h>
-
-#include <engine/platform/LoadAndSaveTools/CharacterJsonLoader.h>
 
 #include <core/Character/Character.h>
 #include <core/Magic/SpellBook.h>

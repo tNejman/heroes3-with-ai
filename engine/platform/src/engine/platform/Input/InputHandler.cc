@@ -8,9 +8,9 @@
 
 #include <engine/model/IGame/Coords.h>
 
-#include <engine/platform/Input/InputHandler.h>
-#include <engine/platform/Input/KeyboardHandler.h>
-#include <engine/platform/Input/MouseHandler.h>
+#include "engine/platform/Input/InputHandler.h"
+#include "engine/platform/Input/KeyboardHandler.h"
+#include "engine/platform/Input/MouseHandler.h"
 
 #include <core/Game/Game.h>
 #include <core/Game/UserCommand.hpp>

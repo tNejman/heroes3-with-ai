@@ -11,6 +11,7 @@
 #include <variant>
 #include <vector>
 
+#include <engine/model/IGame/IState.h>
 #include <engine/model/IGraphics/IRVisitor.h>
 
 #include <aux/DiscardReturn.hpp>

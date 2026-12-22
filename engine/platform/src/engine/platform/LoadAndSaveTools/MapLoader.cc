@@ -1,3 +1,5 @@
+#include "engine/platform/LoadAndSaveTools/MapLoader.h"
+
 #include <cassert>
 #include <cmath>
 #include <cstdint>
@@ -5,8 +7,6 @@
 #include <vector>
 
 #include <engine/model/IGame/Coords.h>
-
-#include <engine/platform/LoadAndSaveTools/MapLoader.h>
 
 #include <aux/Err.hpp>
 

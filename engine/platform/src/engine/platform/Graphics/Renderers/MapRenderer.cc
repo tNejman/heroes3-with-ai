@@ -9,11 +9,11 @@
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/ISpriteFactory.h>
 
-#include <engine/platform/Graphics/GraphicsLib.h>
-#include <engine/platform/Graphics/Renderers/IRenderer.hpp>
-#include <engine/platform/Graphics/Renderers/MapRenderer.h>
-#include <engine/platform/Graphics/SpriteBindingDefs.h>
-#include <engine/platform/Graphics/SpriteVisitor.hpp>
+#include "engine/platform/Graphics/GraphicsLib.h"
+#include "engine/platform/Graphics/Renderers/IRenderer.hpp"
+#include "engine/platform/Graphics/Renderers/MapRenderer.h"
+#include "engine/platform/Graphics/SpriteBindingDefs.h"
+#include "engine/platform/Graphics/SpriteVisitor.hpp"
 
 #include <core/Game/StateOverworld.h>
 #include <core/Misc/ProjectLib.h>

@@ -1,3 +1,5 @@
+#include "engine/platform/Graphics/SpriteBindingDefs.h"
+
 #include <array>
 #include <numeric>
 #include <string>
@@ -11,9 +13,8 @@
 #include <engine/model/IGraphics/ISpriteFactory.h>
 #include <engine/model/IGraphics/SpriteBinding.h>
 
-#include <engine/platform/Graphics/GraphicsHelperFunctions.hpp>
-#include <engine/platform/Graphics/GraphicsLib.h>
-#include <engine/platform/Graphics/SpriteBindingDefs.h>
+#include "engine/platform/Graphics/GraphicsHelperFunctions.hpp"
+#include "engine/platform/Graphics/GraphicsLib.h"
 
 #include <aux/Err.hpp>
 #include <aux/ToLowerString.hpp>

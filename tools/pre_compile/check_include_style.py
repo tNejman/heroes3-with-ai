@@ -256,8 +256,8 @@ def main() -> int:
                                                               wrong_style_includes=aux_wrong_style_includes,
                                                               file_section="aux")
     
-    # ### 2.1. engine/model mustn't include engine/platform or core
-    # ### 2.2. engine/model must include engine/model with quotation marks
+    ### 2.1. engine/model mustn't include engine/platform or core
+    ### 2.2. engine/model must include engine/model with quotation marks
     ### 2.3. engine/model must include aux with angled brackets
     engine_model_file_paths = findPathsMatchingGlobs(CWD/"engine/model", CPP_FILE_EXT_GLOB_PATTERNS)
     engine_model_banned_includes = INCLUDE_CORE_ANY + INCLUDE_ENGINE_PLATFORM_ANY
@@ -267,9 +267,9 @@ def main() -> int:
                                                               wrong_style_includes=engine_model_wrong_style_includes,
                                                               file_section="engine/model")
     
-    # ### 3.1. core mustn't include engine/platform
-    # ### 3.2. core must include aux, engine/model with angled brackets
-    # ### 3.3. core must include core with quotations
+    ### 3.1. core mustn't include engine/platform
+    ### 3.2. core must include aux, engine/model with angled brackets
+    ### 3.3. core must include core with quotations
     core_file_paths = findPathsMatchingGlobs(CWD/"core", CPP_FILE_EXT_GLOB_PATTERNS)
     core_banned_includes = INCLUDE_ENGINE_PLATFORM_ANY
     core_wrong_style_includes = [INCLUDE_ENGINE_MODEL_QUOTATION, INCLUDE_AUX_QUOTATION, INCLUDE_CORE_ANGLE_BRACKET]
@@ -279,10 +279,11 @@ def main() -> int:
                                                               file_section="core")
         
     
-    # ### 4.1. engine/platform must include aux, engine/mode, core, engine/platform with angled brackets
+    ### 4.1. engine/platform must include aux, engine/mode, core, with angled brackets
+    ### 4.2. engine/platform must include engine/platform with quotations
     engine_platform_file_paths = findPathsMatchingGlobs(CWD/"engine/platform", CPP_FILE_EXT_GLOB_PATTERNS)
     engine_platform_banned_includes: List[str] = []
-    engine_platform_wrong_style_includes = [INCLUDE_AUX_QUOTATION, INCLUDE_ENGINE_MODEL_QUOTATION, INCLUDE_CORE_QUOTATION, INCLUDE_ENGINE_PLATFORM_QUOTATION]
+    engine_platform_wrong_style_includes = [INCLUDE_AUX_QUOTATION, INCLUDE_ENGINE_MODEL_QUOTATION, INCLUDE_CORE_QUOTATION, INCLUDE_ENGINE_PLATFORM_ANGLE_BRACKET]
     correct &= checkFileIncludesAndSuggestIncludeStyleChanges(file_paths=engine_platform_file_paths, 
                                                               banned_includes=engine_platform_banned_includes, 
                                                               wrong_style_includes=engine_platform_wrong_style_includes,

@@ -16,8 +16,8 @@
 
 #include <engine/model/IGraphics/ISpriteFactory.h>
 
-#include <engine/platform/Graphics/GraphicsLib.h>
-#include <engine/platform/Graphics/SpriteBindingDefs.h>
+#include "engine/platform/Graphics/GraphicsLib.h"
+#include "engine/platform/Graphics/SpriteBindingDefs.h"
 
 #include <aux/DiscardReturn.hpp>
 #include <aux/Err.hpp>

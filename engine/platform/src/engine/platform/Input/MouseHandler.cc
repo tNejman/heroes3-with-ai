@@ -7,8 +7,8 @@
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/IRVisitor.h>
 
-#include <engine/platform/Graphics/GraphicsLib.h>
-#include <engine/platform/Input/MouseHandler.h>
+#include "engine/platform/Graphics/GraphicsLib.h"
+#include "engine/platform/Input/MouseHandler.h"
 
 #include <aux/Err.hpp>
 

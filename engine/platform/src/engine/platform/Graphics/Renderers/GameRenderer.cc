@@ -4,9 +4,9 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Window/Window.hpp>
 
-#include <engine/platform/Graphics/RVisitor.h>
-#include <engine/platform/Graphics/Renderers/GameRenderer.h>
-#include <engine/platform/Graphics/Renderers/IRenderer.hpp>
+#include "engine/platform/Graphics/RVisitor.h"
+#include "engine/platform/Graphics/Renderers/GameRenderer.h"
+#include "engine/platform/Graphics/Renderers/IRenderer.hpp"
 
 #include <core/Game/Game.h>
 

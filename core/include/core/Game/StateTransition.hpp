@@ -2,9 +2,11 @@
 
 #include <variant>
 
-#include <aux/IsVariantMember.hpp>
-#include "core/Misc/ProjectLib.h"
 #include <engine/model/IGame/Coords.h>
+
+#include <aux/IsVariantMember.hpp>
+
+#include "core/Misc/ProjectLib.h"
 
 namespace game::state::transition {
 

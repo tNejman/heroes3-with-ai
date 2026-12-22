@@ -9,7 +9,7 @@
 #include <SFML/Window.hpp>
 #include <SFML/Window/Keyboard.hpp>
 
-#include <engine/platform/Input/IKeyboardInput.hpp>
+#include "engine/platform/Input/IKeyboardInput.hpp"
 
 #include <core/Misc/ProjectLib.h>
 

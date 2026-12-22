@@ -2,10 +2,10 @@
 
 #include <variant>
 
-#include <aux/IsVariantMember.hpp>
 #include <engine/model/IGame/Coords.h>
 
 #include <aux/IsNestedVariant.hpp>
+#include <aux/IsVariantMember.hpp>
 
 namespace game::state::transition {
 

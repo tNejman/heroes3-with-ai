@@ -26,7 +26,6 @@
 #include "core/Player/Player.h"
 #include "core/Unit/Faction.hpp"
 #include "core/WorldMap/WorldMap.h"
-#include <engine/model/IGraphics/IRVisitor.h>
 
 game::state::transition::StateTransition Game::handleStateIndependentCommand(
     const game::state::transition::StateIndependentCommand& command ) noexcept {

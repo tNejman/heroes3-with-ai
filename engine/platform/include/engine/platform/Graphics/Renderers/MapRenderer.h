@@ -5,7 +5,7 @@
 
 #include <engine/model/IGame/Coords.h>
 
-#include <engine/platform/Graphics/Renderers/IRenderer.hpp>
+#include "engine/platform/Graphics/Renderers/IRenderer.hpp"
 
 #include <core/WorldMap/WorldMap.h>
 

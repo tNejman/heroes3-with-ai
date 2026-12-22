@@ -13,8 +13,8 @@
 
 #include <engine/model/IGame/Coords.h>
 
-#include <engine/platform/Input/KeyboardHandler.h>
-#include <engine/platform/Input/KeyboardLib.h>
+#include "engine/platform/Input/KeyboardHandler.h"
+#include "engine/platform/Input/KeyboardLib.h"
 
 #include <aux/Err.hpp>
 
