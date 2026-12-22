@@ -54,7 +54,6 @@ template <>
 struct SpriteBinding<UnitStack, game::StateBattle> {
   [[nodiscard]] static TextureSource source( CastleUnitType unit_type ) noexcept;
   [[nodiscard]] static TextureSource source( ConfluxUnitType unit_type ) noexcept;
-  [[nodiscard]] static TextureSource source( ForgeUnitType unit_type ) noexcept;
   [[nodiscard]] static TextureSource source( WarMachineType unit_type ) noexcept;
 
   [[nodiscard]] static TextureSource source( const UnitStack& unit_stack ) noexcept;

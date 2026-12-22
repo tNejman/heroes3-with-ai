@@ -246,11 +246,6 @@ static const inline std::string SPRITE_ROOT_DIR = "assets/sprites";
   std::unreachable();
 }
 [[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
-    ForgeUnitType /*unit_type*/ ) noexcept {
-  err::passCondOrAbort( false, "not implemented" );
-  std::unreachable();
-}
-[[nodiscard]] TextureSource SpriteBinding<UnitStack, game::StateBattle>::source(
     WarMachineType /*unit_type*/ ) noexcept {
   err::passCondOrAbort( false, "not implemented" );
   std::unreachable();

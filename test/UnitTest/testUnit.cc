@@ -19,7 +19,7 @@ class UnitPresetTest : public ::testing::Test {};
 
 using UnitTypes = ::testing::Types<CastleUnitType, RampartUnitType, TowerUnitType, InfernoUnitType, NecropolisUnitType,
                                    DungeonUnitType, StrongholdUnitType, FortressUnitType, ConfluxUnitType,
-                                   ForgeUnitType, WarMachineType>;
+                                   WarMachineType>;
 TYPED_TEST_SUITE( UnitPresetTest, UnitTypes );
 
 TYPED_TEST( UnitPresetTest, lookupReturnsDataOfRequestedType ) {
@@ -33,7 +33,6 @@ TYPED_TEST( UnitPresetTest, lookupReturnsDataOfRequestedType ) {
   }
 }
 
-// All HoMM3 towns have real stats; Forge (not a HoMM3 town) is still a zero placeholder, so it is excluded.
 namespace {
 template <typename UnitType>
 class TownUnitPresetTest : public ::testing::Test {};
