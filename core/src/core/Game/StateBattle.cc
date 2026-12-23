@@ -80,41 +80,40 @@
   return valid_moves;
 }
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createAttackCommands( const Battle& battle ) noexcept {
+[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createAttackCommands( const Battle &battle ) noexcept {
   std::vector<BattleCommand> valid_moves;
-  const UnitStack* active = battle.getUnitInAction();
+  const UnitStack *active = battle.getUnitInAction();
   if ( active == nullptr ) {
     return valid_moves;
   }
 
   const bool can_shoot = active->getData().is_range_ && !battle.isUnitBlocked( *active );
   if ( can_shoot ) {
-    const auto& att_party = battle.getAttacker()->army().getParty();
-    const auto& def_party = battle.getDefender()->army().getParty();
-    const bool active_is_att = std::ranges::any_of(
-        att_party, [active]( const auto& u ) { return u && &*u == active; } );
-    const auto& enemy_party = active_is_att ? def_party : att_party;
+    const auto &att_party = battle.getAttacker()->army().getParty();
+    const auto &def_party = battle.getDefender()->army().getParty();
+    const bool active_is_att =
+        std::ranges::any_of( att_party, [active]( const auto &u ) { return u && &*u == active; } );
+    const auto &enemy_party = active_is_att ? def_party : att_party;
 
     valid_moves.reserve( enemy_party.size() );
-    for ( const auto& maybe_enemy : enemy_party ) {
+    for ( const auto &maybe_enemy : enemy_party ) {
       if ( maybe_enemy ) {
-        valid_moves.push_back( BattleCommand{ .action = BattleCommand::Action::ATTACK,
-                                              .destination = maybe_enemy->getCoordsInBattle() } );
+        valid_moves.push_back(
+            BattleCommand{ .action = BattleCommand::Action::ATTACK, .destination = maybe_enemy->getCoordsInBattle() } );
       }
     }
     return valid_moves;
   }
 
   if ( auto start_tile = battle.getBattlefield()->getTileByProxy( active->getCoordsInBattle() ) ) {
-    for ( const auto& neighbor_tile : battle.getBattlefield()->getTileNeighbours( start_tile ) ) {
+    for ( const auto &neighbor_tile : battle.getBattlefield()->getTileNeighbours( start_tile ) ) {
       if ( !neighbor_tile ) {
         continue;
       }
-      if ( auto* obj = neighbor_tile->getObject(); obj != nullptr ) {
-        if ( const UnitStack* target = obj->asUnit();
-             target != nullptr && !battle.isSameArmy( *active, *target ) ) {
-          valid_moves.push_back( BattleCommand{ .action = BattleCommand::Action::ATTACK,
-                                                .destination = target->getCoordsInBattle() } );
+      if ( auto *obj = neighbor_tile->getObject(); obj != nullptr ) {
+        if ( const UnitStack *target = obj->asUnit(); target != nullptr && !battle.isSameArmy( *active, *target ) ) {
+          valid_moves.push_back(
+              BattleCommand{ .action = BattleCommand::Action::ATTACK, .destination = target->getCoordsInBattle() } );
         }
       }
     }

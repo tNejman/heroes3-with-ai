@@ -4,6 +4,7 @@
 #include <string>
 
 #include "aux/Builder.hpp"
+#include "core/Algorithms/HeavyMCTSAlgorithm.h"
 #include "core/Algorithms/MCTSAlgorithm.h"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
@@ -29,9 +30,14 @@ struct BuilderDefaults<Character> {
 template <>
 struct BuilderDefaults<MCTSAlgorithm> {
   static constexpr std::chrono::milliseconds time_limit{ std::chrono::milliseconds( 2000 ) };
-  static constexpr bool moved_by_attacker{false};
+  static constexpr bool moved_by_attacker{ false };
 };
-
+template <>
+struct BuilderDefaults<HeavyMCTSAlgorithm> {
+  static constexpr std::chrono::milliseconds time_limit{ std::chrono::milliseconds( 2000 ) };
+  static constexpr bool moved_by_attacker{ false };
+  static constexpr double const_attack_priority{0.6};
+};
 template <>
 struct BuilderIdGenerator<Character> {
   static inline auto generator = [next_id = 0]() mutable -> int { return next_id++; };

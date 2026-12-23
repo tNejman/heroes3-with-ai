@@ -1,0 +1,115 @@
+#include "core/Algorithms/HeavyMCTSAlgorithm.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <memory>
+#include <random>
+#include <variant>
+#include <vector>
+
+#include "core/Algorithms/MCTSAlgorithm.h"
+#include "core/Algorithms/RandomGenerator.hpp"
+#include "core/Battle/Battle.h"
+#include "core/Battle/BattleField.h"
+#include "core/Battle/Tile.h"
+#include "core/Character/Army.h"
+#include "core/Game/StateBattle.h"
+#include "core/Game/UserCommand.h"
+#include "core/Unit/UnitStack.h"
+
+namespace {
+
+constexpr int ROLLOUT_MAX_ITERS = 20;
+
+[[nodiscard]] bool moveLeadsToAttack( const BattleCommand& cmd, const std::shared_ptr<BattleField>& battlefield,
+                                      const character::Army::Party& enemy_party, bool active_is_ranged ) noexcept {
+  if ( cmd.action != BattleCommand::Action::MOVE ) {
+    return false;
+  }
+
+  const auto dest_tile = battlefield->getTileByProxy( cmd.destination );
+  if ( !dest_tile ) {
+      return false;
+    }
+    
+    for ( const auto& neighbor_tile : battlefield->getTileNeighbours( dest_tile ) ) {
+        if ( !neighbor_tile ) {
+            continue;
+        }
+        if ( auto* obj = neighbor_tile->getObject(); obj != nullptr ) {
+            if ( const UnitStack* target = obj->asUnit(); target != nullptr ) {
+                return std::ranges::any_of(
+            enemy_party, [target]( const auto& u ) { return u && std::addressof( *u ) == target; } );
+      }
+    }
+}
+
+// Brak wroga na sąsiednim polu oznacza, że strzelec nie będzie zablokowany po ruchu
+return active_is_ranged;
+}
+}  // namespace
+
+const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
+                                                   const std::vector<UserCommand>& legal_moves ) const noexcept {
+  if ( battle.getState() != battle::State::MOVING || legal_moves.size() <= 1 ) {
+    return randomElement( legal_moves );
+  }
+
+  const UnitStack* active = battle.getUnitInAction();
+  const auto battlefield = battle.getBattlefield();
+  if ( active == nullptr || !battlefield ) {
+    return randomElement( legal_moves );
+  }
+
+  const auto& att_party = battle.getAttacker()->army().getParty();
+  const auto& def_party = battle.getDefender()->army().getParty();
+  const bool active_is_att =
+      std::ranges::any_of( att_party, [active]( const auto& u ) { return u && std::addressof( *u ) == active; } );
+  const auto& enemy_party = active_is_att ? def_party : att_party;
+  const bool active_is_ranged = active->getData().is_range_;
+
+  std::vector<std::size_t> attack_indices;
+  std::vector<std::size_t> other_indices;
+  attack_indices.reserve( legal_moves.size() );
+  other_indices.reserve( legal_moves.size() );
+
+  for ( std::size_t i = 0; i < legal_moves.size(); ++i ) {
+    const auto* bc = std::get_if<BattleCommand>( &legal_moves[i] );
+    if ( bc != nullptr && moveLeadsToAttack( *bc, battlefield, enemy_party, active_is_ranged ) ) {
+      attack_indices.push_back( i );
+    } else {
+      other_indices.push_back( i );
+    }
+  }
+
+  if ( attack_indices.empty() ) {
+    return legal_moves[randomElement( other_indices )];
+  }
+  if ( other_indices.empty() ) {
+    return legal_moves[randomElement( attack_indices )];
+  }
+
+  std::uniform_real_distribution<double> dist{ 0.0, 1.0 };
+  const bool choose_attack = dist( getRng() ) < const_attack_priority_;
+  return legal_moves[randomElement( choose_attack ? attack_indices : other_indices )];
+}
+
+HeavyMCTSAlgorithm::HeavyMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker, double const_attack_priority ) noexcept
+    : MCTSAlgorithm(time_limit, moved_by_attacker ), const_attack_priority_(const_attack_priority) {};
+
+double HeavyMCTSAlgorithm::rollout( game::StateBattle& state_battle, double initial_attack_army,
+                                    double initial_defender_army ) noexcept {
+  int iters = 0;
+  game::StateTransition state_transition = None{};
+
+  while ( !std::holds_alternative<game::PopState>( state_transition ) && iters++ < ROLLOUT_MAX_ITERS ) {
+    const auto legal_moves = state_battle.legalCommands();
+    if ( legal_moves.empty() ) {
+      break;
+    }
+    const UserCommand& chosen_cmd = pickHeavyCommand( state_battle.viewBattle(), legal_moves );
+    state_transition = state_battle.applyCommand( chosen_cmd, true );
+  }
+
+  return evaluateBattleState( state_battle.viewBattle(), initial_attack_army, initial_defender_army );
+}

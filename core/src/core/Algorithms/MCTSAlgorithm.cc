@@ -96,10 +96,9 @@ MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::operator=( MCTSNode&& other ) 
 
 void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::duration elapsed,
                                                 const MCTSNode& best_child ) const {
-  //AI made printout function
+  // AI made printout function
   const double elapsed_ms = std::chrono::duration<double, std::milli>( elapsed ).count();
-  const double sims_per_sec =
-      ( elapsed_ms > 0.0 ) ? ( ( static_cast<double>( visits_ ) * 1000.0 ) / elapsed_ms ) : 0.0;
+  const double sims_per_sec = ( elapsed_ms > 0.0 ) ? ( ( static_cast<double>( visits_ ) * 1000.0 ) / elapsed_ms ) : 0.0;
 
   std::size_t total_nodes = 0;
   std::size_t visited_nodes = 0;
@@ -159,8 +158,8 @@ void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::durat
 
   auto print_move = []( const UserCommand& cmd ) {
     if ( const auto* bc = std::get_if<BattleCommand>( &cmd ) ) {
-      std::cout << magic_enum::enum_name( bc->action )
-                << " (" << bc->destination.x_ << ", " << bc->destination.y_ << ')';
+      std::cout << magic_enum::enum_name( bc->action ) << " (" << bc->destination.x_ << ", " << bc->destination.y_
+                << ')';
     } else {
       std::cout << "non-battle command";
     }
@@ -168,11 +167,8 @@ void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::durat
 
   auto print_node_metrics = [this]( const MCTSNode& node ) {
     const double share =
-        ( visits_ > 0 )
-            ? ( ( static_cast<double>( node.visits_ ) * 100.0 ) / static_cast<double>( visits_ ) )
-            : 0.0;
-    const double avg_score =
-        ( node.visits_ > 0 ) ? ( node.score_ / static_cast<double>( node.visits_ ) ) : 0.0;
+        ( visits_ > 0 ) ? ( ( static_cast<double>( node.visits_ ) * 100.0 ) / static_cast<double>( visits_ ) ) : 0.0;
+    const double avg_score = ( node.visits_ > 0 ) ? ( node.score_ / static_cast<double>( node.visits_ ) ) : 0.0;
     std::cout << node.visits_ << " wizyt (" << share << "%), śr. wynik=" << avg_score;
   };
 
@@ -180,18 +176,13 @@ void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::durat
   const auto old_prec = std::cout.precision();
   std::cout << std::fixed << std::setprecision( 6 );
 
-  std::cout << "[MCTS] " << ( best_child.moved_by_attacker_ ? "atakujący" : "obrońca" )
-            << " | symulacje=" << visits_
+  std::cout << "[MCTS] " << ( best_child.moved_by_attacker_ ? "atakujący" : "obrońca" ) << " | symulacje=" << visits_
             << " | czas=" << elapsed_ms << " ms (" << sims_per_sec << " sym/s)\n"
-            << "       węzły=" << total_nodes
-            << " (odwiedzone=" << visited_nodes
-            << ", liście=" << leaf_nodes
-            << ", ~" << approx_kib << " KiB samych węzłów)\n"
-            << "       głębokość: maks. odwiedzona=" << max_visited_depth
-            << ", maks. rozwinięta=" << max_depth
+            << "       węzły=" << total_nodes << " (odwiedzone=" << visited_nodes << ", liście=" << leaf_nodes << ", ~"
+            << approx_kib << " KiB samych węzłów)\n"
+            << "       głębokość: maks. odwiedzona=" << max_visited_depth << ", maks. rozwinięta=" << max_depth
             << ", śr. liści=" << avg_leaf_depth << '\n'
-            << "       rozgałęzienie: korzeń=" << children_.size()
-            << " (nieodwiedzone=" << unvisited_root_children
+            << "       rozgałęzienie: korzeń=" << children_.size() << " (nieodwiedzone=" << unvisited_root_children
             << "), śr. wewn.=" << avg_branching << '\n'
             << "       best: ";
   print_move( best_child.move_ );
@@ -241,7 +232,7 @@ MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getMostVisitedChild() noexcept
   assert( !children_.empty() );
   MCTSNode* best_child = &children_.front();
   best_visited = 0;
-  std::vector<std::pair<MCTSAlgorithm::MCTSNode*,double>> candidates = {};
+  std::vector<std::pair<MCTSAlgorithm::MCTSNode*, double>> candidates = {};
   for ( auto& child : children_ ) {
     tmp_visited = child.visits_;
     if ( tmp_visited > best_visited ) {
@@ -252,15 +243,15 @@ MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getMostVisitedChild() noexcept
   for ( auto& child : children_ ) {
     tmp_visited = child.visits_;
     if ( tmp_visited == best_visited ) {
-      candidates.emplace_back(&child,0);
+      candidates.emplace_back( &child, 0 );
     }
   }
-  if (candidates.size() > 1){
-    best_child = candidates.front().first; 
+  if ( candidates.size() > 1 ) {
+    best_child = candidates.front().first;
     double best_candidate = best_child->uctValue();
-    for (auto& candidate: candidates){
+    for ( auto& candidate : candidates ) {
       candidate.second = candidate.first->uctValue();
-      if(candidate.second > best_candidate){
+      if ( candidate.second > best_candidate ) {
         best_child = candidate.first;
         best_candidate = candidate.second;
       }
@@ -324,6 +315,16 @@ std::pair<MCTSAlgorithm::MCTSNode*, bool> MCTSAlgorithm::MCTSNode::nodeExpansion
   return std::make_pair( &children_.front(), false );
 }
 
+double MCTSAlgorithm::evaluateBattleState( const Battle& final_battle, double init_att_strength,
+                                           double init_def_strength ) noexcept {
+  return evaluateBattle( final_battle, init_att_strength, init_def_strength );
+}
+
+double MCTSAlgorithm::rollout( game::StateBattle& state_battle, double initial_attack_army,
+                               double initial_defender_army ) noexcept {
+  return MCTSNode::rollout( state_battle, initial_attack_army, initial_defender_army );
+}
+
 double MCTSAlgorithm::MCTSNode::rollout( game::StateBattle& state_battle, double initial_attack_army,
                                          double initial_defender_army ) noexcept {
   //@TODO add true rollout policy
@@ -382,7 +383,7 @@ UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
     if ( current.second ) {
       value = evaluateBattle( sim_state.viewBattle(), initial_attacker_strength, initial_defender_strength );
     } else {
-      value = MCTSNode::rollout( sim_state, initial_attacker_strength, initial_defender_strength );
+      value = rollout( sim_state, initial_attacker_strength, initial_defender_strength );
     }
     current.first->backPropagate( value );
   }

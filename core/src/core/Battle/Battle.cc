@@ -261,8 +261,8 @@ bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
   const auto& atk_hero = attacker_is_hero_att ? attacker_ : defender_;
   const auto& def_hero = attacker_is_hero_att ? defender_ : attacker_;
 
-  int attack_defense = attacker_unit.attack_ + atk_hero->stats().getPrimarySkills().attack_
-                      - defender_unit.defense_ - def_hero->stats().getPrimarySkills().defense_;
+  int attack_defense = attacker_unit.attack_ + atk_hero->stats().getPrimarySkills().attack_ - defender_unit.defense_
+                       - def_hero->stats().getPrimarySkills().defense_;
   int positive_attack = std::max( 0, attack_defense );
   positive_attack = std::min( 60, positive_attack );
   int positive_defense = std::max( 0, -attack_defense );
@@ -304,8 +304,7 @@ bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
   switch ( state_ ) {
     case battle::State::ATTACKING: return isAttackLegal( command );
     case battle::State::MOVING: return isMoveLegal( command );
-    default: assert( false && "Battle::isLegalCommand -> reached unknown state" );
-    return false;
+    default: assert( false && "Battle::isLegalCommand -> reached unknown state" ); return false;
   }
 }
 

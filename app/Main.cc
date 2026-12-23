@@ -27,6 +27,7 @@
 #include "aux/Err.hpp"
 // #include "core/Algorithms/IAlgorithm.hpp"
 // #include "core/Algorithms/MinimaxAI.h"
+#include "core/Algorithms/HeavyMCTSAlgorithm.h"
 #include "core/Algorithms/IAlgorithm.hpp"
 #include "core/Algorithms/MCTSAlgorithm.h"
 #include "core/Character/Character.h"
@@ -85,7 +86,7 @@ std::vector<std::shared_ptr<Player>> producePresetPlayers() noexcept {
 
   characters[0]->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 10 } );
   characters[0]->army().recruitUnitStack( UnitStack{ CastleUnitType::PIKEMAN, 15 } );
-  characters[0]->army().recruitUnitStack( UnitStack{ CastleUnitType::ANGEL, 10 } );
+  characters[0]->army().recruitUnitStack( UnitStack{ CastleUnitType::GRIFFIN, 10 } );
 
   std::vector<std::shared_ptr<Character>> characters_2;
   characters_2.push_back(
@@ -128,11 +129,11 @@ int main() {
   Game game{ producePresetPlayers(), MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
   // std::shared_ptr<IAlgorithm> ai_player_engine = Builder<MCTSAlgorithm>{}
   //         .build<std::shared_ptr>() ;
-  std::shared_ptr<IAlgorithm> ai_player_engine_mcts =
-      Builder<MCTSAlgorithm>{}
-      .setTimeLimit( std::chrono::milliseconds( 10000 ) )
-      .setMovedByAttacker(true)
-      .build<std::shared_ptr>();
+  std::shared_ptr<IAlgorithm> ai_player_engine_mcts = Builder<HeavyMCTSAlgorithm>{}
+                                                          .setTimeLimit( std::chrono::milliseconds( 10000 ) )
+                                                          .setMovedByAttacker( true )
+                                                          .setConstAttackPriority( 0.6 )
+                                                          .build<std::shared_ptr>();
   int window_scale_mult = 3;
   sf::RenderWindow window{
       sf::VideoMode{ sf::Vector2u{ static_cast<unsigned int>( graphics::WINDOW_WIDTH * window_scale_mult ),
@@ -177,6 +178,7 @@ int main() {
       }
     }
     game.applyCommand( command );
+    GameRenderer{ window, target, game }.render();
 
     auto* battle = game.getState().getBattle();
     if ( battle != nullptr && battle->isAIMove() ) {

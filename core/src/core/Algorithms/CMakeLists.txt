@@ -1,6 +1,7 @@
 add_library(Algorithms SHARED
     IAlgorithm.cc
     MCTSAlgorithm.cc
+    HeavyMCTSAlgorithm.cc
     MinimaxAI.cc
 )
 

@@ -63,4 +63,10 @@ class MCTSAlgorithm : public IAlgorithm {
   // MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept;
   MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker ) noexcept;
   [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
+
+ protected:
+  [[nodiscard]] virtual double rollout( game::StateBattle& state_battle, double initial_attack_army,
+                                        double initial_defender_army ) noexcept;
+  [[nodiscard]] static double evaluateBattleState( const Battle& final_battle, double init_att_strength,
+                                                   double init_def_strength ) noexcept;
 };
