@@ -130,7 +130,7 @@ int main() {
   //         .build<std::shared_ptr>() ;
   std::shared_ptr<IAlgorithm> ai_player_engine_mcts =
       Builder<MCTSAlgorithm>{}
-      .setTimeLimit( std::chrono::milliseconds( 4000 ) )
+      .setTimeLimit( std::chrono::milliseconds( 10000 ) )
       .setMovedByAttacker(true)
       .build<std::shared_ptr>();
   int window_scale_mult = 3;

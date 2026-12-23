@@ -36,11 +36,12 @@ class MCTSAlgorithm : public IAlgorithm {
     MCTSNode& operator=( const MCTSNode& ) = delete;
     MCTSNode( MCTSNode&& other ) noexcept;
     MCTSNode& operator=( MCTSNode&& other ) noexcept;
+    ~MCTSNode() = default;
     [[nodiscard]] const std::vector<MCTSAlgorithm::MCTSNode>& getChildren() const noexcept;
     [[nodiscard]] UserCommand getMove() const noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChild() noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getMostVisitedChild() noexcept;
-
+    void printSearchStats( std::chrono::steady_clock::duration elapsed, const MCTSNode& best_child ) const;
     void setMoves( const std::vector<UserCommand>& moves, bool moved_by_attacker );
     void setMoves( std::vector<UserCommand>&& moves, bool moved_by_attacker );
     [[nodiscard]] std::pair<MCTSAlgorithm::MCTSNode*, bool> selection( game::StateBattle& state_battle ) noexcept;
