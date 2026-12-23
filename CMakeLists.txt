@@ -38,12 +38,12 @@ FetchContent_Declare(
     SYSTEM
     FIND_PACKAGE_ARGS 3.0.1 COMPONENTS Graphics Window System
 )
-FetchContent_Declare(
-    json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG v3.12.0
-    SYSTEM
-)
+# FetchContent_Declare( # not used as of now
+#     json
+#     GIT_REPOSITORY https://github.com/nlohmann/json.git
+#     GIT_TAG v3.12.0
+#     SYSTEM
+# )
 FetchContent_Declare(
     magic_enum
     GIT_REPOSITORY https://github.com/Neargye/magic_enum.git
@@ -53,7 +53,7 @@ FetchContent_Declare(
 
 set(DEPENDENCIES
     SFML
-    json
+    # json # not used as of now
     magic_enum
 )
 
