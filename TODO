@@ -1,4 +1,4 @@
-1. write script to check for unncessary semicolons, like after a namespace:
+1.DONE write script to check for unncessary semicolons, like after a namespace:
 namespace T {};
               ^
 
@@ -6,3 +6,4 @@ namespace T {};
 3. normalize concept namestyle
 4. write scripts to normalize inscludes
 5. check if .cc file matches .h file method order
+6. check if 'requires' clause has parentheses

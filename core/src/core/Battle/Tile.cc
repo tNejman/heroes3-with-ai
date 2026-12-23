@@ -1,9 +1,6 @@
 #include "core/Battle/Tile.h"
 
-#include <memory>
-#include <utility>
-
-#include "engine/model/IGame/Coords.h"
+#include <engine/model/IGame/Coords.h>
 
 CoordPair Tile::getCoords() const {
   return this->coords_;

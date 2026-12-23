@@ -10,12 +10,13 @@
 #include <string>
 #include <utility>
 
-#include "core/Character/Character.h"
-#include "core/Magic/SpellBook.h"
-#include "core/Misc/ProjectLib.h"
-#include "core/Unit/UnitStack.h"
-#include "core/Unit/WarMachine.h"
-#include "engine/model/IGame/Coords.h"
+#include <engine/model/IGame/Coords.h>
+
+#include <core/Character/Character.h>
+#include <core/Magic/SpellBook.h>
+#include <core/Misc/ProjectLib.h>
+#include <core/Unit/UnitStack.h>
+#include <core/Unit/WarMachine.h>
 
 std::shared_ptr<Character> CharacterJsonLoader::doGetObject() {
   try {
@@ -249,12 +250,6 @@ std::array<std::shared_ptr<UnitStack>, 7> CharacterJsonLoader::loadParty() const
     FactionType faction_type = static_cast<FactionType>( unit_stack["faction"] );
     std::shared_ptr<const Unit> unit;
     switch ( faction_type ) {
-      case FactionType::FORGE: {
-        ForgeUnitType unit_type_forge = static_cast<ForgeUnitType>( unit_stack["unit_type"] );
-        auto faction_forge = std::dynamic_pointer_cast<FactionForge>( factions_[FACTION_FORGE_ID_MARKER] );
-        unit = faction_forge->getUnit( unit_type_forge );
-        break;
-      }
       case FactionType::CONFLUX: {
         ConfluxUnitType unit_type_conflux = static_cast<ConfluxUnitType>( unit_stack["unit_type"] );
         auto faction_conflux = std::dynamic_pointer_cast<FactionConflux>( factions_[FACTION_CONFLUX_ID_MARKER] );

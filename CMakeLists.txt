@@ -38,12 +38,12 @@ FetchContent_Declare(
     SYSTEM
     FIND_PACKAGE_ARGS 3.0.1 COMPONENTS Graphics Window System
 )
-FetchContent_Declare(
-    json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG v3.12.0
-    SYSTEM
-)
+# FetchContent_Declare( # not used as of now
+#     json
+#     GIT_REPOSITORY https://github.com/nlohmann/json.git
+#     GIT_TAG v3.12.0
+#     SYSTEM
+# )
 FetchContent_Declare(
     magic_enum
     GIT_REPOSITORY https://github.com/Neargye/magic_enum.git
@@ -53,7 +53,7 @@ FetchContent_Declare(
 
 set(DEPENDENCIES
     SFML
-    json
+    # json # not used as of now
     magic_enum
 )
 
@@ -77,7 +77,7 @@ endif()
 set(CMAKE_SUPPRESS_DEVELOPER_ERRORS "${_prev_dev_err}" CACHE BOOL "" FORCE)
 set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS "${_prev_dev_warn}" CACHE BOOL "" FORCE)
 
-set(TOOLS
+set(FETCH_TOOLS
     fetch_sprites.py
     fetch_fonts.py
 )
@@ -85,16 +85,16 @@ set(TOOLS
 option(FETCH_ASSETS "Download sprites at configure time" ON)
 if(FETCH_ASSETS)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
-    foreach(tool ${TOOLS})
+    foreach(tool ${FETCH_TOOLS})
         message(STATUS "Fetching ${tool}")
 
         execute_process(
-            COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/${tool} ${CMAKE_SOURCE_DIR}
+            COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/config/${tool} ${CMAKE_SOURCE_DIR}
             RESULT_VARIABLE rc
         )
 
         if(NOT rc EQUAL 0)
-            message(FATAL_ERROR "sprite fetch failed")
+            message(FATAL_ERROR "fetch failed ${tool}")
         endif()
     endforeach()
 
@@ -102,6 +102,7 @@ endif()
 
 set(ENGINE_MODEL_MODULES
     IGame
+    IGraphics
     Coords
 )
 
@@ -125,7 +126,32 @@ set(CORE_MODULES
     WorldMap
 )
 
-add_compile_options(-freflection -fdiagnostics-all-candidates)
+add_compile_options(-freflection) # -fdiagnostics-all-candidates
+
+set(PRE_COMPILE_REQUIREMENTS
+    sort_and_clean_visitor_template
+    check_include_style
+    check_semicolon_after_namespace_close
+)
+
+if(NOT DEFINED ENV{CI})
+    list(APPEND PRE_COMPILE_REQUIREMENTS
+        clang_update_auto_includes
+        clang_format_all
+    )
+endif()
+
+add_custom_target(t_pre_compile_requirements ALL
+    COMMAND sh tools/run_pre_compile_tools_tests.sh ${PRE_COMPILE_REQUIREMENTS}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
+    VERBATIM
+
+    COMMAND sh tools/run_pre_compile_tools.sh ${PRE_COMPILE_REQUIREMENTS}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
+    VERBATIM
+)
 
 function(apply_compiler_flags target)
     target_compile_options(${target} PRIVATE
@@ -141,6 +167,8 @@ function(apply_compiler_flags target)
         -fno-omit-frame-pointer
         -fsanitize=address
         -fsanitize=undefined
+
+        -Wno-missing-field-initializers
 
         # --coverage
         >
@@ -159,7 +187,7 @@ foreach(module ${ENGINE_MODEL_MODULES})
     if(EXISTS ${CMAKE_SOURCE_DIR}/engine/model/src/engine/model/${module})
         add_subdirectory(${CMAKE_SOURCE_DIR}/engine/model/src/engine/model/${module})
     else()
-        MESSAGE("skipping nonexistent dir: ./engine/model/src/engine/model/${module}")
+        MESSAGE(STATUS "skipping nonexistent dir: ./engine/model/src/engine/model/${module}")
     endif()
 
     target_include_directories(${module} PUBLIC
@@ -167,6 +195,7 @@ foreach(module ${ENGINE_MODEL_MODULES})
         ${CMAKE_SOURCE_DIR}/engine/model/include/
     )
 
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 
@@ -176,8 +205,9 @@ foreach(module ${CORE_MODULES})
         ${CMAKE_SOURCE_DIR}/aux/include/
         ${CMAKE_SOURCE_DIR}/engine/model/include/
         ${CMAKE_SOURCE_DIR}/core/include/
-
     )
+
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 
@@ -195,6 +225,7 @@ foreach(module ${ENGINE_PLATFORM_MODULES})
         ${CMAKE_SOURCE_DIR}/engine/platform/include/
     )
 
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 

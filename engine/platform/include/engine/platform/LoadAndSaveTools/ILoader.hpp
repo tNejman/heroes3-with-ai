@@ -6,8 +6,8 @@
 #include <sstream>
 #include <string>
 
-#include "core/Exceptions/DamagedSaveException.hpp"
-#include "core/Exceptions/InvalidInputFileException.hpp"
+#include <core/Exceptions/DamagedSaveException.hpp>
+#include <core/Exceptions/InvalidInputFileException.hpp>
 
 template <typename TypeLoaded, typename TypeContainer>
 class ILoader {

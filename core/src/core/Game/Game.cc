@@ -8,8 +8,11 @@
 #include <variant>
 #include <vector>
 
-#include "aux/Err.hpp"
-#include "aux/Overload.hpp"
+#include <engine/model/IGraphics/IRVisitor.h>
+
+#include <aux/Err.hpp>
+#include <aux/Overload.hpp>
+
 #include "core/Algorithms/MinimaxAI.h"
 #include "core/Battle/Battle.h"
 #include "core/Character/Character.h"
@@ -23,7 +26,6 @@
 #include "core/Player/Player.h"
 #include "core/Unit/Faction.hpp"
 #include "core/WorldMap/WorldMap.h"
-#include "engine/model/IGraphics/IRVisitor.h"
 
 game::state::transition::StateTransition Game::handleStateIndependentCommand(
     const game::state::transition::StateIndependentCommand& command ) noexcept {
@@ -97,7 +99,6 @@ void Game::startBattle( const game::state::transition::RequestBattle& request ) 
 /* === @PUBLIC === */
 
 Game::Game( std::vector<std::shared_ptr<Player>>&& players, WorldMap&& world_map ) noexcept
-    // : context_( std::move( players ) ), minimax_( std::make_shared<MinimaxAI>() ) {
     : context_( std::move( players ) ), minimax_( nullptr ) {
   err::passCondOrAbort( context_.getPlayers().size() >= 2, "at least 2 players needed to play" );
   this->getStateStack().push( game::StateOverworld::createUniqueptr( std::move( world_map ) ) );

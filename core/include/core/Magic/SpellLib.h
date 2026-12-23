@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <array>
-#include <magic_enum/magic_enum.hpp>
 #include <variant>
 
-#include "aux/DisableCopyMoveStructHelper.hpp"
+#include <magic_enum/magic_enum.hpp>
+
+#include <aux/DisableCopyMoveStructHelper.hpp>
+
 #include "core/Character/SecondarySkill.h"
 #include "core/Unit/UnitsLib.h"
 
@@ -108,7 +110,7 @@ struct Special {
   // what does it do?
 };
 
-};  // namespace effect
+}  // namespace effect
 using Effect = std::variant<effect::Damage, effect::UnitBuff, effect::Summon, effect::Special>;
 
 // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

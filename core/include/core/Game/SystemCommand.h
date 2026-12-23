@@ -2,9 +2,10 @@
 
 #include <variant>
 
-#include "aux/IsNestedVariant.hpp"
-#include "aux/IsVariantMember.hpp"
-#include "engine/model/IGame/Coords.h"
+#include <engine/model/IGame/Coords.h>
+
+#include <aux/IsNestedVariant.hpp>
+#include <aux/IsVariantMember.hpp>
 
 namespace game::state::transition {
 
@@ -49,4 +50,4 @@ struct SystemCommand {
   }
 };
 
-};  // namespace game::state::transition
+}  // namespace game::state::transition

@@ -1,19 +1,19 @@
 #include "engine/platform/Input/InputHandler.h"
 
-#include <SFML/System/Clock.hpp>
-#include <SFML/System/Time.hpp>
-#include <SFML/Window/Event.hpp>
-#include <SFML/Window/Mouse.hpp>
 #include <cstddef>
 #include <optional>
 
-#include "core/Game/Game.h"
-#include "core/Game/UserCommand.hpp"
-#include "core/Misc/ProjectLib.h"
-#include "engine/model/IGame/Coords.h"
-#include "engine/model/IGame/IState.h"
+#include <SFML/Window/Event.hpp>
+#include <SFML/Window/Mouse.hpp>
+
+#include <engine/model/IGame/Coords.h>
+
 #include "engine/platform/Input/KeyboardHandler.h"
 #include "engine/platform/Input/MouseHandler.h"
+
+#include <core/Game/Game.h>
+#include <core/Game/UserCommand.hpp>
+#include <core/Misc/ProjectLib.h>
 
 /* ===== @PRIVATE ===== */
 

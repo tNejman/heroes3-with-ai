@@ -8,39 +8,17 @@
 
 #include <array>
 #include <cstddef>
-#include <magic_enum/magic_enum.hpp>
 #include <variant>
 
-#include "aux/DisableCopyMoveStructHelper.hpp"
-#include "aux/Enum.hpp"
-#include "aux/Err.hpp"
-#include "aux/Overload.hpp"
+#include <magic_enum/magic_enum.hpp>
+
+#include <aux/DisableCopyMoveStructHelper.hpp>
+#include <aux/Enum.hpp>
+#include <aux/Overload.hpp>
 
 enum class FactionAttitude : char { EVIL, NEUTRAL, GOOD };
 
-// FORGE is not a HoMM3 town (it was cut from Armageddon's Blade); its units are placeholders.
-enum class FactionType : char {
-  FORGE,
-  CONFLUX,
-  CASTLE,
-  RAMPART,
-  TOWER,
-  INFERNO,
-  NECROPOLIS,
-  DUNGEON,
-  STRONGHOLD,
-  FORTRESS
-};
-
-enum class ForgeUnitType : char {
-  GRUNT = 0,
-  CYBER_DEAD = 1,
-  PYRO = 2,
-  STINGER = 3,
-  JUMP_SOLDIER = 4,
-  TANK = 5,
-  JUGGERNAUT = 6,
-};
+enum class FactionType : char { CONFLUX, CASTLE, RAMPART, TOWER, INFERNO, NECROPOLIS, DUNGEON, STRONGHOLD, FORTRESS };
 
 enum class ConfluxUnitType : char {
   PIXIE = 0,
@@ -136,8 +114,8 @@ enum class WarMachineType : char { BALLISTA = 0, AMMO_CART = 1, FIRST_AID_TENT =
 
 // New alternatives are appended so existing variant indices stay stable.
 using UnitTypeV =
-    std::variant<ForgeUnitType, ConfluxUnitType, CastleUnitType, WarMachineType, RampartUnitType, TowerUnitType,
-                 InfernoUnitType, NecropolisUnitType, DungeonUnitType, StrongholdUnitType, FortressUnitType>;
+    std::variant<ConfluxUnitType, CastleUnitType, WarMachineType, RampartUnitType, TowerUnitType, InfernoUnitType,
+                 NecropolisUnitType, DungeonUnitType, StrongholdUnitType, FortressUnitType>;
 
 // NOLINTBEGIN(cppcoreguidelines-avoid-const-or-ref-data-members)
 struct UnitData {
@@ -223,114 +201,6 @@ constexpr inline std::array WAR_MACHINES_PRESET = {
 };
 
 // @Warning @deprecated
-constexpr inline std::array UNITS_PRESET_FORGE = {
-    UnitData{
-        .type_ = ForgeUnitType::GRUNT,
-        .level_ = 1,
-        .attack_ = 0,
-        .defense_ = 0,
-        .min_damage_ = 0,
-        .max_damage_ = 0,
-        .health_ = 0,
-        .speed_ = 0,
-        .counter_attack_ = 0,
-        .growth_ = 0,
-        .cost_ = 0,
-        .fight_value_ = 100,
-        .is_range_ = false,
-    },
-    UnitData{
-        .type_ = ForgeUnitType::CYBER_DEAD,
-        .level_ = 1,
-        .attack_ = 0,
-        .defense_ = 0,
-        .min_damage_ = 0,
-        .max_damage_ = 0,
-        .health_ = 0,
-        .speed_ = 0,
-        .counter_attack_ = 0,
-        .growth_ = 0,
-        .cost_ = 0,
-        .fight_value_ = 100,
-        .is_range_ = false,
-    },
-    UnitData{
-        .type_ = ForgeUnitType::PYRO,
-        .level_ = 1,
-        .attack_ = 0,
-        .defense_ = 0,
-        .min_damage_ = 0,
-        .max_damage_ = 0,
-        .health_ = 0,
-        .speed_ = 0,
-        .counter_attack_ = 0,
-        .growth_ = 0,
-        .cost_ = 0,
-        .fight_value_ = 100,
-        .is_range_ = false,
-    },
-    UnitData{
-        .type_ = ForgeUnitType::STINGER,
-        .level_ = 1,
-        .attack_ = 0,
-        .defense_ = 0,
-        .min_damage_ = 0,
-        .max_damage_ = 0,
-        .health_ = 0,
-        .speed_ = 0,
-        .counter_attack_ = 0,
-        .growth_ = 0,
-        .cost_ = 0,
-        .fight_value_ = 100,
-        .is_range_ = false,
-    },
-    UnitData{
-        .type_ = ForgeUnitType::JUMP_SOLDIER,
-        .level_ = 1,
-        .attack_ = 0,
-        .defense_ = 0,
-        .min_damage_ = 0,
-        .max_damage_ = 0,
-        .health_ = 0,
-        .speed_ = 0,
-        .counter_attack_ = 0,
-        .growth_ = 0,
-        .cost_ = 0,
-        .fight_value_ = 100,
-        .is_range_ = false,
-    },
-    UnitData{
-        .type_ = ForgeUnitType::TANK,
-        .level_ = 1,
-        .attack_ = 0,
-        .defense_ = 0,
-        .min_damage_ = 0,
-        .max_damage_ = 0,
-        .health_ = 0,
-        .speed_ = 0,
-        .counter_attack_ = 0,
-        .growth_ = 0,
-        .cost_ = 0,
-        .fight_value_ = 100,
-        .is_range_ = false,
-    },
-    UnitData{
-        .type_ = ForgeUnitType::JUGGERNAUT,
-        .level_ = 1,
-        .attack_ = 0,
-        .defense_ = 0,
-        .min_damage_ = 0,
-        .max_damage_ = 0,
-        .health_ = 0,
-        .speed_ = 0,
-        .counter_attack_ = 0,
-        .growth_ = 0,
-        .cost_ = 0,
-        .fight_value_ = 100,
-        .is_range_ = false,
-    },
-};  // TODO
-
 constexpr inline std::array UNITS_PRESET_CASTLE = {
     UnitData{ .type_ = CastleUnitType::PIKEMAN,
               .level_ = 1,
@@ -1189,7 +1059,6 @@ constexpr const UnitData& getUnitDataFromType( UnitTypeV type ) {
           [&]( StrongholdUnitType t ) -> const UnitData& { return UNITS_PRESET_STRONGHOLD[static_cast<size_t>( t )]; },
           [&]( FortressUnitType t ) -> const UnitData& { return UNITS_PRESET_FORTRESS[static_cast<size_t>( t )]; },
           [&]( ConfluxUnitType t ) -> const UnitData& { return UNITS_PRESET_CONFLUX[static_cast<size_t>( t )]; },
-          [&]( ForgeUnitType t ) -> const UnitData& { return UNITS_PRESET_FORGE[static_cast<size_t>( t )]; },
           [&]( WarMachineType t ) -> const UnitData& { return WAR_MACHINES_PRESET[static_cast<size_t>( t )]; } },
       type );
 }
@@ -1207,7 +1076,6 @@ static_assert( UNITS_PRESET_DUNGEON.size() == EXPECTED_UNITS_PRESET_COUNT );
 static_assert( UNITS_PRESET_STRONGHOLD.size() == EXPECTED_UNITS_PRESET_COUNT );
 static_assert( UNITS_PRESET_FORTRESS.size() == EXPECTED_UNITS_PRESET_COUNT );
 static_assert( UNITS_PRESET_CONFLUX.size() == EXPECTED_UNITS_PRESET_COUNT );
-static_assert( UNITS_PRESET_FORGE.size() == EXPECTED_UNITS_PRESET_COUNT );
 
 template <Enum E>
 consteval bool areAllUnitsPreset(
@@ -1222,7 +1090,6 @@ consteval bool areAllUnitsPreset(
 }
 
 static_assert( areAllUnitsPreset<WarMachineType>( WAR_MACHINES_PRESET ) );
-static_assert( areAllUnitsPreset<ForgeUnitType>( UNITS_PRESET_FORGE ) );
 static_assert( areAllUnitsPreset<CastleUnitType>( UNITS_PRESET_CASTLE ) );
 static_assert( areAllUnitsPreset<RampartUnitType>( UNITS_PRESET_RAMPART ) );
 static_assert( areAllUnitsPreset<TowerUnitType>( UNITS_PRESET_TOWER ) );

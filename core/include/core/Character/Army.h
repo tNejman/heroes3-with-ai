@@ -8,9 +8,10 @@
 #include <array>
 #include <cstddef>
 #include <functional>
-#include <magic_enum/magic_enum.hpp>
 #include <optional>
 #include <vector>
+
+#include <magic_enum/magic_enum.hpp>
 
 #include "core/Unit/UnitStack.h"
 #include "core/Unit/UnitsLib.h"

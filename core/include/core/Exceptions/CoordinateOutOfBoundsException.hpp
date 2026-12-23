@@ -5,8 +5,9 @@
 #include <string>
 #include <utility>
 
+#include <engine/model/IGame/Coords.h>
+
 #include "core/Misc/Formatter.hpp"  // IWYU pragma: keep
-#include "engine/model/IGame/Coords.h"
 
 class CoordinateOutOfBoundsException : public std::exception {
  private:

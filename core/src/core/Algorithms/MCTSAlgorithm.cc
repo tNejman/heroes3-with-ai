@@ -1,7 +1,5 @@
 #include "core/Algorithms/MCTSAlgorithm.h"
 
-#include <sys/types.h>
-
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -11,9 +9,11 @@
 #include <variant>
 #include <vector>
 
+#include <sys/types.h>
+
 #include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 
 constexpr inline double INF_SCORE = 1e9;
 constexpr inline double CP_CONSTANT = 2 * ( 1 / std::numbers::sqrt2 );

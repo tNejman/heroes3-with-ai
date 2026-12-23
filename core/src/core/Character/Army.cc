@@ -7,7 +7,8 @@
 #include <ranges>
 #include <vector>
 
-#include "aux/Err.hpp"
+#include <aux/Err.hpp>
+
 #include "core/Exceptions/NotEmptySlotException.hpp"
 #include "core/Unit/UnitStack.h"
 

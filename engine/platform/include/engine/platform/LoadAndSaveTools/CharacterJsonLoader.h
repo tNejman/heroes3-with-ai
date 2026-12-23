@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include <engine/model/IGame/Coords.h>
+
 #include "engine/Artifact/Artifact.h"
 #include "engine/Character/Character.h"
 #include "engine/Character/SecondarySkill.h"
@@ -12,7 +14,6 @@
 #include "engine/Unit/Unit.h"
 #include "engine/Unit/UnitStack.h"
 #include "engine/Unit/WarMachine.h"
-#include "engine/model/IGame/Coords.h"
 
 class CharacterJsonLoader : public IJsonLoader<Character> {
  private:

@@ -5,12 +5,13 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <magic_enum/magic_enum.hpp>
 #include <map>
 #include <string>
 #include <unordered_map>
 
-#include "engine/model/IGame/Coords.h"
+#include <magic_enum/magic_enum.hpp>
+
+#include <engine/model/IGame/Coords.h>
 
 /*
 ====== WORLD MAP ======
@@ -124,7 +125,6 @@ const std::map<int, int> SPEED_TO_MOVEMENT = { {
 
 constexpr std::size_t AMOUNT_OF_RESOURCES = 7;
 
-constexpr inline int FACTION_FORGE_ID_MARKER = 0;
 constexpr inline int FACTION_CONFLUX_ID_MARKER = 1;
 constexpr inline int FACTION_CASTLE_ID_MARKER = 2;
 

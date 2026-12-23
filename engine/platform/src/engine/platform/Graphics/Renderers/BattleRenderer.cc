@@ -1,11 +1,13 @@
 #include "engine/platform/Graphics/Renderers/BattleRenderer.h"
 
-#include <engine/platform/Graphics/GraphicsLib.h>
-#include <engine/platform/Graphics/SpriteFactory.h>
+#include <cmath>
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <variant>
 
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Font.hpp>
-#include <SFML/Graphics/Image.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
 #include <SFML/Graphics/RenderTexture.hpp>
@@ -13,25 +15,24 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include <SFML/System/Vector2.hpp>
-#include <cmath>
-#include <cstddef>
-#include <engine/platform/Graphics/Renderers/IRenderer.hpp>
-#include <iterator>
-#include <memory>
-#include <optional>
-#include <string>
-#include <utility>
-#include <variant>
 
-#include "aux/Err.hpp"
-#include "aux/Overload.hpp"
-#include "aux/_NotImplementedException.hpp"
-#include "core/Battle/Battle.h"
-#include "core/Battle/Tile.h"  // IWYU pragma: keep
-#include "core/Game/UserCommand.hpp"
-#include "core/Misc/ProjectLib.h"
-#include "core/Unit/UnitStack.h"
-#include "engine/model/IGame/Coords.h"
+#include <engine/model/IGame/Coords.h>
+#include <engine/model/IGraphics/ISpriteFactory.h>
+
+#include "engine/platform/Graphics/GraphicsHelperFunctions.hpp"
+#include "engine/platform/Graphics/GraphicsLib.h"
+#include "engine/platform/Graphics/Renderers/IRenderer.hpp"
+#include "engine/platform/Graphics/SpriteBindingDefs.h"  // IWYU pragma: keep
+
+#include <aux/Err.hpp>
+#include <aux/_NotImplementedException.hpp>
+
+#include <core/Battle/Battle.h>
+#include <core/Battle/Tile.h>  // IWYU pragma: keep
+#include <core/Game/StateBattle.h>
+#include <core/Game/UserCommand.hpp>
+#include <core/Misc/ProjectLib.h>
+#include <core/Unit/UnitStack.h>
 
 [[nodiscard]] std::pair<int, int> BattleRenderer::getHexagonOffset( CoordPair coords ) noexcept {
   int offset_x = graphics::BATTLE_MAP_SPRITE_INITIAL_OFFSET_X_ODD + ( coords.x_ * graphics::BATTLE_MAP_SPRITE_X_DELTA );
@@ -48,7 +49,8 @@
 void BattleRenderer::renderBackground() noexcept {
   Terrain background = object_.get().getBattlefield()->getBackground();
   sf::Sprite background_sprite =
-      SpriteFactory::getSpriteFromBindingV( Tagged<Terrain, SpriteDomain::BATTLE>( background ) );
+      // SpriteFactory::getSpriteFromBindingV( Tagged<Terrain, SpriteDomain::BATTLE>( background ) );
+      SpriteFactory::make<Terrain, game::StateBattle>( background );
   target_render_texture_.get().draw( background_sprite );
 }
 void BattleRenderer::renderCharacters() noexcept {
@@ -56,12 +58,14 @@ void BattleRenderer::renderCharacters() noexcept {
   const auto defender = object_.get().getDefender();
 
   sf::Sprite attacker_sprite =
-      SpriteFactory::getSpriteFromBindingV( attacker->getType(), CharacterMoveDirection::DOWN_RIGHT );
+      // SpriteFactory::getSpriteFromBindingV( attacker->getType(), CharacterMoveDirection::DOWN_RIGHT );
+      SpriteFactory::make<Character, game::StateBattle>( *attacker );  // @TODO fix to actual battle sprites
   attacker_sprite.setPosition( { 0, 0 } );
   target_render_texture_.get().draw( attacker_sprite );
 
   sf::Sprite defender_sprite =
-      SpriteFactory::getSpriteFromBindingV( attacker->getType(), CharacterMoveDirection::DOWN_LEFT );
+      // SpriteFactory::getSpriteFromBindingV( attacker->getType(), CharacterMoveDirection::DOWN_LEFT );
+      SpriteFactory::make<Character, game::StateBattle>( *attacker );  // @TODO fix to actual battle sprites
   const sf::FloatRect defender_bounds{ defender_sprite.getGlobalBounds() };
   const float target_width{ static_cast<float>( target_render_texture_.get().getSize().x ) };
   defender_sprite.move(
@@ -73,7 +77,7 @@ void BattleRenderer::renderCharacters() noexcept {
 void BattleRenderer::renderGrid() noexcept {
   const static sf::Texture combined_hexagons_texture = [] {
     sf::RenderTexture combined_hexagons{ sf::Vector2u{ graphics::WINDOW_WIDTH, graphics::WINDOW_HEIGHT } };
-    sf::Sprite hex_sprite = SpriteFactory::getSpriteFromBindingV( HexagonType::EMPTY );
+    sf::Sprite hex_sprite = SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::EMPTY );
     combined_hexagons.clear( sf::Color::Transparent );
 
     for ( int x = 0; x < MAP_WIDTH_BF; ++x ) {
@@ -101,17 +105,17 @@ void BattleRenderer::renderMoves() noexcept {
       switch ( command.action_ ) {
         case game::state::transition::BattleCommand::Action::MOVE: {
           offset = getHexagonOffset( command.destination_ );
-          return SpriteFactory::getSpriteFromBindingV( HexagonType::MOVE );
+          return SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::MOVE );
           break;
         }
         case game::state::transition::BattleCommand::Action::ATTACK: {
           offset = getHexagonOffset( command.destination_ );
-          return SpriteFactory::getSpriteFromBindingV( HexagonType::ATTACK );
+          return SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::ATTACK );
           break;
         }
         case game::state::transition::BattleCommand::Action::WAIT: {
           offset = getHexagonOffset( object_.get().getUnitInAction()->getCoordsInBattle() );
-          return SpriteFactory::getSpriteFromBindingV( HexagonType::IN_ACTION );
+          return SpriteFactory::make<HexagonType, game::StateBattle>( HexagonType::IN_ACTION );
           break;
         }
         case game::state::transition::BattleCommand::Action::DEFEND: {
@@ -150,20 +154,25 @@ void BattleRenderer::renderObjects() noexcept {
                   == nullptr ) {
         continue;
       }
-      const UnitStack* unit =
-          object_.get().getBattlefield()->getGrid()[x][static_cast<size_t>( y )]->getObject()->asUnit();
+      const UnitStack* unit = object_.get()
+                                  .getBattlefield()
+                                  ->getGrid()[x][static_cast<size_t>( y )]
+                                  ->getObject()
+                                  ->asUnit();  // @TODO cleanup readability
 
-      sf::Sprite unit_sprite = SpriteFactory::getSpriteFromBindingV( unit->getData().type_ );
+      sf::Sprite unit_sprite =
+          // SpriteFactory::getSpriteFromBindingV( unit->getData().type_ ); // @TODO make sure this is ok
+          SpriteFactory::make<UnitStack, game::StateBattle>( *unit );
       auto [tile_offset_x, tile_offset_y] = getHexagonOffset( unit->getCoordsInBattle() );
       auto unit_draw_x = static_cast<float>( tile_offset_x )
                          + ( static_cast<float>( graphics::HEXAGON_SPRITE_WIDTH ) / 2 )
                          - ( static_cast<float>( unit_sprite.getTextureRect().size.x ) / 2 );
-      auto unit_draw_y = static_cast<float>( tile_offset_y + FEET_FROM_TOP_OFFSET
-                                             - SpriteFactory::getFootHeightForUnit( unit->getData().type_ ) );
+      auto unit_draw_y =
+          static_cast<float>( tile_offset_y + FEET_FROM_TOP_OFFSET - graphics::getFootHeightForUnit( *unit ) );
       unit_sprite.setPosition( sf::Vector2f{ unit_draw_x, unit_draw_y } );
 
       if ( object_.get().getDefender()->army().containsInParty( *unit ) ) {
-        SpriteFactory::flipSpriteHorizontally( unit_sprite );
+        graphics::flipSpriteHorizontally( unit_sprite );
       }
 
       target_render_texture_.get().draw( unit_sprite );

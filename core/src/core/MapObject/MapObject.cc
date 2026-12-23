@@ -1,10 +1,11 @@
 #include "core/MapObject/MapObject.h"
 
-#include "engine/model/IGame/Coords.h"
+#include <engine/model/IGame/Coords.h>
 
-MapObject::MapObject( CoordPair coords ) : coords_( coords ), is_traversable_( false ) {};
+MapObject::MapObject( CoordPair coords ) noexcept : coords_( coords ), is_traversable_( false ) {};
 
-MapObject::MapObject( CoordPair coords, bool is_traversable ) : coords_( coords ), is_traversable_( is_traversable ) {};
+MapObject::MapObject( CoordPair coords, bool is_traversable ) noexcept
+    : coords_( coords ), is_traversable_( is_traversable ) {};
 
 CoordPair MapObject::getCoords() const noexcept {
   return coords_;

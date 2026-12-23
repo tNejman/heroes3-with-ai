@@ -1,8 +1,7 @@
+
 #include <gtest/gtest.h>
 
-#include <magic_enum/magic_enum.hpp>
-#include <variant>
-
+#include "core/Unit/Faction.hpp"
 #include "core/Unit/UnitStack.h"
 #include "core/Unit/UnitsLib.h"
 
@@ -16,9 +15,9 @@ template <typename UnitType>
 class UnitPresetTest : public ::testing::Test {};
 }  // namespace
 
-using UnitTypes = ::testing::Types<CastleUnitType, RampartUnitType, TowerUnitType, InfernoUnitType, NecropolisUnitType,
-                                   DungeonUnitType, StrongholdUnitType, FortressUnitType, ConfluxUnitType,
-                                   ForgeUnitType, WarMachineType>;
+using UnitTypes =
+    ::testing::Types<CastleUnitType, RampartUnitType, TowerUnitType, InfernoUnitType, NecropolisUnitType,
+                     DungeonUnitType, StrongholdUnitType, FortressUnitType, ConfluxUnitType, WarMachineType>;
 TYPED_TEST_SUITE( UnitPresetTest, UnitTypes );
 
 TYPED_TEST( UnitPresetTest, lookupReturnsDataOfRequestedType ) {
@@ -32,7 +31,6 @@ TYPED_TEST( UnitPresetTest, lookupReturnsDataOfRequestedType ) {
   }
 }
 
-// All HoMM3 towns have real stats; Forge (not a HoMM3 town) is still a zero placeholder, so it is excluded.
 namespace {
 template <typename UnitType>
 class TownUnitPresetTest : public ::testing::Test {};

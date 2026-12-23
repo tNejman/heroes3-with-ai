@@ -10,7 +10,7 @@
 #include "core/Algorithms/IAlgorithm.hpp"
 #include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 
 class Move;
 struct CoordPair;
