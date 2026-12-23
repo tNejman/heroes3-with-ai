@@ -132,9 +132,14 @@ set(PRE_COMPILE_REQUIREMENTS
     sort_and_clean_visitor_template
     check_include_style
     check_semicolon_after_namespace_close
-    clang_update_auto_includes
-    clang_format_all
 )
+
+if(NOT DEFINED ENV{CI})
+    list(APPEND PRE_COMPILE_REQUIREMENTS
+        clang_update_auto_includes
+        clang_format_all
+    )
+endif()
 
 add_custom_target(t_pre_compile_requirements ALL
     COMMAND sh tools/run_pre_compile_tools_tests.sh ${PRE_COMPILE_REQUIREMENTS}
