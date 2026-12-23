@@ -19,6 +19,7 @@
 #include <memory>
 #include <meta>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -127,9 +128,11 @@ int main() {
   Game game{ producePresetPlayers(), MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
   // std::shared_ptr<IAlgorithm> ai_player_engine = Builder<MCTSAlgorithm>{}
   //         .build<std::shared_ptr>() ;
-  std::shared_ptr<IAlgorithm> ai_player_engine_mcts = Builder<MCTSAlgorithm>{}
-          .setTimeLimit(std::chrono::milliseconds(4000))
-          .build<std::shared_ptr>() ; 
+  std::shared_ptr<IAlgorithm> ai_player_engine_mcts =
+      Builder<MCTSAlgorithm>{}
+      .setTimeLimit( std::chrono::milliseconds( 4000 ) )
+      .setMovedByAttacker(true)
+      .build<std::shared_ptr>();
   int window_scale_mult = 3;
   sf::RenderWindow window{
       sf::VideoMode{ sf::Vector2u{ static_cast<unsigned int>( graphics::WINDOW_WIDTH * window_scale_mult ),
@@ -179,10 +182,11 @@ int main() {
     if ( battle != nullptr && battle->isAIMove() ) {
       std::shared_ptr<Battle> battle_copy = battle->copy();
       game::StateBattle state_battle( *battle_copy );
-      std::shared_ptr<UserCommand> user_command = std::make_shared<UserCommand>( ai_player_engine_mcts->getBestMove( state_battle ) );
+      std::shared_ptr<UserCommand> user_command =
+          std::make_shared<UserCommand>( ai_player_engine_mcts->getBestMove( state_battle ) );
       auto command_to_print = std::get<BattleCommand>( *user_command.get() );
-      std::cout << "prediction " << command_to_print.destination;
-
+      std::cout << "prediction " << command_to_print.destination << std::endl;
+      game.applyCommand( command_to_print );
     }
     GameRenderer{ window, target, game }.render();
   }

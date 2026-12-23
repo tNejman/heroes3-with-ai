@@ -35,7 +35,7 @@ class StateOverworld : public game::StateOf<WorldMapCommand, WorldMapSystemComma
   [[nodiscard]] game::StateTransition applyCommand( const UserCommand& command,
                                                     game::Context& context ) noexcept override;
   [[nodiscard]] game::StateTransition applyCommand( const UserCommand& command ) noexcept override;
-  [[nodiscard]] game::StateTransition applyCommand( const UserCommand &command, bool deterministic ) noexcept override;
+  [[nodiscard]] game::StateTransition applyCommand( const UserCommand& command, bool deterministic ) noexcept override;
 
   [[nodiscard]] bool isLegalCommand( const UserCommand& command ) const noexcept override;
 

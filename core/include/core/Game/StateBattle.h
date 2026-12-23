@@ -22,7 +22,7 @@ class StateBattle : public game::StateOf<BattleCommand, BattleSystemCommand> {
   [[nodiscard]] static std::vector<BattleCommand> createWaitCommands( const Battle &battle ) noexcept;
 
   [[nodiscard]] game::StateTransition handleMoveStack( const BattleCommand & ) noexcept;
-  [[nodiscard]] game::StateTransition handleAttackStack( const BattleCommand &, bool deterministic) noexcept;
+  [[nodiscard]] game::StateTransition handleAttackStack( const BattleCommand &, bool deterministic ) noexcept;
   [[nodiscard]] game::StateTransition handleWait() noexcept;
   // StateTransition handleDefend( const Defend & ) noexcept;
 
@@ -45,7 +45,7 @@ class StateBattle : public game::StateOf<BattleCommand, BattleSystemCommand> {
   void accept( IRVisitor &v ) const noexcept override;
   [[gnu::returns_nonnull]] Battle *getBattle() noexcept override;
   const Battle &viewBattle() const noexcept;
-  void setBattle(Battle& battle) noexcept;
+  void setBattle( Battle &battle ) noexcept;
   game::StateBattle copy();
 };
 

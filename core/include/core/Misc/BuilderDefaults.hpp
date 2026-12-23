@@ -28,9 +28,9 @@ struct BuilderDefaults<Character> {
 
 template <>
 struct BuilderDefaults<MCTSAlgorithm> {
-static constexpr std::chrono::milliseconds time_limit{std::chrono::milliseconds(2000)};
+  static constexpr std::chrono::milliseconds time_limit{ std::chrono::milliseconds( 2000 ) };
+  static constexpr bool moved_by_attacker{false};
 };
-
 
 template <>
 struct BuilderIdGenerator<Character> {

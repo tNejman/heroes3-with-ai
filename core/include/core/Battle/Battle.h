@@ -82,8 +82,6 @@ class Battle : public std::enable_shared_from_this<Battle> {
   bool attack( UnitStack& attacker, UnitStack& defender );
   bool deterministicAttack( UnitStack& attacker, UnitStack& defender );
 
-  
-
   [[nodiscard]] bool isUnitBlocked( const UnitStack& ) const noexcept;
   [[nodiscard]] bool isLegalCommand( const BattleCommand& ) const noexcept;
 

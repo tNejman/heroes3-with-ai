@@ -80,60 +80,43 @@
   return valid_moves;
 }
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createAttackCommands( const Battle &battle_ ) noexcept {
+[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createAttackCommands( const Battle& battle ) noexcept {
   std::vector<BattleCommand> valid_moves;
-  if ( battle_.getUnitInAction() == nullptr ) {
+  const UnitStack* active = battle.getUnitInAction();
+  if ( active == nullptr ) {
     return valid_moves;
   }
 
-  CoordPair start = battle_.getUnitInAction()->getCoordsInBattle();
-  uint32_t distance = ( battle_.getUnitInAction()->getData().is_range_ ) ? std::numeric_limits<uint32_t>::max() : 1;
+  const bool can_shoot = active->getData().is_range_ && !battle.isUnitBlocked( *active );
+  if ( can_shoot ) {
+    const auto& att_party = battle.getAttacker()->army().getParty();
+    const auto& def_party = battle.getDefender()->army().getParty();
+    const bool active_is_att = std::ranges::any_of(
+        att_party, [active]( const auto& u ) { return u && &*u == active; } );
+    const auto& enemy_party = active_is_att ? def_party : att_party;
 
-  std::queue<std::pair<std::shared_ptr<Tile>, uint32_t>> queue;
-  std::set<CoordPair> visited;
-
-  std::shared_ptr<Tile> start_tile = battle_.getBattlefield()->getTileByProxy( start );
-  if ( !start_tile ) {
+    valid_moves.reserve( enemy_party.size() );
+    for ( const auto& maybe_enemy : enemy_party ) {
+      if ( maybe_enemy ) {
+        valid_moves.push_back( BattleCommand{ .action = BattleCommand::Action::ATTACK,
+                                              .destination = maybe_enemy->getCoordsInBattle() } );
+      }
+    }
     return valid_moves;
   }
 
-  queue.emplace( start_tile, 0U );
-  visited.insert( start );
-  auto target_units = battle_.getUnitsInBattle();
-  while ( !queue.empty() ) {
-    auto [current_tile, cost] = queue.front();
-    queue.pop();
-
-    const CoordPair current_coords = current_tile->getCoords();
-    if ( cost > 0U && cost <= distance && current_tile->getObject() != nullptr ) {
-      // some magic to get defending unit
-      std::ranges::for_each( target_units, [&]( const UnitStack &unit_on_battlefield ) {
-        if ( current_coords == unit_on_battlefield.getCoordsInBattle()
-             && !battle_.isSameArmy( *battle_.getUnitInAction(), unit_on_battlefield ) ) {
-          valid_moves.push_back( BattleCommand{ .action = BattleCommand::Action::ATTACK,
-                                                .destination = unit_on_battlefield.getCoordsInBattle() } );
-        }
-      } );
-    }
-
-    if ( cost >= distance ) {
-      continue;
-    }
-
-    for ( const auto &neighbor_tile : battle_.getBattlefield()->getTileNeighbours( current_tile ) ) {
+  if ( auto start_tile = battle.getBattlefield()->getTileByProxy( active->getCoordsInBattle() ) ) {
+    for ( const auto& neighbor_tile : battle.getBattlefield()->getTileNeighbours( start_tile ) ) {
       if ( !neighbor_tile ) {
         continue;
       }
-
-      CoordPair neighbour_coords = neighbor_tile->getCoords();
-      // if (visited.count(neighbour_coords)) continue;
-      if ( auto it = visited.find( neighbour_coords ); it != visited.end() ) {
-        continue;
+      if ( auto* obj = neighbor_tile->getObject(); obj != nullptr ) {
+        if ( const UnitStack* target = obj->asUnit();
+             target != nullptr && !battle.isSameArmy( *active, *target ) ) {
+          valid_moves.push_back( BattleCommand{ .action = BattleCommand::Action::ATTACK,
+                                                .destination = target->getCoordsInBattle() } );
+        }
       }
-      // if (neighbor_tile->getObject()) continue;
-
-      queue.emplace( neighbor_tile, cost + 1 );
-      visited.insert( neighbour_coords );
     }
   }
   return valid_moves;
@@ -152,12 +135,9 @@ game::StateTransition game::StateBattle::handleMoveStack( const BattleCommand &m
 game::StateTransition game::StateBattle::handleAttackStack( const BattleCommand &as, bool deterministic ) noexcept {
   auto *attacker = battle_.getUnitInAction();
   auto *defender = battle_.getUnitFromCoords( as.destination );
-  if(deterministic)
-  {
-    battle_.deterministicAttack(*attacker, *defender );
-  }
-  else
-  {
+  if ( deterministic ) {
+    battle_.deterministicAttack( *attacker, *defender );
+  } else {
     battle_.attack( *attacker, *defender );
   }
   if ( battle_.getState() == battle::State::WIN_ATTACKER ) {
@@ -166,6 +146,7 @@ game::StateTransition game::StateBattle::handleAttackStack( const BattleCommand 
   if ( battle_.getState() == battle::State::WIN_DEFENDER ) {
     return PopState{};  // TODO actual change
   }
+  battle_.setBattleState( battle::State::MOVING );
   battle_.nextUnit();
   return NoTransition{};
 }
@@ -241,20 +222,21 @@ game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
   return applyCommand( command );
 }
 [[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command ) noexcept {
-  return applyCommand(command, false);
+  return applyCommand( command, false );
 }
-[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command, bool deterministic ) noexcept {
+[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command,
+                                                                     bool deterministic ) noexcept {
   battle_.setPossibleMoves( this->legalCommands() );
-  
+
   if ( !isLegalCommand( command ) ) {
     // TODO log what got here
     return NoTransition{};
   }
   auto battle_command = std::get<BattleCommand>( command );
-  //std::cout << battle_command.destination << '\n';
-  
+  // std::cout << battle_command.destination << '\n';
+
   game::StateTransition transition = None{};
-  
+
   if ( battle_command.destination == battle_.getUnitInAction()->getCoordsInBattle() ) {
     transition = handleWait();
   } else if ( battle_.getState() == battle::State::ATTACKING ) {
@@ -274,7 +256,6 @@ game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
   }
   return transition;
 }
-
 
 [[nodiscard]] bool game::StateBattle::isLegalCommand( const UserCommand &command ) const noexcept {
   if ( !isCommandForThisState( command ) ) {
@@ -299,6 +280,6 @@ const Battle &game::StateBattle::viewBattle() const noexcept {
   return battle_;
 }
 
-void game::StateBattle::setBattle(Battle& battle) noexcept{
+void game::StateBattle::setBattle( Battle &battle ) noexcept {
   battle_ = std::move( *battle.copy() );
 }

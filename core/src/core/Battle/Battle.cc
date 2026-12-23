@@ -257,16 +257,19 @@ bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
   assert( !isSameArmy( attacker, defender ) );
   const auto& attacker_unit = attacker.getData();
   const auto& defender_unit = defender.getData();
+  const bool attacker_is_hero_att = isSameArmy( attacker, getAttackingArmy().front() );
+  const auto& atk_hero = attacker_is_hero_att ? attacker_ : defender_;
+  const auto& def_hero = attacker_is_hero_att ? defender_ : attacker_;
 
-  int attack_defense = attacker_unit.attack_ + attacker_->stats().getPrimarySkills().attack_ - defender_unit.defense_
-                       - defender_->stats().getPrimarySkills().defense_;
+  int attack_defense = attacker_unit.attack_ + atk_hero->stats().getPrimarySkills().attack_
+                      - defender_unit.defense_ - def_hero->stats().getPrimarySkills().defense_;
   int positive_attack = std::max( 0, attack_defense );
   positive_attack = std::min( 60, positive_attack );
   int positive_defense = std::max( 0, -attack_defense );
   positive_defense = std::min( 28, positive_defense );
   int min_damage = attacker_unit.min_damage_ * attacker.getSize();
   int max_damage = attacker_unit.max_damage_ * attacker.getSize();
-  int attacker_dmg = (min_damage+max_damage+1)/2;
+  int attacker_dmg = ( min_damage + max_damage + 1 ) / 2;
   // dmg  = base DMG * size * (1+0.05*(attack-defense)) * (1-0.025*(defense-attack)) * luck_multiplier
   double dmg = static_cast<double>( attacker_dmg ) * ( 1.0 + ( 0.05 * static_cast<double>( positive_attack ) ) )
                * ( 1.0 - ( 0.025 * static_cast<double>( positive_defense ) ) );
@@ -302,6 +305,7 @@ bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
     case battle::State::ATTACKING: return isAttackLegal( command );
     case battle::State::MOVING: return isMoveLegal( command );
     default: assert( false && "Battle::isLegalCommand -> reached unknown state" );
+    return false;
   }
 }
 
@@ -501,7 +505,7 @@ std::shared_ptr<Battle> Battle::copy() {
 
   for ( const auto& i : round_queue_old ) {
     for ( uint32_t j = 0; j < units_in_battle_old.size(); ++j ) {
-      if ( &i == &( units_in_battle_old[j] ) ) {
+      if ( &i.get() == &units_in_battle_old[j].get() ) {
         round_queue_new.push_back( units_in_battle_new[j] );
       }
     }

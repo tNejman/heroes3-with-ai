@@ -10,9 +10,16 @@ static inline std::mt19937& getRng() {
   return gen;
 }
 template <typename T>
-static const T& randomElement( const std::vector<T>& v ) {
+[[nodiscard]] T& randomElement( std::vector<T>& v ) {
   assert( !v.empty() );
-  std::uniform_int_distribution<std::size_t> dist( 0, v.size() - 1 );
+  std::uniform_int_distribution<std::size_t> dist( std::size_t{ 0 }, v.size() - 1 );
+  return v[dist( getRng() )];
+}
+
+template <typename T>
+[[nodiscard]] const T& randomElement( const std::vector<T>& v ) {
+  assert( !v.empty() );
+  std::uniform_int_distribution<std::size_t> dist( std::size_t{ 0 }, v.size() - 1 );
   return v[dist( getRng() )];
 }
 }  // namespace
