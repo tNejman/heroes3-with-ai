@@ -1,6 +1,7 @@
 #pragma once
 
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -41,6 +42,11 @@ class MCTSAlgorithm : public IAlgorithm {
     [[nodiscard]] UserCommand getMove() const noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChild() noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getMostVisitedChild() noexcept;
+    [[nodiscard]] int getVisits() const noexcept;
+    [[nodiscard]] double getScore() const noexcept;
+    // for multithread
+    void mergeStats( int visits, double score ) noexcept;
+    void mergeChildStats( std::size_t index, int visits, double score ) noexcept;
     void printSearchStats( std::chrono::steady_clock::duration elapsed, const MCTSNode& best_child ) const;
     void setMoves( const std::vector<UserCommand>& moves, bool moved_by_attacker );
     void setMoves( std::vector<UserCommand>&& moves, bool moved_by_attacker );
@@ -57,10 +63,8 @@ class MCTSAlgorithm : public IAlgorithm {
   std::chrono::milliseconds time_limit_{};
   MCTSNode base_node_;
 
-  // static double evaluator(std::shared_ptr<Battle> battle, std::shared_ptr<Move> move);
  public:
   MCTSAlgorithm() = delete;
-  // MCTSAlgorithm( std::chrono::milliseconds time_limit, MCTSNode base_node ) noexcept;
   MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker ) noexcept;
   [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
 
@@ -69,4 +73,7 @@ class MCTSAlgorithm : public IAlgorithm {
                                         double initial_defender_army ) noexcept;
   [[nodiscard]] static double evaluateBattleState( const Battle& final_battle, double init_att_strength,
                                                    double init_def_strength ) noexcept;
+  [[nodiscard]] std::chrono::milliseconds getTimeLimit() const noexcept;
+  [[nodiscard]] static bool isAttackerTurnState( const Battle& battle ) noexcept;
+  [[nodiscard]] static double calculateArmyStrength( const Character& ch ) noexcept;
 };

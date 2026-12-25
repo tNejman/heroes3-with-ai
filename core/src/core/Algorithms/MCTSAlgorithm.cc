@@ -94,6 +94,24 @@ MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::operator=( MCTSNode&& other ) 
   return *this;
 }
 
+int MCTSAlgorithm::MCTSNode::getVisits() const noexcept {
+  return visits_;
+}
+
+double MCTSAlgorithm::MCTSNode::getScore() const noexcept {
+  return score_;
+}
+
+void MCTSAlgorithm::MCTSNode::mergeStats( int visits, double score ) noexcept {
+  visits_ += visits;
+  score_ += score;
+}
+
+void MCTSAlgorithm::MCTSNode::mergeChildStats( std::size_t index, int visits, double score ) noexcept {
+  assert( index < children_.size() );
+  children_[index].mergeStats( visits, score );
+}
+
 void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::duration elapsed,
                                                 const MCTSNode& best_child ) const {
   // AI made printout function
@@ -207,6 +225,19 @@ const std::vector<MCTSAlgorithm::MCTSNode>& MCTSAlgorithm::MCTSNode::getChildren
 UserCommand MCTSAlgorithm::MCTSNode::getMove() const noexcept {
   return move_;
 }
+
+std::chrono::milliseconds MCTSAlgorithm::getTimeLimit() const noexcept {
+  return time_limit_;
+}
+
+bool MCTSAlgorithm::isAttackerTurnState( const Battle& battle ) noexcept {
+  return isAttackerTurn( battle );
+}
+
+double MCTSAlgorithm::calculateArmyStrength( const Character& ch ) noexcept {
+  return armyStrength( ch );
+}
+
 MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getBestChild() noexcept {
   double best_uct = NAN;
   double tmp_uct = NAN;
@@ -312,7 +343,7 @@ std::pair<MCTSAlgorithm::MCTSNode*, bool> MCTSAlgorithm::MCTSNode::nodeExpansion
   if ( std::holds_alternative<game::PopState>( state ) ) {
     return std::make_pair( to_return_node, true );
   }
-  return std::make_pair( &children_.front(), false );
+  return std::make_pair( to_return_node, false );
 }
 
 double MCTSAlgorithm::evaluateBattleState( const Battle& final_battle, double init_att_strength,
@@ -327,12 +358,11 @@ double MCTSAlgorithm::rollout( game::StateBattle& state_battle, double initial_a
 
 double MCTSAlgorithm::MCTSNode::rollout( game::StateBattle& state_battle, double initial_attack_army,
                                          double initial_defender_army ) noexcept {
-  //@TODO add true rollout policy
-  constexpr int ITER_COUNT_TO_CHECK_TIME = 20;
+  constexpr int MAX_ROLLOUT_SIZE = 20;
 
   int iters = 0;
   game::StateTransition state_transition = None{};
-  while ( !std::holds_alternative<game::PopState>( state_transition ) && iters++ < ITER_COUNT_TO_CHECK_TIME ) {
+  while ( !std::holds_alternative<game::PopState>( state_transition ) && iters++ < MAX_ROLLOUT_SIZE ) {
     const auto legal_moves = state_battle.legalCommands();
     if ( legal_moves.empty() ) {
       break;

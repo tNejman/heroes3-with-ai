@@ -29,28 +29,28 @@ constexpr int ROLLOUT_MAX_ITERS = 20;
 
   const auto dest_tile = battlefield->getTileByProxy( cmd.destination );
   if ( !dest_tile ) {
-      return false;
+    return false;
+  }
+
+  for ( const auto& neighbor_tile : battlefield->getTileNeighbours( dest_tile ) ) {
+    if ( !neighbor_tile ) {
+      continue;
     }
-    
-    for ( const auto& neighbor_tile : battlefield->getTileNeighbours( dest_tile ) ) {
-        if ( !neighbor_tile ) {
-            continue;
-        }
-        if ( auto* obj = neighbor_tile->getObject(); obj != nullptr ) {
-            if ( const UnitStack* target = obj->asUnit(); target != nullptr ) {
-                return std::ranges::any_of(
-            enemy_party, [target]( const auto& u ) { return u && std::addressof( *u ) == target; } );
+    if ( auto* obj = neighbor_tile->getObject(); obj != nullptr ) {
+      if ( const UnitStack* target = obj->asUnit(); target != nullptr ) {
+        return std::ranges::any_of( enemy_party,
+                                    [target]( const auto& u ) { return u && std::addressof( *u ) == target; } );
       }
     }
-}
+  }
 
-// Brak wroga na sąsiednim polu oznacza, że strzelec nie będzie zablokowany po ruchu
-return active_is_ranged;
+  // Brak wroga na sąsiednim polu oznacza, że strzelec nie będzie zablokowany po ruchu
+  return active_is_ranged;
 }
 }  // namespace
 
 const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
-                                                   const std::vector<UserCommand>& legal_moves ) const noexcept {
+                                                         const std::vector<UserCommand>& legal_moves ) const noexcept {
   if ( battle.getState() != battle::State::MOVING || legal_moves.size() <= 1 ) {
     return randomElement( legal_moves );
   }
@@ -94,8 +94,9 @@ const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
   return legal_moves[randomElement( choose_attack ? attack_indices : other_indices )];
 }
 
-HeavyMCTSAlgorithm::HeavyMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker, double const_attack_priority ) noexcept
-    : MCTSAlgorithm(time_limit, moved_by_attacker ), const_attack_priority_(const_attack_priority) {};
+HeavyMCTSAlgorithm::HeavyMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
+                                        double const_attack_priority ) noexcept
+    : MCTSAlgorithm( time_limit, moved_by_attacker ), const_attack_priority_( const_attack_priority ) {};
 
 double HeavyMCTSAlgorithm::rollout( game::StateBattle& state_battle, double initial_attack_army,
                                     double initial_defender_army ) noexcept {
