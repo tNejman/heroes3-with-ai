@@ -87,7 +87,8 @@
     return valid_moves;
   }
 
-  const bool can_shoot = active->getData().is_range_ && !battle.isUnitBlocked( *active ) && !battle.hasUnitInActionMoved();
+  const bool can_shoot =
+      active->getData().is_range_ && !battle.isUnitBlocked( *active ) && !battle.hasUnitInActionMoved();
   if ( can_shoot ) {
     const auto &att_party = battle.getAttacker()->army().getParty();
     const auto &def_party = battle.getDefender()->army().getParty();

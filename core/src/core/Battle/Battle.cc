@@ -209,7 +209,7 @@ bool Battle::move( UnitStack& unit_stack, CoordPair new_coords ) {
   new_tile->setObject( unit_stack_tmp );
 
   unit_stack.setCoordsInBattle( new_coords );
-  if ( &unit_stack == unit_in_action_ && old_coords != new_coords ) { 
+  if ( &unit_stack == unit_in_action_ && old_coords != new_coords ) {
     unit_in_action_moved_ = true;
   }
   return true;
