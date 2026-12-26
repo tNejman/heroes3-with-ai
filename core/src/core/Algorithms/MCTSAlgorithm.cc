@@ -418,7 +418,7 @@ UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
     current.first->backPropagate( value );
   }
   state_battle.setBattle( *base_battle );
-  MCTSNode& best_child = root.getMostVisitedChild();
+  MCTSNode& best_child = root.getBestChild();
   root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child );
   return best_child.getMove();
 }

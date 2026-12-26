@@ -120,7 +120,7 @@ void Battle::nextRound() {
   const bool next_to_defender = unit_in_action_->getCoordsInBattle().distanceFrom( bc.destination ) < 2;
   const bool is_unit_blocked = isUnitBlocked( *unit_in_action_ );
 
-  return next_to_defender || ( is_ranged_unit && !is_unit_blocked );
+  return next_to_defender || ( is_ranged_unit && !is_unit_blocked && !unit_in_action_moved_ );
 }
 [[nodiscard]] bool Battle::isWaitLegal( const BattleCommand& ) const noexcept {
   // TODO actually write logic
@@ -209,6 +209,9 @@ bool Battle::move( UnitStack& unit_stack, CoordPair new_coords ) {
   new_tile->setObject( unit_stack_tmp );
 
   unit_stack.setCoordsInBattle( new_coords );
+  if ( &unit_stack == unit_in_action_ && old_coords != new_coords ) { 
+    unit_in_action_moved_ = true;
+  }
   return true;
 }
 
@@ -345,12 +348,17 @@ bool Battle::hasDefenderThrownSpell() const {
   return defender_threw_spell_;
 }
 
+bool Battle::hasUnitInActionMoved() const noexcept {
+  return unit_in_action_moved_;
+}
+
 void Battle::nextUnit() {
   if ( round_queue_.empty() ) {
     nextRound();
   }
   unit_in_action_ = &( round_queue_.front().get() );
   round_queue_.erase( round_queue_.begin() );
+  unit_in_action_moved_ = false;
 }
 
 std::vector<std::reference_wrapper<UnitStack>> Battle::getAttackingArmy() const {
@@ -516,6 +524,7 @@ std::shared_ptr<Battle> Battle::copy() {
   copy->round_counter_ = round_counter_;
   copy->attacker_threw_spell_ = attacker_threw_spell_;
   copy->defender_threw_spell_ = defender_threw_spell_;
+  copy->unit_in_action_moved_ = unit_in_action_moved_;
   copy->state_ = state_;
 
   return copy;

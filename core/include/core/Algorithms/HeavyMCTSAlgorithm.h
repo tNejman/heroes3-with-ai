@@ -2,7 +2,7 @@
 
 #include "core/Algorithms/MCTSAlgorithm.h"
 
-class HeavyMCTSAlgorithm : public MCTSAlgorithm {
+class HeavyMCTSAlgorithm : public virtual MCTSAlgorithm {
  private:
   double const_attack_priority_ = 0.6;
   [[nodiscard]] const UserCommand& pickHeavyCommand( const Battle& battle,
@@ -12,6 +12,8 @@ class HeavyMCTSAlgorithm : public MCTSAlgorithm {
   HeavyMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
                       double const_attack_priority ) noexcept;
 
+  HeavyMCTSAlgorithm& operator=( const HeavyMCTSAlgorithm& ) = delete;
+  HeavyMCTSAlgorithm& operator=( HeavyMCTSAlgorithm&& ) = delete;
   using MCTSAlgorithm::MCTSAlgorithm;
 
  protected:

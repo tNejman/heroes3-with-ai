@@ -118,7 +118,7 @@ UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
     }
   }
 
-  MCTSNode& best_child = merged_root.getMostVisitedChild();
+  MCTSNode& best_child = merged_root.getBestChild();
 
   merged_root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child );
   return best_child.getMove();

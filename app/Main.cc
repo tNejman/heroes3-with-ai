@@ -28,6 +28,7 @@
 // #include "core/Algorithms/IAlgorithm.hpp"
 // #include "core/Algorithms/MinimaxAI.h"
 #include "core/Algorithms/HeavyMCTSAlgorithm.h"
+#include "core/Algorithms/HeavyParallelRootMCTSAlgorithm.h"
 #include "core/Algorithms/IAlgorithm.hpp"
 #include "core/Algorithms/MCTSAlgorithm.h"
 #include "core/Algorithms/ParallelRootMCTSAlgorithm.h"
@@ -130,18 +131,27 @@ int main() {
   Game game{ producePresetPlayers(), MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
   // std::shared_ptr<IAlgorithm> ai_player_engine = Builder<MCTSAlgorithm>{}
   //         .build<std::shared_ptr>() ;
-  std::shared_ptr<IAlgorithm> ai_player_engine_mcts_mcts = Builder<HeavyMCTSAlgorithm>{}
-                                                               .setTimeLimit( std::chrono::milliseconds( 10000 ) )
-                                                               .setMovedByAttacker( true )
-                                                               .setConstAttackPriority( 0.6 )
-                                                               .build<std::shared_ptr>();
+  std::shared_ptr<IAlgorithm> ai_player_engine_mcts_heavy = Builder<HeavyMCTSAlgorithm>{}
+                                                                .setTimeLimit( std::chrono::milliseconds( 10000 ) )
+                                                                .setMovedByAttacker( true )
+                                                                .setConstAttackPriority( 0.6 )
+                                                                .build<std::shared_ptr>();
 
   std::shared_ptr<IAlgorithm> ai_player_engine_mcts_multi_thread =
       Builder<ParallelRootMCTSAlgorithm>{}
           .setTimeLimit( std::chrono::milliseconds( 10000 ) )
           .setMovedByAttacker( true )
-          .setThreadCount( std::size_t( 10 ) )
+          .setThreadCount( static_cast<std::size_t>( 10 ) )
           .build<std::shared_ptr>();
+
+  std::shared_ptr<IAlgorithm> ai_player_engine_mcts_multi_thread_heavy =
+      Builder<HeavyParallelRootMCTSAlgorithm>{}
+          .setTimeLimit( std::chrono::milliseconds( 10000 ) )
+          .setMovedByAttacker( true )
+          .setThreadCount( static_cast<std::size_t>( 10 ) )
+          .setConstAttackPriority( 0.7 )
+          .build<std::shared_ptr>();
+
   int window_scale_mult = 3;
   sf::RenderWindow window{
       sf::VideoMode{ sf::Vector2u{ static_cast<unsigned int>( graphics::WINDOW_WIDTH * window_scale_mult ),
@@ -193,7 +203,7 @@ int main() {
       std::shared_ptr<Battle> battle_copy = battle->copy();
       game::StateBattle state_battle( *battle_copy );
       std::shared_ptr<UserCommand> user_command =
-          std::make_shared<UserCommand>( ai_player_engine_mcts_multi_thread->getBestMove( state_battle ) );
+          std::make_shared<UserCommand>( ai_player_engine_mcts_multi_thread_heavy->getBestMove( state_battle ) );
       auto command_to_print = std::get<BattleCommand>( *user_command.get() );
       std::cout << "prediction " << command_to_print.destination << std::endl;
       game.applyCommand( command_to_print );

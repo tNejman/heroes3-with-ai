@@ -46,6 +46,7 @@ class Battle : public std::enable_shared_from_this<Battle> {
   int round_counter_ = 0;
   bool attacker_threw_spell_;
   bool defender_threw_spell_;
+  bool unit_in_action_moved_ = false;
 
   std::vector<std::reference_wrapper<UnitStack>> round_queue_;
 
@@ -94,6 +95,7 @@ class Battle : public std::enable_shared_from_this<Battle> {
   [[nodiscard]] UnitStack* getUnitFromCoords( CoordPair coords ) noexcept;
   [[nodiscard]] bool hasAttackerThrownSpell() const;
   [[nodiscard]] bool hasDefenderThrownSpell() const;
+  [[nodiscard]] bool hasUnitInActionMoved() const noexcept;
   void nextUnit();
   [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getAttackingArmy() const;
   [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getDefendingArmy() const;

@@ -44,7 +44,6 @@ constexpr int ROLLOUT_MAX_ITERS = 20;
     }
   }
 
-  // Brak wroga na sąsiednim polu oznacza, że strzelec nie będzie zablokowany po ruchu
   return active_is_ranged;
 }
 }  // namespace
