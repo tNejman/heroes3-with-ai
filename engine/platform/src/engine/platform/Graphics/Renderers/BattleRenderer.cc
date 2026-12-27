@@ -48,9 +48,7 @@
 
 void BattleRenderer::renderBackground() noexcept {
   Terrain background = object_.get().getBattlefield()->getBackground();
-  sf::Sprite background_sprite =
-      // SpriteFactory::getSpriteFromBindingV( Tagged<Terrain, SpriteDomain::BATTLE>( background ) );
-      SpriteFactory::make<Terrain, game::StateBattle>( background );
+  sf::Sprite background_sprite = SpriteFactory::make<Terrain, game::StateBattle>( background );
   target_render_texture_.get().draw( background_sprite );
 }
 void BattleRenderer::renderCharacters() noexcept {
@@ -58,13 +56,11 @@ void BattleRenderer::renderCharacters() noexcept {
   const auto defender = object_.get().getDefender();
 
   sf::Sprite attacker_sprite =
-      // SpriteFactory::getSpriteFromBindingV( attacker->getType(), CharacterMoveDirection::DOWN_RIGHT );
       SpriteFactory::make<Character, game::StateBattle>( *attacker );  // @TODO fix to actual battle sprites
   attacker_sprite.setPosition( { 0, 0 } );
   target_render_texture_.get().draw( attacker_sprite );
 
   sf::Sprite defender_sprite =
-      // SpriteFactory::getSpriteFromBindingV( attacker->getType(), CharacterMoveDirection::DOWN_LEFT );
       SpriteFactory::make<Character, game::StateBattle>( *attacker );  // @TODO fix to actual battle sprites
   const sf::FloatRect defender_bounds{ defender_sprite.getGlobalBounds() };
   const float target_width{ static_cast<float>( target_render_texture_.get().getSize().x ) };
@@ -160,9 +156,7 @@ void BattleRenderer::renderObjects() noexcept {
                                   ->getObject()
                                   ->asUnit();  // @TODO cleanup readability
 
-      sf::Sprite unit_sprite =
-          // SpriteFactory::getSpriteFromBindingV( unit->getData().type_ ); // @TODO make sure this is ok
-          SpriteFactory::make<UnitStack, game::StateBattle>( *unit );
+      sf::Sprite unit_sprite = SpriteFactory::make<UnitStack, game::StateBattle>( *unit );
       auto [tile_offset_x, tile_offset_y] = getHexagonOffset( unit->getCoordsInBattle() );
       auto unit_draw_x = static_cast<float>( tile_offset_x )
                          + ( static_cast<float>( graphics::HEXAGON_SPRITE_WIDTH ) / 2 )

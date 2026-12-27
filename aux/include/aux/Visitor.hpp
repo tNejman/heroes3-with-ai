@@ -35,7 +35,12 @@ class VisitorImpl<DerivedFromThis, Base, T, Ts...> : public VisitorImpl<DerivedF
   using VisitorImpl<DerivedFromThis, Base, Ts...>::visit;
 
   void visit( const T& t ) noexcept override {
-    // static_assert( hasMethod_c<DerivedFromThis, "handleVisit", void( const T& ) noexcept> );
+    static_assert(
+        requires( DerivedFromThis& d ) {
+          { d.handleVisit( t ) } noexcept;
+        },
+        "class deriving from 'VisitorImpl' must implement a function of signature "
+        "'void handleVisit(const T&) noexcept'" );
 
     static_cast<DerivedFromThis*>( this )->handleVisit( t );
   }

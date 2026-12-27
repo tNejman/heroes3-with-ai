@@ -19,5 +19,4 @@ target_include_directories(IGame PRIVATE
 )
 
 target_link_libraries(IGame PRIVATE
-    # Character
 )
