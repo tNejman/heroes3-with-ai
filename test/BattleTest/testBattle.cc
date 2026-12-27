@@ -9,7 +9,6 @@
 #include "aux/Builder.hpp"
 
 #include "core/Battle/Battle.h"
-#include "core/Battle/Tile.h"  // IWYU pragma: keep
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
 #include "core/Misc/BuilderDefaults.hpp"

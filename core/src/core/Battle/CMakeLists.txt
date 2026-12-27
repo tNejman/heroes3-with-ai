@@ -1,7 +1,6 @@
 add_library(Battle SHARED
     Battle.cc
     Battlefield.cc
-    Tile.cc
 )
 
 target_include_directories(Battle PRIVATE

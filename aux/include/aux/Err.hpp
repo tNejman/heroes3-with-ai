@@ -3,8 +3,11 @@
 #include <cstdlib>
 #include <format>
 #include <iostream>
+#include <mutex>
+#include <set>
 #include <source_location>
 #include <string_view>
+#include <tuple>
 #include <typeinfo>
 
 namespace err {
@@ -47,11 +50,16 @@ requires( !std::convertible_to<Forward, std::string_view> )
 }
 
 struct Cond {
-  bool value;
-  std::source_location loc;
-  constexpr Cond( bool v, std::source_location l = std::source_location::current() ) : value( v ), loc( l ) {
+  bool value_;
+  std::source_location loc_;
+  constexpr Cond( bool v, std::source_location l = std::source_location::current() ) : value_( v ), loc_( l ) {
   }
 };
+
+[[noreturn]] inline void abort( std::source_location loc = std::source_location::current() ) {
+  std::cout << scopeFunName( loc );
+  std::abort();
+}
 
 template <typename Arg>
 [[noreturn]] inline void abort( Arg msg, std::source_location loc = std::source_location::current() ) {
@@ -61,8 +69,8 @@ template <typename Arg>
 
 template <typename... Args>
 constexpr void passCondOrAbort( Cond c, Args&&... msgs ) {
-  if ( !c.value ) {
-    std::cout << scopeFunName( c.loc ) << " -> ";
+  if ( !c.value_ ) {
+    std::cout << scopeFunName( c.loc_ ) << " -> ";
     ( std::cout << ... << std::forward<Args>( msgs ) ) << '\n';
     std::abort();
   }
@@ -75,9 +83,20 @@ inline void passCondOrThrow( bool condition, Args&&... args ) {
   }
 }
 
-#define SINGLE_CALL_GUARD( ... )                                                         \
-  static bool is_first_call = true;                                                      \
-  err::passCondOrAbort( is_first_call, err::scopeFunName() __VA_OPT__(, ) __VA_ARGS__ ); \
-  is_first_call = false;
+struct SingleCallGuard {
+ private:
+  [[nodiscard]] static bool isFirstCall( const std::source_location& loc ) noexcept {
+    using Key = std::tuple<std::string_view, std::string_view, unsigned, unsigned>;
+    static std::mutex mutex;
+    static std::set<Key> seen;
+    const std::lock_guard lock{ mutex };
+    return seen.emplace( loc.file_name(), loc.function_name(), loc.line(), loc.column() ).second;
+  }
+
+ public:
+  SingleCallGuard( std::source_location loc = std::source_location::current() ) {
+    err::passCondOrAbort( isFirstCall( loc ), "SingleCallGuard: ", scopeFunName( loc ) );
+  }
+};
 
 }  // namespace err

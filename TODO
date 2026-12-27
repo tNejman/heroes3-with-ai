@@ -7,3 +7,4 @@ namespace T {};
 4. write scripts to normalize inscludes
 5. check if .cc file matches .h file method order
 6. check if 'requires' clause has parentheses
+7. check if there's a exactly one newline after includes

@@ -23,7 +23,6 @@
 
 #include "core/Battle/Battle.h"
 #include "core/Battle/BattleField.h"
-#include "core/Battle/Tile.h"
 #include "core/Character/Character.h"
 #include "core/Game/Context.h"
 #include "core/Game/StateTransition.hpp"

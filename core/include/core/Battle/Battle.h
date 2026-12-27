@@ -17,7 +17,6 @@
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitStack.h"
 
-class MoveFactory;
 class Character;
 class UnitStack;
 class GridTile;
@@ -41,7 +40,7 @@ enum class State : char {
 class Battle : public std::enable_shared_from_this<Battle> {
  private:
   battle::State state_ = battle::State::PREPPING;
-  std::shared_ptr<BattleField> battlefield_;
+  BattleField battlefield_;
   std::shared_ptr<Character> attacker_;
   std::shared_ptr<Character> defender_;
   int round_counter_ = 0;
@@ -49,28 +48,29 @@ class Battle : public std::enable_shared_from_this<Battle> {
   bool defender_threw_spell_;
 
   std::vector<std::reference_wrapper<UnitStack>> round_queue_;
+  UnitStack* unit_in_action_ = nullptr;
+  std::vector<game::state::transition::UserCommand> possible_moves_;
+  bool is_minimax_ = false;
 
   void setAttackingArmy();
   void setDefendingArmy();
   int setUnitInQueue( UnitStack& unit );
   void createObstacles();
   void nextRound();
-  UnitStack* unit_in_action_ = nullptr;
-  std::vector<game::state::transition::UserCommand> possible_moves_;
-
-  bool is_minimax_ = false;
 
   [[nodiscard]] bool isMoveLegal( const game::state::transition::BattleCommand& ) const noexcept;
   [[nodiscard]] bool isAttackLegal( const game::state::transition::BattleCommand& ) const noexcept;
   [[nodiscard]] bool isWaitLegal( const game::state::transition::BattleCommand& ) const noexcept;
 
  public:
-  friend MoveFactory;
-  Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
-  Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
-          bool is_minimax );
-  Battle( const Battle& ) = default;
-  Battle( Battle&& ) = default;
+  [[nodiscard]] Battle( const Battle& ) noexcept = default;
+  [[nodiscard]] Battle( Battle&& ) noexcept = default;
+  [[nodiscard]] Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
+  [[nodiscard]] Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
+                        bool is_minimax );
+  ~Battle() noexcept = default;
+  Battle& operator=( const Battle& ) = delete;
+  Battle& operator=( Battle&& ) = delete;
 
   [[nodiscard]] battle::State getState() const;
   [[nodiscard]] bool setUnit( UnitStack& unit_stack, CoordPair new_coords );

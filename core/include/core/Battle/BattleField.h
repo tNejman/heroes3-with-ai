@@ -1,44 +1,38 @@
 #pragma once
-// Autor: Tomasz Naszkowski
-/* Zawartość klasy BattleField:
-  - Klasa BattleField odpowiada za zarządzanie polem bitwy, w tym za przesuwanie jednostek,
-  - dodawanie przeszkód i sprawdzanie, czy jednostka może dojść gdzieś.
-  - Pole bitwy jest reprezentowane jako graf gdzie można poruszać się w 6 kierunkach.
-*/
 
 #include <array>
-#include <memory>
+#include <optional>
 #include <vector>
 
 #include <engine/model/IGame/Coords.h>
 
+#include "core/Battle/TileObject.hpp"
 #include "core/Misc/ProjectLib.h"
 
-class Tile;
 class GridTile;
 
-using BattleGrid = std::array<std::array<std::shared_ptr<Tile>, MAP_HEIGHT_BF>, MAP_WIDTH_BF>;
+template <typename TileInGrid>
+using BattleGrid = std::array<std::array<TileInGrid, MAP_HEIGHT_BF>, MAP_WIDTH_BF>;
 
 class BattleField {
  private:
-  BattleGrid battle_grid_;
-  // battle_grid[width][height]
+  BattleGrid<TileObject*> battle_grid_;
   Terrain background_;
 
  public:
   BattleField( Terrain background );
 
-  [[nodiscard]] const BattleGrid& getGrid() const noexcept;
+  [[nodiscard]] static bool areCoordsInBounds( CoordPair coords ) noexcept;
 
-  std::vector<std::shared_ptr<Tile>> getTileNeighbours( CoordPair coords );
-  std::vector<std::shared_ptr<Tile>> getTileNeighbours( const std::shared_ptr<Tile>& tile );
-  std::shared_ptr<Tile> getTileByProxy( CoordPair coords );
+  [[nodiscard]] const BattleGrid<TileObject*>& getGrid() const noexcept;
+  [[nodiscard]] std::optional<CoordPair> getCoordsOfaTileObject( const TileObject& ) const noexcept;
+  [[nodiscard]] const TileObject* getTileObjectFromCoords( CoordPair ) const noexcept;
+  [[nodiscard]] TileObject* getTileObjectFromCoords( CoordPair ) noexcept;
+  [[nodiscard]] std::vector<const TileObject*> getNeighboursOf( CoordPair ) const noexcept;
+  [[nodiscard]] std::vector<TileObject*> getNeighboursOf( CoordPair ) noexcept;
+  [[nodiscard]] std::vector<const TileObject*> getNeighboursOf( const TileObject& ) const noexcept;
+  [[nodiscard]] std::vector<TileObject*> getNeighboursOf( const TileObject& ) noexcept;
   // int createRandomObstacles( int amount );         // TODO
-  static std::vector<CoordPair> getCoordPairs( CoordPair coords );
-
+  static std::vector<CoordPair> getCoordPairs( CoordPair );  // @TODO update name and cleanup function
   [[nodiscard]] Terrain getBackground() const noexcept;
-
-  // @Warning do not use method getBattleGrid(); the only safe access to tiles i via getTileByProxy()
-  // std::array<std::array<std::shared_ptr<Tile>, MAP_HEIGHT_BF>, MAP_WIDTH_BF>& getBattleGrid() = delete;
-  void eraseEmptyTiles();
 };

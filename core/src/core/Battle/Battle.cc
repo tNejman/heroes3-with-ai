@@ -20,7 +20,6 @@
 #include <aux/_NotImplementedException.hpp>
 
 #include "core/Battle/BattleField.h"
-#include "core/Battle/Tile.h"
 #include "core/Character/Army.h"
 #include "core/Character/Character.h"
 #include "core/Exceptions/UnknownStateException.hpp"
@@ -39,7 +38,7 @@ void Battle::setAttackingArmy() {
     CoordPair coords_in_battle = ( i < 3 )    ? CoordPair{ 0, i * 2 }
                                  : ( i == 3 ) ? CoordPair{ 0, 5 }
                                               : CoordPair{ 0, ( ( i - 4 ) * 2 ) + 6 };
-    battlefield_->getTileByProxy( coords_in_battle )->setObject( stack );
+    battlefield_.getTileByProxy( coords_in_battle )->setObject( stack );
     stack.setCoordsInBattle( coords_in_battle );
   }
 }
@@ -56,7 +55,7 @@ void Battle::setDefendingArmy() {
                                  : ( i == 3 ) ? CoordPair( 14, 5 )
                                               : CoordPair( 14, ( ( i - 4 ) * 2 ) + 6 );
 
-    battlefield_->getTileByProxy( coords_in_battle )->setObject( stack );
+    battlefield_.getTileByProxy( coords_in_battle )->setObject( stack );
     stack.setCoordsInBattle( coords_in_battle );
   }
 }
@@ -78,7 +77,7 @@ int Battle::setUnitInQueue( UnitStack& unit ) {
 }
 void Battle::createObstacles() {
   // create obstacles on battlefield
-  // std::vector<std::shared_ptr<Tile>> tiles = battlefield_->getTiles();
+  // std::vector<std::shared_ptr<Tile>> tiles = battlefield_.getTiles();
   // for ( auto& tile : tiles ) {
   //   if ( tile->getCoords().x_ % 2 == 0 && tile->getCoords().y_ % 2 == 0 ) {
   //     tile->setObject( std::make_shared<Obstacle>( "Obstacle" ) );
@@ -134,7 +133,7 @@ void Battle::nextRound() {
 
 Battle::Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background )
     : state_( battle::State::MOVING ),
-      battlefield_( std::make_shared<BattleField>( background ) ),
+      battlefield_( background ),
       attacker_( std::move( attacker ) ),
       defender_( std::move( defender ) ),
       attacker_threw_spell_( false ),
@@ -157,7 +156,7 @@ battle::State Battle::getState() const {
 }
 
 bool Battle::setUnit( UnitStack& unit_stack, CoordPair new_coords ) {
-  std::shared_ptr<Tile> new_tile = battlefield_->getTileByProxy( new_coords );
+  std::shared_ptr<Tile> new_tile = battlefield_.getTileByProxy( new_coords );
   if ( new_tile == nullptr ) {
     return false;
   }
@@ -200,14 +199,11 @@ void Battle::setBattleState( battle::State state ) {
 }
 
 bool Battle::move( UnitStack& unit_stack, CoordPair new_coords ) {
-  if ( !battlefield_ ) {
-    err::raise<UnknownStateException>( "expected battlefield_ to be initialized but is nullptr" );
-  }
   CoordPair old_coords = unit_stack.getCoordsInBattle();
 
   auto& unit_stack_tmp = unit_stack;
-  auto old_tile = battlefield_->getTileByProxy( old_coords );
-  auto new_tile = battlefield_->getTileByProxy( new_coords );
+  auto old_tile = battlefield_.getTileByProxy( old_coords );
+  auto new_tile = battlefield_.getTileByProxy( new_coords );
 
   old_tile->resetObject();
   new_tile->setObject( unit_stack_tmp );
@@ -256,7 +252,7 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
 }
 
 [[nodiscard]] bool Battle::isUnitBlocked( const UnitStack& stack ) const noexcept {
-  const auto neighbours = battlefield_->getTileNeighbours( stack.getCoordsInBattle() );
+  const auto neighbours = battlefield_.getTileNeighbours( stack.getCoordsInBattle() );
   // find one with unit on it
   const auto it = std::ranges::find_if( neighbours, [&]( const std::shared_ptr<Tile>& tile ) {
     if ( !tile ) {
@@ -303,11 +299,11 @@ int Battle::getRoundCounter() const {
 }
 
 const UnitStack* Battle::getUnitFromCoords( CoordPair coords ) const noexcept {
-  auto* maybe_object = battlefield_->getTileByProxy( coords )->getObject();
+  auto* maybe_object = battlefield_.getTileByProxy( coords )->getObject();
   return ( maybe_object == nullptr ) ? nullptr : maybe_object->asUnit();
 }
 UnitStack* Battle::getUnitFromCoords( CoordPair coords ) noexcept {
-  auto* maybe_object = battlefield_->getTileByProxy( coords )->getObject();
+  auto* maybe_object = battlefield_.getTileByProxy( coords )->getObject();
   return ( maybe_object == nullptr ) ? nullptr : maybe_object->asUnit();
 }
 
@@ -366,7 +362,7 @@ std::vector<std::reference_wrapper<UnitStack>> Battle::getUnitsInBattleSortedToP
   return units_in_battle_sorted;
   // std::vector<std::reference_wrapper<UnitStack>> units_in_battle_sorted;
   // units_in_battle_sorted.reserve( static_cast<size_t>( MAX_PARTY_SIZE ) * 2
-  // ); for ( const auto& row : battlefield_->getGrid() ) {
+  // ); for ( const auto& row : battlefield_.getGrid() ) {
   //   for ( const auto& tile : row ) {
   //     if ( tile->getObject() != nullptr ) {
   //       if ( const auto* object = tile->getObject()->asUnit() ) {
@@ -428,7 +424,7 @@ bool Battle::isAIMove() const {
 void Battle::forceUnplaceUnitStacks() {
   for ( int x = 0; x < MAP_WIDTH_BF; ++x ) {
     for ( int y = 0; y < MAP_HEIGHT_BF; ++y ) {
-      auto tile = battlefield_->getTileByProxy( CoordPair( x, y ) );
+      auto tile = battlefield_.getTileByProxy( CoordPair( x, y ) );
       tile->resetObject();
     }
   }
@@ -441,7 +437,7 @@ void Battle::forceUnplaceUnitStacks() {
 }
 
 void Battle::forcePlaceUnitStack( UnitStack& unit_stack, CoordPair new_coords ) {
-  auto tile = battlefield_->getTileByProxy( new_coords );
+  auto tile = battlefield_.getTileByProxy( new_coords );
   tile->setObject( unit_stack );
   unit_stack.setCoordsInBattle( new_coords );
 }
@@ -456,7 +452,7 @@ std::shared_ptr<Battle> Battle::copy() {
   auto attacker_copy = this->attacker_->copy();
   auto defender_copy = this->defender_->copy();
   std::shared_ptr<Battle> copy =
-      std::make_shared<Battle>( attacker_copy, defender_copy, battlefield_->getBackground(), true );
+      std::make_shared<Battle>( attacker_copy, defender_copy, battlefield_.getBackground(), true );
 
   auto units_in_battle_old = this->getUnitsInBattle();
   auto units_in_battle_new = copy->getUnitsInBattle();
