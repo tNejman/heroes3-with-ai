@@ -27,7 +27,7 @@ for req in "$@"; do
         erase="$ERASE_LINE"
     fi
     if [ -f "$TOOLS_DIR/$req.py" ]; then
-        out=$(python3 -m "tools.pre_compile.$req" 2>&1)
+        out=$(python3 -m "tools.pre_compile.$req")
     elif [ -f "$TOOLS_DIR/$req.sh" ]; then
         out=$(sh "$TOOLS_DIR/$req.sh" 2>&1)
     else

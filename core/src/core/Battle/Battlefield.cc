@@ -4,17 +4,15 @@
 #include <cassert>
 #include <cstddef>
 #include <optional>
-#include <string>
 #include <utility>
 #include <vector>
 
 #include <engine/model/IGame/Coords.h>
 
-#include "aux/VectorConstTptrToVectorTptr.hpp"
 #include <aux/Err.hpp>
+#include <aux/VectorConstTptrToVectorTptr.hpp>
 
 #include "core/Battle/TileObject.hpp"
-#include "core/Exceptions/CoordinateOutOfBoundsException.hpp"
 #include "core/Misc/ProjectLib.h"
 
 BattleField::BattleField( Terrain background ) : battle_grid_(), background_( background ) {};

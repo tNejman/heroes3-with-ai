@@ -21,9 +21,10 @@ include(GoogleTest)
 function(f_add_test_executable target_name file_name)
     add_executable(${target_name} ${file_name})
     target_include_directories(${target_name} PRIVATE
-        ${CMAKE_SOURCE_DIR}/core/include/
         ${CMAKE_SOURCE_DIR}/aux/include/
-        ${CMAKE_SOURCE_DIR}/engine/include/
+        ${CMAKE_SOURCE_DIR}/engine/model/include/
+        ${CMAKE_SOURCE_DIR}/core/include/
+        ${CMAKE_SOURCE_DIR}/engine/platform/include/
     )
     target_link_libraries(${target_name} PRIVATE
         GTest::gtest_main
@@ -31,6 +32,7 @@ function(f_add_test_executable target_name file_name)
     )
     target_compile_options(${target_name} PRIVATE -O0 -g)
     gtest_discover_tests(${target_name})
+    add_dependencies(t_compile ${target_name})
 endfunction()
 
 set(TEST_DIRS
