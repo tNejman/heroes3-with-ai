@@ -2,9 +2,8 @@
 
 #include <algorithm>
 #include <cassert>
-#include <cstdint>
+#include <cstddef>
 #include <iostream>
-#include <limits>
 #include <memory>
 #include <queue>
 #include <set>
@@ -23,6 +22,7 @@
 
 #include "core/Battle/Battle.h"
 #include "core/Battle/BattleField.h"
+#include "core/Battle/TileObject.hpp"
 #include "core/Character/Character.h"
 #include "core/Game/Context.h"
 #include "core/Game/StateTransition.hpp"
@@ -32,29 +32,22 @@
 
 [[nodiscard]] std::vector<game::state::transition::BattleCommand> game::StateBattle::createMoveCommands(
     const Battle& battle ) noexcept {
+  err::passCondOrAbort( battle.getUnitInAction() != nullptr );
+  using StepCount = unsigned int;
+
   std::vector<state::transition::BattleCommand> valid_moves;
-  if ( battle.getUnitInAction() == nullptr ) {
-    return valid_moves;
-  }
-
-  CoordPair start = battle.getUnitInAction()->getCoordsInBattle();
-  auto max_steps = static_cast<uint32_t>( battle.getUnitInAction()->getData().speed_ );
-
-  std::queue<std::pair<std::shared_ptr<Tile>, uint32_t>> queue;
+  const auto max_steps = static_cast<StepCount>( battle.getUnitInAction()->getData().speed_ );
+  const BattleField& battlefield = battle.getBattlefield();
+  const CoordPair start = battle.getUnitInAction()->getCoordsInBattle();
+  std::queue<std::pair<CoordPair, StepCount>> queue;
   std::set<CoordPair> visited;
-
-  std::shared_ptr<Tile> start_tile = battle.getBattlefield()->getTileByProxy( start );
-  if ( !start_tile ) {
-    return valid_moves;
-  }
-
-  queue.emplace( start_tile, 0U );
+  queue.emplace( start, 0U );
   visited.insert( start );
+
   while ( !queue.empty() ) {
-    auto [current_tile, cost] = queue.front();
+    const auto [current_coords, cost] = queue.front();
     queue.pop();
 
-    const CoordPair current_coords = current_tile->getCoords();
     if ( cost > 0 ) {
       valid_moves.push_back( game::state::transition::BattleCommand{
           .action_ = state::transition::BattleCommand::Action::MOVE, .destination_ = current_coords } );
@@ -64,83 +57,42 @@
       continue;
     }
 
-    for ( const auto& neighbor_tile : battle.getBattlefield()->getTileNeighbours( current_tile ) ) {
-      if ( !neighbor_tile ) {
+    for ( const CoordPair neighbour : BattleField::getCoordPairs( current_coords ) ) {
+      if ( battlefield.getObjectOnGrid( neighbour ) != nullptr || !visited.insert( neighbour ).second ) {
         continue;
       }
-
-      CoordPair neighbour_coords = neighbor_tile->getCoords();
-      // if (visited.count(neighbour_coords)) continue;
-      if ( auto it = visited.find( neighbour_coords ); it != visited.end() ) {
-        continue;
-      }
-      if ( neighbor_tile->getObject() != nullptr ) {
-        continue;
-      }
-
-      queue.emplace( neighbor_tile, cost + 1 );
-      visited.insert( neighbour_coords );
+      queue.emplace( neighbour, cost + 1 );
     }
   }
+
   return valid_moves;
 }
 
 [[nodiscard]] std::vector<game::state::transition::BattleCommand> game::StateBattle::createAttackCommands(
     const Battle& battle ) noexcept {
+  err::passCondOrAbort( battle.getUnitInAction() != nullptr );
+
   std::vector<state::transition::BattleCommand> valid_moves;
-  if ( battle.getUnitInAction() == nullptr ) {
+  const UnitStack& attacker = *battle.getUnitInAction();
+  const BattleField& battlefield = battle.getBattlefield();
+
+  const auto add_if_enemy = [&]( CoordPair coords ) {
+    const TileObject* object = battlefield.getObjectOnGrid( coords );
+    const UnitStack* target = object != nullptr ? object->asUnit() : nullptr;
+    if ( target != nullptr && !battle.isSameArmy( attacker, *target ) ) {
+      valid_moves.push_back( game::state::transition::BattleCommand{
+          .action_ = state::transition::BattleCommand::Action::ATTACK, .destination_ = coords } );
+    }
+  };
+
+  if ( !attacker.getData().is_range_ ) {
+    std::ranges::for_each( BattleField::getCoordPairs( attacker.getCoordsInBattle() ), add_if_enemy );
     return valid_moves;
   }
 
-  CoordPair start = battle.getUnitInAction()->getCoordsInBattle();
-  uint32_t distance = ( battle.getUnitInAction()->getData().is_range_ ) ? std::numeric_limits<uint32_t>::max() : 1;
-
-  std::queue<std::pair<std::shared_ptr<Tile>, uint32_t>> queue;
-  std::set<CoordPair> visited;
-
-  std::shared_ptr<Tile> start_tile = battle.getBattlefield()->getTileByProxy( start );
-  if ( !start_tile ) {
-    return valid_moves;
-  }
-
-  queue.emplace( start_tile, 0U );
-  visited.insert( start );
-  auto target_units = battle.getUnitsInBattle();
-  while ( !queue.empty() ) {
-    auto [current_tile, cost] = queue.front();
-    queue.pop();
-
-    const CoordPair current_coords = current_tile->getCoords();
-    if ( cost > 0U && cost <= distance && current_tile->getObject() != nullptr ) {
-      // some magic to get defending unit
-      std::ranges::for_each( target_units, [&]( const UnitStack& unit_on_battlefield ) {
-        if ( current_coords == unit_on_battlefield.getCoordsInBattle()
-             && !battle.isSameArmy( *battle.getUnitInAction(), unit_on_battlefield ) ) {
-          valid_moves.push_back(
-              game::state::transition::BattleCommand{ .action_ = state::transition::BattleCommand::Action::ATTACK,
-                                                      .destination_ = unit_on_battlefield.getCoordsInBattle() } );
-        }
-      } );
-    }
-
-    if ( cost >= distance ) {
-      continue;
-    }
-
-    for ( const auto& neighbor_tile : battle.getBattlefield()->getTileNeighbours( current_tile ) ) {
-      if ( !neighbor_tile ) {
-        continue;
-      }
-
-      CoordPair neighbour_coords = neighbor_tile->getCoords();
-      // if (visited.count(neighbour_coords)) continue;
-      if ( auto it = visited.find( neighbour_coords ); it != visited.end() ) {
-        continue;
-      }
-      // if (neighbor_tile->getObject()) continue;
-
-      queue.emplace( neighbor_tile, cost + 1 );
-      visited.insert( neighbour_coords );
+  for ( size_t x = 0; x < MAP_WIDTH_BF; ++x ) {
+    for ( size_t y = 0; y < MAP_HEIGHT_BF; ++y ) {
+      add_if_enemy( CoordPair{ x, y } );
     }
   }
   return valid_moves;
