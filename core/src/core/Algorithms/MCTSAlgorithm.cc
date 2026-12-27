@@ -396,6 +396,19 @@ UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
     return legal_moves.front();
   }
 
+  if ( legal_moves.size() == 2 ) {
+    //zawsze atakujemy jeśli jest wybór między atakiem a czekaniem
+    const auto* first = std::get_if<BattleCommand>( &legal_moves[0] );
+    const auto* second = std::get_if<BattleCommand>( &legal_moves[1] );
+    if ( first != nullptr && second != nullptr ) {
+      if ( first->action == BattleCommand::Action::ATTACK && second->action == BattleCommand::Action::WAIT ) {
+        return legal_moves.front();
+      }
+      if ( first->action == BattleCommand::Action::WAIT && second->action == BattleCommand::Action::ATTACK ) {
+        return legal_moves.back();
+      }
+    }
+  }
   const bool root_attacker = isAttackerTurn( state_battle.viewBattle() );
   MCTSNode root{ nullptr, UserCommand{ None{} }, root_attacker };
   root.setMoves( std::move( legal_moves ), root_attacker );

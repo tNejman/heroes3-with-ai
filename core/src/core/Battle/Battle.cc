@@ -1,5 +1,7 @@
 #include "core/Battle/Battle.h"
 
+#include <math.h>
+
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
@@ -86,9 +88,9 @@ void Battle::createObstacles() {
 }
 
 void Battle::nextRound() {
-  // std::vector<std::shared_ptr<UnitStack>> active;
-  // active.reserve(units_in_battle_.size());
+  waited_in_round_.clear();
   for ( auto& unit : getUnitsInBattle() ) {
+    unit.get().resetCounterAttacks();
     setUnitInQueue( unit );
   }
   ++round_counter_;
@@ -97,6 +99,9 @@ void Battle::nextRound() {
 }
 
 [[nodiscard]] bool Battle::isMoveLegal( const BattleCommand& command_in_question ) const noexcept {
+  if ( state_ != battle::State::MOVING || command_in_question.action != BattleCommand::Action::MOVE ) {
+    return false;
+  }
   return std::ranges::any_of( possible_moves_, [&]( const UserCommand& available_command ) {
     return std::get<BattleCommand>( available_command ) == command_in_question;
   } );
@@ -109,7 +114,7 @@ void Battle::nextRound() {
    * check dead unit/obstacle
    */
   assert( unit_in_action_ != nullptr && "Battle::isAttackLegal -> battle.unit_in_action is nullptr" );
-  if ( state_ != battle::State::ATTACKING ) {
+  if ( state_ != battle::State::ATTACKING || bc.action != BattleCommand::Action::ATTACK ) {
     return false;
   }
   const auto* const target = getUnitFromCoords( bc.destination );
@@ -122,9 +127,72 @@ void Battle::nextRound() {
 
   return next_to_defender || ( is_ranged_unit && !is_unit_blocked && !unit_in_action_moved_ );
 }
-[[nodiscard]] bool Battle::isWaitLegal( const BattleCommand& ) const noexcept {
-  // TODO actually write logic
-  return true;
+[[nodiscard]] bool Battle::isWaitLegal( const BattleCommand& command ) const noexcept {
+  if ( unit_in_action_ == nullptr || command.action != BattleCommand::Action::WAIT ) {
+    return false;
+  }
+  if ( command.destination != unit_in_action_->getCoordsInBattle() ) {
+    return false;
+  }
+  if ( state_ == battle::State::MOVING ) {
+    return !hasUnitInActionWaited();
+  }
+  return state_ == battle::State::ATTACKING;
+}
+
+[[nodiscard]] bool Battle::areUnitsAdjacent( const UnitStack& a, const UnitStack& b ) const noexcept {
+  const auto neighbours = battlefield_->getTileNeighbours( a.getCoordsInBattle() );
+  return std::ranges::any_of( neighbours, [&]( const std::shared_ptr<Tile>& tile ) {
+    if ( !tile ) {
+      return false;
+    }
+    auto* const object = tile->getObject();
+    return object != nullptr && object->asUnit() == std::addressof( b );
+  } );
+}
+
+[[nodiscard]] bool Battle::canUnitCounterAttack( const UnitStack& attacker, const UnitStack& defender ) const noexcept {
+  return !isFinished() && attacker.isAlive() && defender.isAlive() && areUnitsAdjacent( attacker, defender )
+         && defender.canCounterAttack() && !attacker.getData().ignores_retaliation_;
+}
+
+battle::StrikeResult Battle::resolveStrike( UnitStack& attacker, UnitStack& defender, bool deterministic ) {
+  assert( !isSameArmy( attacker, defender ) );
+  const auto attacking_army = getAttackingArmy();
+  assert( !attacking_army.empty() );
+  const bool attacker_is_hero_att = isSameArmy( attacker, attacking_army.front() );
+  const auto& atk_hero = attacker_is_hero_att ? attacker_ : defender_;
+  const auto& def_hero = attacker_is_hero_att ? defender_ : attacker_;
+
+  const auto& attacker_unit = attacker.getData();
+  const auto& defender_unit = defender.getData();
+  double luck_bonus = 0;
+  if ( !deterministic ) {
+    const int effective_luck = std::clamp( attacker.getLuck(), 0, 3 );
+    const bool is_lucky = ( std::rand() % 24 ) < effective_luck;
+    luck_bonus = is_lucky ? 1.0 : 0.0;
+  }
+
+  const int attack_defense = attacker_unit.attack_ + atk_hero->stats().getPrimarySkills().attack_
+                             - defender_unit.defense_ - def_hero->stats().getPrimarySkills().defense_;
+  const int positive_attack = std::min( 60, std::max( 0, attack_defense ) );
+  const int positive_defense = std::min( 28, std::max( 0, -attack_defense ) );
+
+  const int min_damage = attacker_unit.min_damage_ * attacker.getSize();
+  const int max_damage = attacker_unit.max_damage_ * attacker.getSize();
+  const int attacker_dmg = deterministic ? ( ( min_damage + max_damage + 1 ) / 2 )
+                                         : ( min_damage + ( std::rand() % ( max_damage - min_damage + 1 ) ) );
+
+  // dmg = base DMG * size * (1+0.05*(attack-defense)) * (1-0.025*(defense-attack)) * luck_multiplier
+  double dmg = static_cast<double>( attacker_dmg )
+                   * ( 1.0 + ( 0.05 * static_cast<double>( positive_attack ) ) + luck_bonus )
+                   * ( 1.0 - ( 0.025 * static_cast<double>( positive_defense ) ) );
+  const int dmg_rounded = static_cast<int>( dmg );
+  defender.modifyCurrentHealth( dmg_rounded );
+  if ( !defender.isAlive() ) {
+    return killUnit( defender ) ? battle::StrikeResult::BATTLE_FINISHED : battle::StrikeResult::TARGET_DIED;
+  }
+  return battle::StrikeResult::TARGET_SURVIVED;
 }
 
 /* === @PUBLIC === */
@@ -137,6 +205,7 @@ Battle::Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> 
       attacker_threw_spell_( false ),
       defender_threw_spell_( false ) {
   round_queue_.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
+  waited_in_round_.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
   setAttackingArmy();
   setDefendingArmy();
   nextUnit();
@@ -164,19 +233,25 @@ bool Battle::setUnit( UnitStack& unit_stack, CoordPair new_coords ) {
 }
 
 bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
-  bool attacker = isSameArmy( unit_stack_to_kill, getAttackingArmy()[0] );
-
-  std::shared_ptr<Character> character = ( attacker ) ? attacker_ : defender_;
+  bool attacker = attacker_->army().containsInParty( unit_stack_to_kill );
+  
+  std::shared_ptr<Character> character = attacker ? attacker_ : defender_;
 
   std::for_each(
       character->army().getParty().begin(), character->army().getParty().end(), [&]( std::optional<UnitStack>& unit ) {
-        if ( unit && &*unit == &( unit_stack_to_kill ) )  // compare addresses, must kill the exactly same unit
+        if ( unit && &*unit == & unit_stack_to_kill )  // compare addresses, must kill the exactly same unit
         {
           // Remove the unit from the round_queue_
           getBattlefield()->getTileByProxy( unit_stack_to_kill.getCoordsInBattle() )->resetObject();
           std::erase_if( round_queue_, [target = std::addressof( unit_stack_to_kill )]( const UnitStack& ref ) {
             return std::addressof( ref ) == target;
           } );
+          std::erase_if( waited_in_round_, [target = std::addressof( unit_stack_to_kill )]( const UnitStack& ref ) {
+            return std::addressof( ref ) == target;
+          } );
+          if ( unit_in_action_ == std::addressof( unit_stack_to_kill ) ) {
+            unit_in_action_ = nullptr;
+          }
           unit.reset();
         }
       } );
@@ -204,7 +279,9 @@ bool Battle::move( UnitStack& unit_stack, CoordPair new_coords ) {
   auto& unit_stack_tmp = unit_stack;
   auto old_tile = battlefield_->getTileByProxy( old_coords );
   auto new_tile = battlefield_->getTileByProxy( new_coords );
-
+  if ( old_coords == new_coords ) {
+    return true;
+  }
   old_tile->resetObject();
   new_tile->setObject( unit_stack_tmp );
 
@@ -216,70 +293,27 @@ bool Battle::move( UnitStack& unit_stack, CoordPair new_coords ) {
 }
 
 bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
-  // in this attacker is the unit attacking not matter which champion attacked who
-  // assertion checks if attacker and defender are in different armies
-  auto attacking_army = getAttackingArmy();
-  auto defending_army = getDefendingArmy();
   assert( !isSameArmy( attacker, defender ) );
-  const auto& attacker_unit = attacker.getData();
-  const auto& defender_unit = defender.getData();
-  bool positive_luck = attacker.getLuck() > 0;
-  bool luck = ( std::rand() % 100 ) < std::abs( attacker.getLuck() ) * 0.05 ? 1 : 0;
-  double luck_multiplier = 1.0;
-  if ( luck ) {
-    if ( positive_luck ) {
-      luck_multiplier = 2.0;
-    } else {
-      luck_multiplier = 0.5;
-    }
+  const battle::StrikeResult strike_result = resolveStrike( attacker, defender, false );
+  if ( strike_result == battle::StrikeResult::BATTLE_FINISHED ) {
+    return true;
   }
-  int attack_defense = attacker_unit.attack_ + attacker_->stats().getPrimarySkills().attack_ - defender_unit.defense_
-                       - defender_->stats().getPrimarySkills().defense_;
-  int positive_attack = std::max( 0, attack_defense );
-  positive_attack = std::min( 60, positive_attack );
-  int positive_defense = std::max( 0, -attack_defense );
-  positive_defense = std::min( 28, positive_defense );
-  int min_damage = attacker_unit.min_damage_ * attacker.getSize();
-  int max_damage = attacker_unit.max_damage_ * attacker.getSize();
-  int attacker_dmg = min_damage + ( rand() % ( max_damage - min_damage + 1 ) );
-  // dmg  = base DMG * size * (1+0.05*(attack-defense)) * (1-0.025*(defense-attack)) * luck_multiplier
-  double dmg = static_cast<double>( attacker_dmg ) * ( 1.0 + ( 0.05 * static_cast<double>( positive_attack ) ) )
-               * ( 1.0 - ( 0.025 * static_cast<double>( positive_defense ) ) ) * luck_multiplier;
-  int dmg_rounded = static_cast<int>( dmg );
-  defender.modifyCurrentHealth( dmg_rounded );
-  if ( !defender.isAlive() ) {
-    return killUnit( defender );
+  if ( strike_result == battle::StrikeResult::TARGET_SURVIVED && canUnitCounterAttack( attacker, defender ) ) {
+    defender.consumeCounterAttack();
+    return resolveStrike( defender, attacker, false ) == battle::StrikeResult::BATTLE_FINISHED;
   }
   return false;
 }
-bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
-  // in this attacker is the unit attacking not matter which champion attacked who
-  // assertion checks if attacker and defender are in different armies
-  auto attacking_army = getAttackingArmy();
-  auto defending_army = getDefendingArmy();
-  assert( !isSameArmy( attacker, defender ) );
-  const auto& attacker_unit = attacker.getData();
-  const auto& defender_unit = defender.getData();
-  const bool attacker_is_hero_att = isSameArmy( attacker, getAttackingArmy().front() );
-  const auto& atk_hero = attacker_is_hero_att ? attacker_ : defender_;
-  const auto& def_hero = attacker_is_hero_att ? defender_ : attacker_;
 
-  int attack_defense = attacker_unit.attack_ + atk_hero->stats().getPrimarySkills().attack_ - defender_unit.defense_
-                       - def_hero->stats().getPrimarySkills().defense_;
-  int positive_attack = std::max( 0, attack_defense );
-  positive_attack = std::min( 60, positive_attack );
-  int positive_defense = std::max( 0, -attack_defense );
-  positive_defense = std::min( 28, positive_defense );
-  int min_damage = attacker_unit.min_damage_ * attacker.getSize();
-  int max_damage = attacker_unit.max_damage_ * attacker.getSize();
-  int attacker_dmg = ( min_damage + max_damage + 1 ) / 2;
-  // dmg  = base DMG * size * (1+0.05*(attack-defense)) * (1-0.025*(defense-attack)) * luck_multiplier
-  double dmg = static_cast<double>( attacker_dmg ) * ( 1.0 + ( 0.05 * static_cast<double>( positive_attack ) ) )
-               * ( 1.0 - ( 0.025 * static_cast<double>( positive_defense ) ) );
-  int dmg_rounded = static_cast<int>( dmg );
-  defender.modifyCurrentHealth( dmg_rounded );
-  if ( !defender.isAlive() ) {
-    return killUnit( defender );
+bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
+  assert( !isSameArmy( attacker, defender ) );
+  const battle::StrikeResult strike_result = resolveStrike( attacker, defender, true );
+  if ( strike_result == battle::StrikeResult::BATTLE_FINISHED ) {
+    return true;
+  }
+  if ( strike_result == battle::StrikeResult::TARGET_SURVIVED && canUnitCounterAttack( attacker, defender ) ) {
+    defender.consumeCounterAttack();
+    return resolveStrike( defender, attacker, true ) == battle::StrikeResult::BATTLE_FINISHED;
   }
   return false;
 }
@@ -307,6 +341,8 @@ bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
   switch ( state_ ) {
     case battle::State::ATTACKING: return isAttackLegal( command );
     case battle::State::MOVING: return isMoveLegal( command );
+    case battle::State::WAITING: return isWaitLegal( command );
+    //case battle::State::DEFENDING: return false;
     default: assert( false && "Battle::isLegalCommand -> reached unknown state" ); return false;
   }
 }
@@ -350,6 +386,34 @@ bool Battle::hasDefenderThrownSpell() const {
 
 bool Battle::hasUnitInActionMoved() const noexcept {
   return unit_in_action_moved_;
+}
+
+bool Battle::hasUnitWaited( const UnitStack& unit ) const noexcept {
+  return std::ranges::any_of( waited_in_round_, [target = std::addressof( unit )]( const UnitStack& ref ) {
+    return std::addressof( ref ) == target;
+  } );
+}
+
+bool Battle::hasUnitInActionWaited() const noexcept {
+  return unit_in_action_ != nullptr && hasUnitWaited( *unit_in_action_ );
+}
+
+bool Battle::waitUnitInAction() noexcept {
+  if ( unit_in_action_ == nullptr || state_ != battle::State::MOVING || hasUnitInActionWaited() ) {
+    return false;
+  }
+  auto it = round_queue_.begin();
+  while ( it != round_queue_.end() && !hasUnitWaited( it->get() ) ) {
+    ++it;
+  }
+  const int speed = unit_in_action_->getData().speed_;
+  while ( it != round_queue_.end() && it->get().getData().speed_ < speed ) {
+    ++it;
+  }
+  waited_in_round_.emplace_back( *unit_in_action_ );
+  round_queue_.insert( it, *unit_in_action_ );
+  nextUnit();
+  return true;
 }
 
 void Battle::nextUnit() {
@@ -452,8 +516,8 @@ bool Battle::isAIMove() const {
   if ( unit_in_action_ == nullptr ) {
     err::raise<UnknownStateException>( "unit in action is null" );
   }
-  return ( isSameArmy( *unit_in_action_, attacker_->army().getParty()[0].value() ) && !attacker_->getIfUser() )
-         || ( isSameArmy( *unit_in_action_, defender_->army().getParty()[0].value() ) && !defender_->getIfUser() );
+  return ( attacker_->army().containsInParty( *unit_in_action_ ) && !attacker_->getIfUser() )
+         || ( defender_->army().containsInParty( *unit_in_action_ ) && !defender_->getIfUser() );
 }
 
 void Battle::forceUnplaceUnitStacks() {
@@ -495,16 +559,26 @@ std::shared_ptr<Battle> Battle::copy() {
 
   copy->forceUnplaceUnitStacks();
   copy->round_queue_.clear();
-
+  
   for ( uint32_t i = 0; i < units_in_battle_new.size(); ++i ) {
     // new_coords from old units because old battle holds correct coordinates
     CoordPair new_coords = units_in_battle_old[i].get().getCoordsInBattle();
     UnitStack& unit_stack_new = units_in_battle_new[i];
     copy->forcePlaceUnitStack( unit_stack_new, new_coords );
-
+    
     const UnitStack& unit_stack_old = units_in_battle_old[i];
     if ( &unit_stack_old == this->unit_in_action_ ) {
       copy->unit_in_action_ = &( unit_stack_new );
+    }
+  }
+  copy->waited_in_round_.clear();
+
+  for ( const auto& i : this->waited_in_round_ ) {
+    for ( uint32_t j = 0; j < units_in_battle_old.size(); ++j ) {
+      if ( &i.get() == &units_in_battle_old[j].get() ) {
+        copy->waited_in_round_.push_back( units_in_battle_new[j] );
+        break;
+      }
     }
   }
   auto& round_queue_old = this->round_queue_;

@@ -25,15 +25,17 @@ class Visitor;
 namespace battle {
 
 enum class State : char {
-  PREPPING,  //@Warning remove later possibly
-  //   DEFENDING,
+  PREPPING,
+  DEFENDING,
   MOVING,
   ATTACKING,
+  WAITING,
   //   CASTING_SPELL,
   //   SELECTING_TARGET
   WIN_ATTACKER,
   WIN_DEFENDER
 };
+enum class StrikeResult : char { TARGET_SURVIVED, TARGET_DIED, BATTLE_FINISHED };
 
 };
 
@@ -49,7 +51,7 @@ class Battle : public std::enable_shared_from_this<Battle> {
   bool unit_in_action_moved_ = false;
 
   std::vector<std::reference_wrapper<UnitStack>> round_queue_;
-
+  std::vector<std::reference_wrapper<UnitStack>> waited_in_round_;
   void setAttackingArmy();
   void setDefendingArmy();
   int setUnitInQueue( UnitStack& unit );
@@ -63,6 +65,11 @@ class Battle : public std::enable_shared_from_this<Battle> {
   [[nodiscard]] bool isMoveLegal( const BattleCommand& ) const noexcept;
   [[nodiscard]] bool isAttackLegal( const BattleCommand& ) const noexcept;
   [[nodiscard]] bool isWaitLegal( const BattleCommand& ) const noexcept;
+  [[nodiscard]] bool hasUnitWaited( const UnitStack& unit ) const noexcept;
+  
+  [[nodiscard]] bool areUnitsAdjacent( const UnitStack& a, const UnitStack& b ) const noexcept;
+  [[nodiscard]] bool canUnitCounterAttack( const UnitStack& attacker, const UnitStack& defender ) const noexcept;
+  [[nodiscard]] battle::StrikeResult resolveStrike( UnitStack& attacker, UnitStack& defender, bool deterministic );
 
  public:
   friend MoveFactory;
@@ -77,7 +84,7 @@ class Battle : public std::enable_shared_from_this<Battle> {
 
   [[nodiscard]] battle::State getState() const;
   [[nodiscard]] bool setUnit( UnitStack& unit_stack, CoordPair new_coords );
-  [[nodiscard]] bool killUnit( UnitStack& dead_unit_to_kill );
+  [[nodiscard]] bool killUnit( UnitStack& unit_stack_to_kill );
   void setBattleState( battle::State state );
   bool move( UnitStack& unit_stack, CoordPair new_coords );
   bool attack( UnitStack& attacker, UnitStack& defender );
@@ -96,6 +103,8 @@ class Battle : public std::enable_shared_from_this<Battle> {
   [[nodiscard]] bool hasAttackerThrownSpell() const;
   [[nodiscard]] bool hasDefenderThrownSpell() const;
   [[nodiscard]] bool hasUnitInActionMoved() const noexcept;
+  [[nodiscard]] bool hasUnitInActionWaited() const noexcept;
+  bool waitUnitInAction() noexcept;
   void nextUnit();
   [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getAttackingArmy() const;
   [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getDefendingArmy() const;

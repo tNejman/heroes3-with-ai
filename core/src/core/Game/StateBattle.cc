@@ -51,9 +51,7 @@
     queue.pop();
 
     const CoordPair current_coords = current_tile->getCoords();
-    if ( cost > 0 ) {
-      valid_moves.push_back( BattleCommand{ .action = BattleCommand::Action::MOVE, .destination = current_coords } );
-    }
+    valid_moves.push_back( BattleCommand{ .action = BattleCommand::Action::MOVE, .destination = current_coords } );
 
     if ( cost >= max_steps ) {
       continue;
@@ -122,9 +120,15 @@
   return valid_moves;
 }
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createWaitCommands( const Battle &battle_ ) noexcept {
-  return { BattleCommand{ .action = BattleCommand::Action::WAIT,
-                          .destination = battle_.getUnitInAction()->getCoordsInBattle() } };
+[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createWaitCommands( const Battle &battle ) noexcept {
+  const UnitStack *active = battle.getUnitInAction();
+  if ( active == nullptr ) {
+    return {};
+  }
+  if ( battle.getState() == battle::State::MOVING && battle.hasUnitInActionWaited() ) {
+    return {};
+  }
+  return { BattleCommand{ .action = BattleCommand::Action::WAIT, .destination = active->getCoordsInBattle() } };
 }
 
 game::StateTransition game::StateBattle::handleMoveStack( const BattleCommand &ms ) noexcept {
@@ -155,7 +159,7 @@ game::StateTransition game::StateBattle::handleWait() noexcept {
     battle_.setBattleState( battle::State::MOVING );
     battle_.nextUnit();
   } else if ( battle_.getState() == battle::State::MOVING ) {
-    battle_.setBattleState( battle::State::ATTACKING );
+    battle_.waitUnitInAction();
   }
   return NoTransition{};
 }
@@ -237,14 +241,19 @@ game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
 
   game::StateTransition transition = None{};
 
-  if ( battle_command.destination == battle_.getUnitInAction()->getCoordsInBattle() ) {
-    transition = handleWait();
-  } else if ( battle_.getState() == battle::State::ATTACKING ) {
-    transition = handleAttackStack( battle_command, deterministic );
-  } else if ( battle_.getState() == battle::State::MOVING ) {
-    transition = handleMoveStack( battle_command );
-  } else {
-    assert( false && "GameStateBattle::applyCommand -> unexpected state" );
+  switch ( battle_command.action ) {
+    case BattleCommand::Action::WAIT:
+      transition = handleWait();
+      break;
+    case BattleCommand::Action::MOVE:
+      transition = handleMoveStack( battle_command );
+      break;
+    case BattleCommand::Action::ATTACK:
+      transition = handleAttackStack( battle_command, deterministic );
+      break;
+    default:
+      assert( false && "GameStateBattle::applyCommand -> unexpected action" );
+      break;
   }
   // return std::visit( Overload{ [&]( const MoveStack &ms ) -> StateTransition { return handleMoveStack( ms ); },
   //                              [&]( const AttackStack &as ) -> StateTransition { return handleAttackStack( as ); },

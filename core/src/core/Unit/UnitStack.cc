@@ -49,6 +49,24 @@ void UnitStack::modifyCurrentHealth( int health_diff ) noexcept {
   return current_health_ > 0;
 }
 
+[[nodiscard]] int UnitStack::getRemainingCounterAttacks() const noexcept {
+  return remaining_counter_attacks_;
+}
+
+[[nodiscard]] bool UnitStack::canCounterAttack() const noexcept {
+  return isAlive() && remaining_counter_attacks_ > 0;
+}
+
+void UnitStack::consumeCounterAttack() noexcept {
+  if ( remaining_counter_attacks_ > 0 ) {
+    --remaining_counter_attacks_;
+  }
+}
+
+void UnitStack::resetCounterAttacks() noexcept {
+  remaining_counter_attacks_ = data_.get().counter_attack_;
+}
+
 void UnitStack::setCoordsInBattle( CoordPair new_coords ) noexcept {
   coords_in_battle_ = new_coords;
 }

@@ -153,6 +153,7 @@ struct UnitData {
   const int cost_;
   const int fight_value_;
   const bool is_range_;
+  const bool ignores_retaliation_ = false;
 
   [[no_unique_address]] DisableCopyMove _no_copy_move_{};
 };
@@ -596,7 +597,8 @@ constexpr inline std::array UNITS_PRESET_TOWER = {
               .growth_ = 2,
               .cost_ = 1100,
               .fight_value_ = 2016,
-              .is_range_ = false },
+              .is_range_ = false,
+              .ignores_retaliation_ = true },
     UnitData{ .type_ = TowerUnitType::GIANT,
               .level_ = 7,
               .attack_ = 19,
@@ -703,7 +705,8 @@ constexpr inline std::array UNITS_PRESET_INFERNO = {
               .growth_ = 1,
               .cost_ = 2700,
               .fight_value_ = 3759,
-              .is_range_ = false },
+              .is_range_ = false,
+              .ignores_retaliation_ = true },
 };
 
 constexpr inline std::array UNITS_PRESET_NECROPOLIS = {
@@ -758,7 +761,8 @@ constexpr inline std::array UNITS_PRESET_NECROPOLIS = {
               .growth_ = 4,
               .cost_ = 360,
               .fight_value_ = 518,
-              .is_range_ = false },
+              .is_range_ = false,
+              .ignores_retaliation_ = true },
     UnitData{ .type_ = NecropolisUnitType::LICH,
               .level_ = 5,
               .attack_ = 13,
@@ -1079,7 +1083,8 @@ constexpr inline std::array UNITS_PRESET_FORTRESS = {
               .growth_ = 1,
               .cost_ = 2200,
               .fight_value_ = 4120,
-              .is_range_ = false },
+              .is_range_ = false,
+              .ignores_retaliation_ = true },
 };
 
 constexpr inline std::array UNITS_PRESET_CONFLUX = {
@@ -1160,7 +1165,8 @@ constexpr inline std::array UNITS_PRESET_CONFLUX = {
               .growth_ = 2,
               .cost_ = 750,
               .fight_value_ = 1431,
-              .is_range_ = false },
+              .is_range_ = false,
+              .ignores_retaliation_ = true },
     UnitData{ .type_ = ConfluxUnitType::FIREBIRD,
               .level_ = 7,
               .attack_ = 18,

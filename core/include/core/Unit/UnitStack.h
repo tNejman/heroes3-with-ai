@@ -20,6 +20,7 @@ class UnitStack : public TileObject {
   int luck_ = DEFAULT_UNIT_STACK_LUCK;
   int size_;
   int current_health_;
+  int remaining_counter_attacks_;
   CoordPair coords_in_battle_;
 
  public:
@@ -37,6 +38,11 @@ class UnitStack : public TileObject {
 
   [[nodiscard]] bool isAlive() const noexcept;
 
+  [[nodiscard]] int getRemainingCounterAttacks() const noexcept;
+  [[nodiscard]] bool canCounterAttack() const noexcept;
+  void consumeCounterAttack() noexcept;
+  void resetCounterAttacks() noexcept;
+
   void setCoordsInBattle( CoordPair new_coords ) noexcept;
   [[nodiscard]] CoordPair getCoordsInBattle() const noexcept;
 
@@ -53,6 +59,7 @@ constexpr UnitStack::UnitStack( UnitTypeV type, int size ) noexcept
       data_( getUnitDataFromType( type ) ),
       size_( size ),
       current_health_( data_.get().health_ ),
+      remaining_counter_attacks_( data_.get().counter_attack_ ),
       coords_in_battle_( 0, 0 ) {
   err::passCondOrAbort( size > 0 );
 };
