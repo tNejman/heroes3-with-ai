@@ -184,14 +184,14 @@ TEST( BattleTestMoving, checksettingarmies ) {
   auto& swordsman_3_army = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::SWORDSMAN, 4 } );
   std::unique_ptr<Battle> battle = std::make_unique<Battle>( character1, character2, Terrain::GRASS );
 
-  ASSERT_EQ( &pikeman_army, battle->getBattlefield()->getTileByProxy( { 0, 0 } )->getObject() );
-  ASSERT_EQ( &pikeman_2_army, battle->getBattlefield()->getTileByProxy( { 0, 2 } )->getObject() );
-  ASSERT_EQ( &pikeman_3_army, battle->getBattlefield()->getTileByProxy( { 0, 4 } )->getObject() );
+  ASSERT_EQ( &pikeman_army, battle->getBattlefield().getTileObjectFromCoords( { 0, 0 } ) );
+  ASSERT_EQ( &pikeman_2_army, battle->getBattlefield().getTileObjectFromCoords( { 0, 2 } ) );
+  ASSERT_EQ( &pikeman_3_army, battle->getBattlefield().getTileObjectFromCoords( { 0, 4 } ) );
 
-  ASSERT_EQ( &angel_army, battle->getBattlefield()->getTileByProxy( { 14, 0 } )->getObject() );
-  ASSERT_EQ( &swordsman_army, battle->getBattlefield()->getTileByProxy( { 14, 2 } )->getObject() );
-  ASSERT_EQ( &swordsman_2_army, battle->getBattlefield()->getTileByProxy( { 14, 4 } )->getObject() );
-  ASSERT_EQ( &swordsman_3_army, battle->getBattlefield()->getTileByProxy( { 14, 5 } )->getObject() );
+  ASSERT_EQ( &angel_army, battle->getBattlefield().getTileObjectFromCoords( { 14, 0 } ) );
+  ASSERT_EQ( &swordsman_army, battle->getBattlefield().getTileObjectFromCoords( { 14, 2 } ) );
+  ASSERT_EQ( &swordsman_2_army, battle->getBattlefield().getTileObjectFromCoords( { 14, 4 } ) );
+  ASSERT_EQ( &swordsman_3_army, battle->getBattlefield().getTileObjectFromCoords( { 14, 5 } ) );
 }
 
 TEST( BattleTestMoving, checkmovingarmies ) {
@@ -214,15 +214,15 @@ TEST( BattleTestMoving, checkmovingarmies ) {
   auto& swordsman_3_army = character2->army().recruitUnitStack( UnitStack{ CastleUnitType::SWORDSMAN, 4 } );
 
   std::unique_ptr<Battle> battle = std::make_unique<Battle>( character1, character2, Terrain::GRASS );
-  ASSERT_EQ( &swordsman_army, battle->getBattlefield()->getTileByProxy( CoordPair( 14u, 2u ) )->getObject() );
-  ASSERT_EQ( &swordsman_2_army, battle->getBattlefield()->getTileByProxy( CoordPair( 14u, 4u ) )->getObject() );
-  ASSERT_EQ( &swordsman_3_army, battle->getBattlefield()->getTileByProxy( CoordPair( 14u, 5u ) )->getObject() );
-  ASSERT_EQ( &pikeman_army, battle->getBattlefield()->getTileByProxy( CoordPair( 0u, 0u ) )->getObject() );
-  ASSERT_EQ( &pikeman_2_army, battle->getBattlefield()->getTileByProxy( CoordPair( 0u, 2u ) )->getObject() );
-  ASSERT_EQ( &pikeman_3_army, battle->getBattlefield()->getTileByProxy( CoordPair( 0u, 4u ) )->getObject() );
-  ASSERT_EQ( &angel_army, battle->getBattlefield()->getTileByProxy( CoordPair( 14u, 0u ) )->getObject() );
-  battle->move( angel_army, CoordPair( 0u, 9u ) );
-  ASSERT_EQ( &angel_army, battle->getBattlefield()->getTileByProxy( CoordPair( 0u, 9u ) )->getObject() );
+  ASSERT_EQ( &swordsman_army, battle->getBattlefield().getTileObjectFromCoords( CoordPair( 14U, 2U ) ) );
+  ASSERT_EQ( &swordsman_2_army, battle->getBattlefield().getTileObjectFromCoords( CoordPair( 14U, 4U ) ) );
+  ASSERT_EQ( &swordsman_3_army, battle->getBattlefield().getTileObjectFromCoords( CoordPair( 14U, 5U ) ) );
+  ASSERT_EQ( &pikeman_army, battle->getBattlefield().getTileObjectFromCoords( CoordPair( 0U, 0u ) ) );
+  ASSERT_EQ( &pikeman_2_army, battle->getBattlefield().getTileObjectFromCoords( CoordPair( 0U, 2U ) ) );
+  ASSERT_EQ( &pikeman_3_army, battle->getBattlefield().getTileObjectFromCoords( CoordPair( 0U, 4U ) ) );
+  ASSERT_EQ( &angel_army, battle->getBattlefield().getTileObjectFromCoords( CoordPair( 14U, 0U ) ) );
+  battle->move( angel_army, CoordPair( 0U, 9U ) );
+  ASSERT_EQ( &angel_army, battle->getBattlefield().getTileObjectFromCoords( CoordPair( 0U, 9U ) ) );
 }
 
 TEST( BattleTestAttack, check_attacking_armies ) {

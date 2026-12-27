@@ -73,7 +73,7 @@ class Battle : public std::enable_shared_from_this<Battle> {
   Battle& operator=( Battle&& ) = delete;
 
   [[nodiscard]] battle::State getState() const;
-  [[nodiscard]] bool setUnit( UnitStack& unit_stack, CoordPair new_coords );
+  void setUnitOnBattleField( UnitStack& unit_stack, CoordPair new_coords ) noexcept;
   [[nodiscard]] bool killUnit( UnitStack& dead_unit_to_kill );
   void setBattleState( battle::State state );
   bool move( UnitStack& unit_stack, CoordPair new_coords );
@@ -82,21 +82,21 @@ class Battle : public std::enable_shared_from_this<Battle> {
   [[nodiscard]] bool isUnitBlocked( const UnitStack& ) const noexcept;
   [[nodiscard]] bool isLegalCommand( const game::state::transition::BattleCommand& ) const noexcept;
 
-  [[nodiscard]] std::shared_ptr<BattleField> getBattlefield() const noexcept;
-  [[nodiscard]] std::shared_ptr<BattleField> getBattlefield() noexcept;
-  [[nodiscard]] std::shared_ptr<Character> getAttacker() const;
-  [[nodiscard]] std::shared_ptr<Character> getDefender() const;
-  [[nodiscard]] int getRoundCounter() const;
+  [[nodiscard]] const BattleField& getBattlefield() const noexcept;
+  [[nodiscard]] BattleField& getBattlefield() noexcept;
+  [[nodiscard]] const Character* getAttacker() const noexcept;
+  [[nodiscard]] Character* getAttacker() noexcept;
+  [[nodiscard]] const Character* getDefender() const noexcept;
+  [[nodiscard]] Character* getDefender() noexcept;
+  [[nodiscard]] int getRoundCounter() const noexcept;
   [[nodiscard]] const UnitStack* getUnitFromCoords( CoordPair coords ) const noexcept;
   [[nodiscard]] UnitStack* getUnitFromCoords( CoordPair coords ) noexcept;
-  [[nodiscard]] bool hasAttackerThrownSpell() const;
-  [[nodiscard]] bool hasDefenderThrownSpell() const;
+  [[nodiscard]] bool hasAttackerThrownSpell() const noexcept;
+  [[nodiscard]] bool hasDefenderThrownSpell() const noexcept;
   void nextUnit();
   [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getAttackingArmy() const;
   [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getDefendingArmy() const;
   [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getUnitsInBattle() const;
-  [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getUnitsInBattleSortedToPrint() const;
-  // [[nodiscard]] const std::vector<std::reference_wrapper<UnitStack>> getRoundQueue() const;
   [[nodiscard]] const UnitStack* getUnitInAction() const noexcept;
   [[nodiscard]] UnitStack* getUnitInAction() noexcept;
   [[nodiscard]] std::vector<game::state::transition::UserCommand> getPossibleMoves() const noexcept;

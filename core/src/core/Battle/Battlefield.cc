@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include <stdlib.h>
+
 #include <engine/model/IGame/Coords.h>
 
 #include <aux/Err.hpp>
@@ -15,13 +17,13 @@
 #include "core/Battle/TileObject.hpp"
 #include "core/Misc/ProjectLib.h"
 
-BattleField::BattleField( Terrain background ) : battle_grid_(), background_( background ) {};
+BattleField::BattleField( Terrain background ) : background_( background ) {};
 
 [[nodiscard]] bool BattleField::areCoordsInBounds( CoordPair coords ) noexcept {
-  return coords >= CoordPair{ 0, 0 } && coords < CoordPair{ MAP_WIDTH_BF, MAP_HEIGHT_BF };
+  return coords.x_ >= 0 && coords.x_ < MAP_WIDTH_BF && coords.y_ >= 0 && coords.y_ < MAP_HEIGHT_BF;
 }
 
-[[nodiscard]] const BattleGrid<TileObject*>& BattleField::getGrid() const noexcept {
+[[nodiscard]] const BattleGrid& BattleField::getGrid() const noexcept {
   return battle_grid_;
 }
 
@@ -29,7 +31,7 @@ BattleField::BattleField( Terrain background ) : battle_grid_(), background_( ba
     const TileObject& tile_object ) const noexcept {
   for ( size_t x = 0; x < MAP_WIDTH_BF; ++x ) {
     for ( size_t y = 0; y < MAP_HEIGHT_BF; ++y ) {
-      if ( battle_grid_[x][y] == &tile_object ) {
+      if ( battle_grid_[x, y] == &tile_object ) {
         return CoordPair{ x, y };
       }
     }
@@ -43,7 +45,7 @@ BattleField::BattleField( Terrain background ) : battle_grid_(), background_( ba
     return nullptr;
   }
 
-  return battle_grid_[coords.xAsId()][coords.yAsId()];
+  return battle_grid_[coords];
 }
 
 [[nodiscard]] TileObject* BattleField::getTileObjectFromCoords( CoordPair coords ) noexcept {
@@ -132,4 +134,25 @@ std::vector<CoordPair> BattleField::getCoordPairs( CoordPair coords ) {
 
 [[nodiscard]] Terrain BattleField::getBackground() const noexcept {
   return background_;
+}
+
+[[nodiscard]] const TileObject* BattleField::getObjectOnGrid( CoordPair location ) const noexcept {
+  err::passCondOrAbort( areCoordsInBounds( location ) );
+  return battle_grid_[location];
+}
+
+[[nodiscard]] TileObject* BattleField::getObjectOnGrid( CoordPair location ) noexcept {
+  err::passCondOrAbort( areCoordsInBounds( location ) );
+  return battle_grid_[location];
+}
+
+void BattleField::setObjectOnGrid( CoordPair location, TileObject* object ) noexcept {
+  err::passCondOrAbort( areCoordsInBounds( location ), "tried setting an object outside grid: x=", location.x_,
+                        ", y=", location.y_ );
+
+  battle_grid_[location] = object;
+}
+
+void BattleField::resetObjectOnGrid( CoordPair location ) noexcept {
+  battle_grid_[location] = nullptr;
 }

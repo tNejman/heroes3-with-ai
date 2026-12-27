@@ -16,6 +16,9 @@ class TileObject {  // NOLINT(cppcoreguidelines-special-member-functions)
   [[nodiscard]] bool isTraversable() const noexcept {
     return traversable_;
   }
+  [[nodiscard]] virtual const UnitStack* asUnit() const noexcept {
+    return nullptr;
+  }
   [[nodiscard]] virtual UnitStack* asUnit() noexcept {
     return nullptr;
   }

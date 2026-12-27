@@ -1,6 +1,5 @@
 #include "core/WorldMap/WorldMap.h"
 
-#include <array>
 #include <cassert>
 #include <cstddef>
 #include <memory>
@@ -58,24 +57,24 @@ bool WorldMap::areCoordsInBounds( CoordPair coords ) noexcept {
 }
 
 [[nodiscard]] Terrain WorldMap::getTerrain( CoordPair coords ) const noexcept {
-  return background_[coords.xAsId()][coords.yAsId()];
+  return background_[coords];
 }
 
 [[nodiscard]] std::shared_ptr<MapObject>& WorldMap::getMapObjectShared( CoordPair coords ) noexcept {
-  return foreground_[coords.xAsId()][coords.yAsId()];
+  return foreground_[coords];
 }
 [[nodiscard]] const MapObject* WorldMap::getMapObject( CoordPair coords ) const noexcept {
-  return foreground_[coords.xAsId()][coords.yAsId()].get();
+  return foreground_[coords].get();
 }
 [[nodiscard]] MapObject* WorldMap::getMapObject( CoordPair coords ) noexcept {
-  return foreground_[coords.xAsId()][coords.yAsId()].get();
+  return foreground_[coords].get();
 }
 
 void WorldMap::setMapObject( CoordPair coords, std::shared_ptr<MapObject> object ) noexcept {
-  foreground_[coords.xAsId()][coords.yAsId()] = std::move( object );
+  foreground_[coords] = std::move( object );
 }
 void WorldMap::resetMapObject( CoordPair coords ) noexcept {
-  foreground_[coords.xAsId()][coords.yAsId()].reset();
+  foreground_[coords].reset();
 }
 
 game::state::transition::StateTransition WorldMap::moveMapObject( CoordPair old_coords, CoordPair new_coords ) {
@@ -110,5 +109,5 @@ game::state::transition::StateTransition WorldMap::moveMapObject( CoordPair old_
   return game::state::transition::RequestBattle{ .attacker_id_ = map_obj_src->asCharacter()->getId(),
                                                  .defender_id_ = map_obj_dest->asCharacter()->getId(),
                                                  .at_ = new_coords,
-                                                 .terrain_ = background_[new_coords.xAsId()][new_coords.yAsId()] };
+                                                 .terrain_ = background_[new_coords] };
 }

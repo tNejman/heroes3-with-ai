@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <ctime>
 #include <functional>
 #include <iterator>
 #include <memory>
@@ -20,6 +21,7 @@
 #include <aux/_NotImplementedException.hpp>
 
 #include "core/Battle/BattleField.h"
+#include "core/Battle/TileObject.hpp"
 #include "core/Character/Army.h"
 #include "core/Character/Character.h"
 #include "core/Exceptions/UnknownStateException.hpp"
@@ -38,7 +40,7 @@ void Battle::setAttackingArmy() {
     CoordPair coords_in_battle = ( i < 3 )    ? CoordPair{ 0, i * 2 }
                                  : ( i == 3 ) ? CoordPair{ 0, 5 }
                                               : CoordPair{ 0, ( ( i - 4 ) * 2 ) + 6 };
-    battlefield_.getTileByProxy( coords_in_battle )->setObject( stack );
+    battlefield_.setObjectOnGrid( coords_in_battle, &stack );
     stack.setCoordsInBattle( coords_in_battle );
   }
 }
@@ -55,7 +57,7 @@ void Battle::setDefendingArmy() {
                                  : ( i == 3 ) ? CoordPair( 14, 5 )
                                               : CoordPair( 14, ( ( i - 4 ) * 2 ) + 6 );
 
-    battlefield_.getTileByProxy( coords_in_battle )->setObject( stack );
+    battlefield_.setObjectOnGrid( coords_in_battle, &stack );
     stack.setCoordsInBattle( coords_in_battle );
   }
 }
@@ -155,28 +157,21 @@ battle::State Battle::getState() const {
   return state_;
 }
 
-bool Battle::setUnit( UnitStack& unit_stack, CoordPair new_coords ) {
-  std::shared_ptr<Tile> new_tile = battlefield_.getTileByProxy( new_coords );
-  if ( new_tile == nullptr ) {
-    return false;
-  }
-  new_tile->setObject( unit_stack );
+void Battle::setUnitOnBattleField( UnitStack& unit_stack, CoordPair new_coords ) noexcept {
+  battlefield_.setObjectOnGrid( new_coords, &unit_stack );
   unit_stack.setCoordsInBattle( new_coords );
-  return true;
 }
 
-bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
+[[nodiscard]] bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
   bool attacker = isSameArmy( unit_stack_to_kill, getAttackingArmy()[0] );
 
   std::shared_ptr<Character> character = ( attacker ) ? attacker_ : defender_;
 
   std::for_each(
       character->army().getParty().begin(), character->army().getParty().end(), [&]( std::optional<UnitStack>& unit ) {
-        if ( unit && &*unit == &( unit_stack_to_kill ) )  // compare addresses, must kill the
-                                                          // exactly same unit
+        if ( unit && &*unit == &( unit_stack_to_kill ) )  // compare addresses, must kill the exactly same unit
         {
-          // Remove the unit from the round_queue_
-          getBattlefield()->getTileByProxy( unit_stack_to_kill.getCoordsInBattle() )->resetObject();
+          battlefield_.resetObjectOnGrid( unit_stack_to_kill.getCoordsInBattle() );
           std::erase_if( round_queue_, [target = std::addressof( unit_stack_to_kill )]( const UnitStack& ref ) {
             return std::addressof( ref ) == target;
           } );
@@ -200,14 +195,9 @@ void Battle::setBattleState( battle::State state ) {
 
 bool Battle::move( UnitStack& unit_stack, CoordPair new_coords ) {
   CoordPair old_coords = unit_stack.getCoordsInBattle();
-
   auto& unit_stack_tmp = unit_stack;
-  auto old_tile = battlefield_.getTileByProxy( old_coords );
-  auto new_tile = battlefield_.getTileByProxy( new_coords );
-
-  old_tile->resetObject();
-  new_tile->setObject( unit_stack_tmp );
-
+  battlefield_.resetObjectOnGrid( old_coords );
+  battlefield_.setObjectOnGrid( new_coords, &unit_stack_tmp );
   unit_stack.setCoordsInBattle( new_coords );
   return true;
 }
@@ -278,40 +268,53 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
   }
 }
 
-std::shared_ptr<BattleField> Battle::getBattlefield() const noexcept {
+[[nodiscard]] const BattleField& Battle::getBattlefield() const noexcept {
   return battlefield_;
 }
 
-std::shared_ptr<BattleField> Battle::getBattlefield() noexcept {
+[[nodiscard]] BattleField& Battle::getBattlefield() noexcept {
   return battlefield_;
 }
 
-std::shared_ptr<Character> Battle::getAttacker() const {
-  return attacker_;
+[[nodiscard]] const Character* Battle::getAttacker() const noexcept {
+  return attacker_.get();
 }
 
-std::shared_ptr<Character> Battle::getDefender() const {
-  return defender_;
+[[nodiscard]] Character* Battle::getAttacker() noexcept {
+  return attacker_.get();
 }
 
-int Battle::getRoundCounter() const {
+[[nodiscard]] const Character* Battle::getDefender() const noexcept {
+  return defender_.get();
+}
+
+[[nodiscard]] Character* Battle::getDefender() noexcept {
+  return defender_.get();
+}
+
+[[nodiscard]] int Battle::getRoundCounter() const noexcept {
   return round_counter_;
 }
 
-const UnitStack* Battle::getUnitFromCoords( CoordPair coords ) const noexcept {
-  auto* maybe_object = battlefield_.getTileByProxy( coords )->getObject();
-  return ( maybe_object == nullptr ) ? nullptr : maybe_object->asUnit();
-}
-UnitStack* Battle::getUnitFromCoords( CoordPair coords ) noexcept {
-  auto* maybe_object = battlefield_.getTileByProxy( coords )->getObject();
-  return ( maybe_object == nullptr ) ? nullptr : maybe_object->asUnit();
+[[nodiscard]] const UnitStack* Battle::getUnitFromCoords( CoordPair coords ) const noexcept {
+  if ( const auto* maybe_object = battlefield_.getTileObjectFromCoords( coords ) ) {
+    return maybe_object->asUnit();
+  }
+  return nullptr;
 }
 
-bool Battle::hasAttackerThrownSpell() const {
+[[nodiscard]] UnitStack* Battle::getUnitFromCoords( CoordPair coords ) noexcept {
+  if ( auto* maybe_object = battlefield_.getTileObjectFromCoords( coords ) ) {
+    return maybe_object->asUnit();
+  }
+  return nullptr;
+}
+
+[[nodiscard]] bool Battle::hasAttackerThrownSpell() const noexcept {
   return attacker_threw_spell_;
 }
 
-bool Battle::hasDefenderThrownSpell() const {
+[[nodiscard]] bool Battle::hasDefenderThrownSpell() const noexcept {
   return defender_threw_spell_;
 }
 
@@ -323,7 +326,7 @@ void Battle::nextUnit() {
   round_queue_.erase( round_queue_.begin() );
 }
 
-std::vector<std::reference_wrapper<UnitStack>> Battle::getAttackingArmy() const {
+[[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getAttackingArmy() const {
   std::vector<std::reference_wrapper<UnitStack>> attacking_army;
   for ( auto& unit_stack : attacker_->army().getParty() ) {
     if ( unit_stack ) {
@@ -333,7 +336,7 @@ std::vector<std::reference_wrapper<UnitStack>> Battle::getAttackingArmy() const 
   return attacking_army;
 }
 
-std::vector<std::reference_wrapper<UnitStack>> Battle::getDefendingArmy() const {
+[[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getDefendingArmy() const {
   std::vector<std::reference_wrapper<UnitStack>> defending_army;
   for ( auto& unit_stack : defender_->army().getParty() ) {
     if ( unit_stack ) {
@@ -343,40 +346,13 @@ std::vector<std::reference_wrapper<UnitStack>> Battle::getDefendingArmy() const 
   return defending_army;
 }
 
-std::vector<std::reference_wrapper<UnitStack>> Battle::getUnitsInBattle() const {
+[[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getUnitsInBattle() const {
   std::vector<std::reference_wrapper<UnitStack>> units_in_battle;
   units_in_battle.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
   units_in_battle.append_range( getAttackingArmy() );
   units_in_battle.append_range( getDefendingArmy() );
   return units_in_battle;
 }
-
-std::vector<std::reference_wrapper<UnitStack>> Battle::getUnitsInBattleSortedToPrint() const {
-  auto units_in_battle_sorted = getUnitsInBattle();
-  std::ranges::sort( units_in_battle_sorted, []( const UnitStack& a, const UnitStack& b ) {
-    if ( a.getCoordsInBattle().y_ == b.getCoordsInBattle().y_ ) {
-      return a.getCoordsInBattle().x_ >= b.getCoordsInBattle().x_;
-    }
-    return a.getCoordsInBattle().y_ >= b.getCoordsInBattle().y_;
-  } );
-  return units_in_battle_sorted;
-  // std::vector<std::reference_wrapper<UnitStack>> units_in_battle_sorted;
-  // units_in_battle_sorted.reserve( static_cast<size_t>( MAX_PARTY_SIZE ) * 2
-  // ); for ( const auto& row : battlefield_.getGrid() ) {
-  //   for ( const auto& tile : row ) {
-  //     if ( tile->getObject() != nullptr ) {
-  //       if ( const auto* object = tile->getObject()->asUnit() ) {
-  //         units_in_battle_sorted.push_back( object->stack_ );
-  //       }
-  //     }
-  //   }
-  // }
-  // return units_in_battle_sorted;
-}
-
-// std::vector<UnitStackWC> Battle::getRoundQueue() const {
-//   return round_queue_;
-// }
 
 const UnitStack* Battle::getUnitInAction() const noexcept {
   return unit_in_action_;
@@ -422,23 +398,17 @@ bool Battle::isAIMove() const {
 }
 
 void Battle::forceUnplaceUnitStacks() {
-  for ( int x = 0; x < MAP_WIDTH_BF; ++x ) {
-    for ( int y = 0; y < MAP_HEIGHT_BF; ++y ) {
-      auto tile = battlefield_.getTileByProxy( CoordPair( x, y ) );
-      tile->resetObject();
+  for ( size_t x = 0; x < MAP_WIDTH_BF; ++x ) {
+    for ( size_t y = 0; y < MAP_HEIGHT_BF; ++y ) {
+      if ( battlefield_.getObjectOnGrid( CoordPair{ x, y } )->asUnit() != nullptr ) {
+        battlefield_.resetObjectOnGrid( CoordPair{ x, y } );
+      }
     }
   }
-  // for ( const auto& unit_stack : getAttackingArmy() ) {
-  //   unit_stack->setCoordsInBattle( BATTLE_MAP_NOT_FOUND_COORDS );
-  // }
-  // for ( const auto& unit_stack : getDefendingArmy() ) {
-  //   unit_stack->setCoordsInBattle( BATTLE_MAP_NOT_FOUND_COORDS );
-  // }
 }
 
 void Battle::forcePlaceUnitStack( UnitStack& unit_stack, CoordPair new_coords ) {
-  auto tile = battlefield_.getTileByProxy( new_coords );
-  tile->setObject( unit_stack );
+  battlefield_.setObjectOnGrid( new_coords, &unit_stack );
   unit_stack.setCoordsInBattle( new_coords );
 }
 

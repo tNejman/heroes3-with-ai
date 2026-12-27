@@ -5,18 +5,18 @@
 #include <vector>
 
 #include <engine/model/IGame/Coords.h>
+#include <engine/model/IGame/Matrix.hpp>
 
 #include "core/Battle/TileObject.hpp"
 #include "core/Misc/ProjectLib.h"
 
 class GridTile;
 
-template <typename TileInGrid>
-using BattleGrid = std::array<std::array<TileInGrid, MAP_HEIGHT_BF>, MAP_WIDTH_BF>;
+using BattleGrid = Matrix<TileObject*, MAP_WIDTH_BF, MAP_HEIGHT_BF>;
 
 class BattleField {
  private:
-  BattleGrid<TileObject*> battle_grid_;
+  BattleGrid battle_grid_;
   Terrain background_;
 
  public:
@@ -24,7 +24,7 @@ class BattleField {
 
   [[nodiscard]] static bool areCoordsInBounds( CoordPair coords ) noexcept;
 
-  [[nodiscard]] const BattleGrid<TileObject*>& getGrid() const noexcept;
+  [[nodiscard]] const BattleGrid& getGrid() const noexcept;
   [[nodiscard]] std::optional<CoordPair> getCoordsOfaTileObject( const TileObject& ) const noexcept;
   [[nodiscard]] const TileObject* getTileObjectFromCoords( CoordPair ) const noexcept;
   [[nodiscard]] TileObject* getTileObjectFromCoords( CoordPair ) noexcept;
@@ -35,4 +35,8 @@ class BattleField {
   // int createRandomObstacles( int amount );         // TODO
   static std::vector<CoordPair> getCoordPairs( CoordPair );  // @TODO update name and cleanup function
   [[nodiscard]] Terrain getBackground() const noexcept;
+  [[nodiscard]] const TileObject* getObjectOnGrid( CoordPair location ) const noexcept;
+  [[nodiscard]] TileObject* getObjectOnGrid( CoordPair location ) noexcept;
+  void setObjectOnGrid( CoordPair location, TileObject* object ) noexcept;
+  void resetObjectOnGrid( CoordPair location ) noexcept;
 };
