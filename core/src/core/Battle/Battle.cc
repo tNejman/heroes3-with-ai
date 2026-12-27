@@ -242,17 +242,13 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
 }
 
 [[nodiscard]] bool Battle::isUnitBlocked( const UnitStack& stack ) const noexcept {
-  const auto neighbours = battlefield_.getTileNeighbours( stack.getCoordsInBattle() );
+  const auto neighbours = battlefield_.getNeighboursOf( stack.getCoordsInBattle() );
   // find one with unit on it
-  const auto it = std::ranges::find_if( neighbours, [&]( const std::shared_ptr<Tile>& tile ) {
-    if ( !tile ) {
+  const auto it = std::ranges::find_if( neighbours, [&]( const TileObject* tile_object ) {
+    if ( tile_object == nullptr ) {
       return false;
     }
-    auto* const object = tile->getObject();
-    if ( !object ) {
-      return false;
-    }
-    return object->asUnit() != nullptr && !isSameArmy( *object->asUnit(), stack );
+    return tile_object->asUnit() != nullptr && !isSameArmy( *tile_object->asUnit(), stack );
   } );
   return it != neighbours.end();
 }

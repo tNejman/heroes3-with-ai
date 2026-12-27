@@ -1,6 +1,5 @@
 #include "core/Battle/BattleField.h"
 
-#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <optional>
@@ -11,8 +10,8 @@
 
 #include <engine/model/IGame/Coords.h>
 
+#include <aux/ArrayConstTptrToArrayTptr.hpp>
 #include <aux/Err.hpp>
-#include <aux/VectorConstTptrToVectorTptr.hpp>
 
 #include "core/Battle/TileObject.hpp"
 #include "core/Misc/ProjectLib.h"
@@ -52,25 +51,26 @@ BattleField::BattleField( Terrain background ) : background_( background ) {};
   return const_cast<TileObject*>( std::as_const( *this ).getTileObjectFromCoords( coords ) );
 }
 
-[[nodiscard]] std::vector<const TileObject*> BattleField::getNeighboursOf( CoordPair coords ) const noexcept {
+[[nodiscard]] BattleField::NeighboursConst BattleField::getNeighboursOf( CoordPair coords ) const noexcept {
   const auto& directions = ( coords.y_ % 2 == 0 ) ? EVEN_DIRECTIONS_BATTLE : ODD_DIRECTIONS_BATTLE;
-  std::vector<const TileObject*> neighbours;
-  neighbours.reserve( directions.size() );
+  NeighboursConst neighbours{};
 
-  std::ranges::transform( directions, neighbours.begin(), [&]( const auto& dir ) -> TileObject* {
-    const CoordPair new_coords = coords + dir;
-    return ( areCoordsInBounds( new_coords ) ) ? battle_grid_[new_coords.xAsId()][new_coords.yAsId()] : nullptr;
-  } );
+  for ( size_t i = 0; i < neighbours.size(); ++i ) {
+    const auto new_coords = coords + directions[i];
+    if ( areCoordsInBounds( new_coords ) ) {
+      neighbours[i] = battle_grid_[new_coords];
+    }
+  }
 
   return neighbours;
 }
 
-[[nodiscard]] std::vector<TileObject*> BattleField::getNeighboursOf( CoordPair coords ) noexcept {
+[[nodiscard]] BattleField::Neighbours BattleField::getNeighboursOf( CoordPair coords ) noexcept {
   const auto const_neighbours = std::as_const( *this ).getNeighboursOf( coords );
-  return vectorConstTptrToVectorTptr( const_neighbours );
+  return arrayConstTptrToArrayTptr( const_neighbours );
 };
 
-[[nodiscard]] std::vector<const TileObject*> BattleField::getNeighboursOf(
+[[nodiscard]] BattleField::NeighboursConst BattleField::getNeighboursOf(
     const TileObject& tile_object ) const noexcept {
   const auto maybe_coords = getCoordsOfaTileObject( tile_object );
 
@@ -81,9 +81,9 @@ BattleField::BattleField( Terrain background ) : background_( background ) {};
   return getNeighboursOf( *maybe_coords );
 }
 
-[[nodiscard]] std::vector<TileObject*> BattleField::getNeighboursOf( const TileObject& tile_object ) noexcept {
+[[nodiscard]] BattleField::Neighbours BattleField::getNeighboursOf( const TileObject& tile_object ) noexcept {
   const auto const_neighbours = std::as_const( *this ).getNeighboursOf( tile_object );
-  return vectorConstTptrToVectorTptr( const_neighbours );
+  return arrayConstTptrToArrayTptr( const_neighbours );
 }
 
 std::vector<CoordPair> BattleField::getCoordPairs( CoordPair coords ) {

@@ -40,7 +40,7 @@ static_assert( WORLD_MAP_DIRECTIONS.size() == static_cast<size_t>( magic_enum::e
 constexpr inline int MAP_WIDTH_BF = 15;
 constexpr inline int MAP_HEIGHT_BF = 11;
 
-enum BATTLE_DIRECTIONS : char { UR, R, DR, DL, L, UL };
+enum BattleDirections : char { UR, R, DR, DL, L, UL };
 
 // {0,0} in the middle, top and bottom rows are shifted right
 constexpr std::array<ShiftPair, 6> EVEN_DIRECTIONS_BATTLE = { {
@@ -73,6 +73,12 @@ constexpr std::array<ShiftPair, 6> ODD_DIRECTIONS_BATTLE = { {
     {-1, 0},        { 1, 0},
         {-1,-1}, {0, -1}
 */
+
+constexpr inline int DIRECTION_COUNT_BATTLE = 6;
+
+static_assert( EVEN_DIRECTIONS_BATTLE.size() == DIRECTION_COUNT_BATTLE );
+static_assert( ODD_DIRECTIONS_BATTLE.size() == DIRECTION_COUNT_BATTLE );
+static_assert( magic_enum::enum_count<BattleDirections>() == DIRECTION_COUNT_BATTLE );
 
 constexpr inline int MELEE_UNIT_RANGE = 1;
 
