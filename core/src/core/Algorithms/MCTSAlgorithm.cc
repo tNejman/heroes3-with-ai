@@ -34,7 +34,7 @@ double armyStrength( const Character& ch ) noexcept {
   double total = 0.0;
   for ( const auto& maybe_unit : ch.army().getParty() ) {
     if ( maybe_unit ) {
-      total += static_cast<double>( maybe_unit->getSize() ) * static_cast<double>( maybe_unit->getData().fight_value_ );
+      total += maybe_unit->getEffectiveFightValue();
     }
   }
   return total;
@@ -47,12 +47,18 @@ double evaluateBattle( const Battle& final_battle, double init_att_strength, dou
 
   const auto state = final_battle.getState();
 
-  const double att_ratio =
-      ( state == battle::State::WIN_DEFENDER ) ? 0.0 : armyStrength( *final_battle.getAttacker() ) / init_att_strength;
-  const double def_ratio =
-      ( state == battle::State::WIN_ATTACKER ) ? 0.0 : armyStrength( *final_battle.getDefender() ) / init_def_strength;
+  // const double att_ratio =
+  //     ( state == battle::State::WIN_DEFENDER ) ? 0.0 : armyStrength( *final_battle.getAttacker() ) /
+  //     init_att_strength;
+  // const double def_ratio =
+  //     ( state == battle::State::WIN_ATTACKER ) ? 0.0 : armyStrength( *final_battle.getDefender() ) /
+  //     init_def_strength;
 
-  return ( ( NORMALIZATION_CONST + ( ( att_ratio - def_ratio ) * NORMALIZATION_FACTOR ) ) * ( 1 - WIN_CONST ) )
+  return ( ( NORMALIZATION_CONST
+             + ( ( ( armyStrength( *final_battle.getAttacker() ) - armyStrength( *final_battle.getDefender() ) )
+                   / ( init_att_strength + init_def_strength ) )
+                 * NORMALIZATION_FACTOR ) )
+           * ( 1 - WIN_CONST ) )
          + ( ( ( ( state == battle::State::WIN_ATTACKER ) * NORMALIZATION_FACTOR )
                - ( ( state == battle::State::WIN_DEFENDER ) * NORMALIZATION_FACTOR ) + 0.5 )
              * WIN_CONST );
@@ -157,12 +163,17 @@ void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::durat
 
   std::size_t unvisited_root_children = 0;
   const MCTSNode* second_best = nullptr;
+  double second_best_uct = -INF_SCORE;
   for ( const auto& child : children_ ) {
     if ( child.visits_ == 0 ) {
       ++unvisited_root_children;
     }
-    if ( &child != &best_child && ( second_best == nullptr || child.visits_ > second_best->visits_ ) ) {
-      second_best = &child;
+    if ( &child != &best_child ) {
+      const double tmp_uct = child.uctValue();
+      if ( second_best == nullptr || tmp_uct > second_best_uct ) {
+        second_best = &child;
+        second_best_uct = tmp_uct;
+      }
     }
   }
 
@@ -187,7 +198,7 @@ void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::durat
     const double share =
         ( visits_ > 0 ) ? ( ( static_cast<double>( node.visits_ ) * 100.0 ) / static_cast<double>( visits_ ) ) : 0.0;
     const double avg_score = ( node.visits_ > 0 ) ? ( node.score_ / static_cast<double>( node.visits_ ) ) : 0.0;
-    std::cout << node.visits_ << " wizyt (" << share << "%), śr. wynik=" << avg_score;
+    std::cout << node.visits_ << " wizyt (" << share << "%), śr. wynik=" << avg_score << ", uct = " << node.uctValue();
   };
 
   const auto old_flags = std::cout.flags();
@@ -239,6 +250,25 @@ double MCTSAlgorithm::calculateArmyStrength( const Character& ch ) noexcept {
 }
 
 MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getBestChild() noexcept {
+  double best_uct = NAN;
+  double tmp_uct = NAN;
+  MCTSNode* best_child = &children_.front();
+  best_uct = 0.0;
+
+  for ( auto& child : children_ ) {
+    tmp_uct = child.score_ / child.visits_;
+    if ( tmp_uct > best_uct ) {
+      best_child = &child;
+      best_uct = tmp_uct;
+      if ( tmp_uct == INF_SCORE ) {
+        break;
+      }
+    }
+  }
+  return *best_child;
+}
+
+MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getBestChildWithUCT() noexcept {
   double best_uct = NAN;
   double tmp_uct = NAN;
   MCTSNode* best_child = &children_.front();
@@ -317,7 +347,7 @@ std::pair<MCTSAlgorithm::MCTSNode*, bool> MCTSAlgorithm::MCTSNode::selection(
     game::StateBattle& state_battle ) noexcept {
   MCTSNode* current = this;
   while ( !current->children_.empty() ) {
-    current = &current->getBestChild();
+    current = &current->getBestChildWithUCT();
     auto state = state_battle.applyCommand( current->getMove(), true );
     if ( std::holds_alternative<game::PopState>( state ) ) {
       return std::make_pair( current, true );
