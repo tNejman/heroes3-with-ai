@@ -185,8 +185,8 @@ battle::StrikeResult Battle::resolveStrike( UnitStack& attacker, UnitStack& defe
 
   // dmg = base DMG * size * (1+0.05*(attack-defense)) * (1-0.025*(defense-attack)) * luck_multiplier
   double dmg = static_cast<double>( attacker_dmg )
-                   * ( 1.0 + ( 0.05 * static_cast<double>( positive_attack ) ) + luck_bonus )
-                   * ( 1.0 - ( 0.025 * static_cast<double>( positive_defense ) ) );
+               * ( 1.0 + ( 0.05 * static_cast<double>( positive_attack ) ) + luck_bonus )
+               * ( 1.0 - ( 0.025 * static_cast<double>( positive_defense ) ) );
   const int dmg_rounded = static_cast<int>( dmg );
   defender.modifyCurrentHealth( dmg_rounded );
   if ( !defender.isAlive() ) {
@@ -234,12 +234,12 @@ bool Battle::setUnit( UnitStack& unit_stack, CoordPair new_coords ) {
 
 bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
   bool attacker = attacker_->army().containsInParty( unit_stack_to_kill );
-  
+
   std::shared_ptr<Character> character = attacker ? attacker_ : defender_;
 
   std::for_each(
       character->army().getParty().begin(), character->army().getParty().end(), [&]( std::optional<UnitStack>& unit ) {
-        if ( unit && &*unit == & unit_stack_to_kill )  // compare addresses, must kill the exactly same unit
+        if ( unit && &*unit == &unit_stack_to_kill )  // compare addresses, must kill the exactly same unit
         {
           // Remove the unit from the round_queue_
           getBattlefield()->getTileByProxy( unit_stack_to_kill.getCoordsInBattle() )->resetObject();
@@ -342,7 +342,7 @@ bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
     case battle::State::ATTACKING: return isAttackLegal( command );
     case battle::State::MOVING: return isMoveLegal( command );
     case battle::State::WAITING: return isWaitLegal( command );
-    //case battle::State::DEFENDING: return false;
+    // case battle::State::DEFENDING: return false;
     default: assert( false && "Battle::isLegalCommand -> reached unknown state" ); return false;
   }
 }
@@ -559,13 +559,13 @@ std::shared_ptr<Battle> Battle::copy() {
 
   copy->forceUnplaceUnitStacks();
   copy->round_queue_.clear();
-  
+
   for ( uint32_t i = 0; i < units_in_battle_new.size(); ++i ) {
     // new_coords from old units because old battle holds correct coordinates
     CoordPair new_coords = units_in_battle_old[i].get().getCoordsInBattle();
     UnitStack& unit_stack_new = units_in_battle_new[i];
     copy->forcePlaceUnitStack( unit_stack_new, new_coords );
-    
+
     const UnitStack& unit_stack_old = units_in_battle_old[i];
     if ( &unit_stack_old == this->unit_in_action_ ) {
       copy->unit_in_action_ = &( unit_stack_new );

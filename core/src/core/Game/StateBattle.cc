@@ -242,18 +242,10 @@ game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
   game::StateTransition transition = None{};
 
   switch ( battle_command.action ) {
-    case BattleCommand::Action::WAIT:
-      transition = handleWait();
-      break;
-    case BattleCommand::Action::MOVE:
-      transition = handleMoveStack( battle_command );
-      break;
-    case BattleCommand::Action::ATTACK:
-      transition = handleAttackStack( battle_command, deterministic );
-      break;
-    default:
-      assert( false && "GameStateBattle::applyCommand -> unexpected action" );
-      break;
+    case BattleCommand::Action::WAIT: transition = handleWait(); break;
+    case BattleCommand::Action::MOVE: transition = handleMoveStack( battle_command ); break;
+    case BattleCommand::Action::ATTACK: transition = handleAttackStack( battle_command, deterministic ); break;
+    default: assert( false && "GameStateBattle::applyCommand -> unexpected action" ); break;
   }
   // return std::visit( Overload{ [&]( const MoveStack &ms ) -> StateTransition { return handleMoveStack( ms ); },
   //                              [&]( const AttackStack &as ) -> StateTransition { return handleAttackStack( as ); },

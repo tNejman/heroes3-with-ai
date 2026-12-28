@@ -397,7 +397,7 @@ UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
   }
 
   if ( legal_moves.size() == 2 ) {
-    //zawsze atakujemy jeśli jest wybór między atakiem a czekaniem
+    // zawsze atakujemy jeśli jest wybór między atakiem a czekaniem
     const auto* first = std::get_if<BattleCommand>( &legal_moves[0] );
     const auto* second = std::get_if<BattleCommand>( &legal_moves[1] );
     if ( first != nullptr && second != nullptr ) {

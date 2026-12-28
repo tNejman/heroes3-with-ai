@@ -52,8 +52,8 @@ UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
   if ( legal_moves.size() == 1 ) {
     return legal_moves.front();
   }
-    if ( legal_moves.size() == 2 ) {
-    //zawsze atakujemy jeśli jest wybór między atakiem a czekaniem
+  if ( legal_moves.size() == 2 ) {
+    // zawsze atakujemy jeśli jest wybór między atakiem a czekaniem
     const auto* first = std::get_if<BattleCommand>( &legal_moves[0] );
     const auto* second = std::get_if<BattleCommand>( &legal_moves[1] );
     if ( first != nullptr && second != nullptr ) {

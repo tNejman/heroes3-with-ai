@@ -37,7 +37,7 @@ enum class State : char {
 };
 enum class StrikeResult : char { TARGET_SURVIVED, TARGET_DIED, BATTLE_FINISHED };
 
-};
+};  // namespace battle
 
 class Battle : public std::enable_shared_from_this<Battle> {
  private:
@@ -66,7 +66,7 @@ class Battle : public std::enable_shared_from_this<Battle> {
   [[nodiscard]] bool isAttackLegal( const BattleCommand& ) const noexcept;
   [[nodiscard]] bool isWaitLegal( const BattleCommand& ) const noexcept;
   [[nodiscard]] bool hasUnitWaited( const UnitStack& unit ) const noexcept;
-  
+
   [[nodiscard]] bool areUnitsAdjacent( const UnitStack& a, const UnitStack& b ) const noexcept;
   [[nodiscard]] bool canUnitCounterAttack( const UnitStack& attacker, const UnitStack& defender ) const noexcept;
   [[nodiscard]] battle::StrikeResult resolveStrike( UnitStack& attacker, UnitStack& defender, bool deterministic );
