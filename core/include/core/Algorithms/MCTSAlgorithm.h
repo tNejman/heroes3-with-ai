@@ -41,6 +41,7 @@ class MCTSAlgorithm : public IAlgorithm {
     [[nodiscard]] const std::vector<MCTSAlgorithm::MCTSNode>& getChildren() const noexcept;
     [[nodiscard]] UserCommand getMove() const noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChild() noexcept;
+    [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChildWithUCT() noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getMostVisitedChild() noexcept;
     [[nodiscard]] int getVisits() const noexcept;
     [[nodiscard]] double getScore() const noexcept;

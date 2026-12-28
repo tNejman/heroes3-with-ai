@@ -48,7 +48,7 @@ class UnitStack : public TileObject {
 
   [[nodiscard]] UnitStack* asUnit() noexcept override;
 
-  [[nodiscard]] double getEffectiveFightValue() noexcept;
+  [[nodiscard]] double getEffectiveFightValue() const noexcept;
 };
 
 /* ===== @IMPL ===== */
