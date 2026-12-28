@@ -83,9 +83,9 @@ void UnitStack::setCoordsInBattle( CoordPair new_coords ) noexcept {
 //   return unit_->getFaction().lock()->getFactionType();
 // };
 
-[[nodiscard]] double UnitStack::getEffectiveFightValue() noexcept {
+[[nodiscard]] double UnitStack::getEffectiveFightValue() const noexcept {
   return data_.get().fight_value_
-         * ( ( ( size_ - 1 ) * data_.get().health_ + current_health_ ) / ( size_ * data_.get().health_ ) );
+         * ( ( ( ( size_ - 1 ) * data_.get().health_ ) + current_health_ ) / ( size_ * data_.get().health_ ) );
 }
 
 // std::shared_ptr<UnitStack> UnitStack::copy() const {
