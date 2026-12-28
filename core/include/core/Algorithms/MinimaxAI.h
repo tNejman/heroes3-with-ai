@@ -1,42 +1,35 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
-#include <memory>
-#include <utility>
-#include <vector>
 
 #include "core/Algorithms/IAlgorithm.hpp"
 #include "core/Game/StateBattle.h"
-
-class Move;
-struct CoordPair;
-class Battle;
-class UnitStack;
+#include "core/Game/UserCommand.h"
 
 /**
  * @details
  * Attacker is the maximizing player, Defender is the minimizing player.
+ * Depth is counted atomically so MOVE and ATTACK make depth = 2
  */
-
 class MinimaxAI : public IAlgorithm {
+ public:
+  struct SearchStats {
+    unsigned long nodes_visited_ = 0;
+    unsigned long leaf_evaluations_ = 0;
+    unsigned long cutoffs_ = 0;
+  };
+
  private:
   uint16_t depth_;
-  [[nodiscard]] static std::pair<std::shared_ptr<Move>, double> doMinimax( std::reference_wrapper<Battle> battle,
-                                                                           uint32_t depth, double alpha, double beta,
-                                                                           bool maximizing_player,
-                                                                           std::shared_ptr<Move> move );
-  [[nodiscard]] static std::pair<std::reference_wrapper<Move>, double> doMultiMinimax(
-      std::reference_wrapper<Battle> battle, uint32_t depth, double alpha, double beta, bool maximizing_player,
-      std::reference_wrapper<Move> move );
-  [[nodiscard]] static CoordPair centerOfPowerOfArmy( std::vector<std::reference_wrapper<UnitStack>> army );
-  [[nodiscard]] static double seekEnemy( std::reference_wrapper<Battle> battle, std::shared_ptr<Move> move );
-  // static double evaluator(std::shared_ptr<Battle> battle, std::shared_ptr<Move> move);
+
+  [[nodiscard]] static double alphaBeta( game::StateBattle& state, unsigned int depth, double alpha, double beta,
+                                         double init_att_strength, double init_def_strength, SearchStats& stats );
+  void printSearchStats( std::chrono::steady_clock::duration elapsed, const SearchStats& stats, bool attacker_turn,
+                         const UserCommand& best_move, double best_score, const UserCommand* second_best_move,
+                         double second_best_score ) const;
+
  public:
-  // MinimaxAI() = default;
-  MinimaxAI( uint16_t depth );
+  explicit MinimaxAI( uint16_t depth ) noexcept;
   [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
-  [[nodiscard]] static std::shared_ptr<Move> getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth );
-  [[nodiscard]] static std::shared_ptr<Move> getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth,
-                                                          bool maximizing_player );
-  [[nodiscard]] static double evaluate( std::reference_wrapper<Battle> battle_state );
 };

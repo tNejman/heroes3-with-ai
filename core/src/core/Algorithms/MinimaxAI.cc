@@ -1,275 +1,327 @@
 #include "core/Algorithms/MinimaxAI.h"
 
-#include <sys/types.h>
-
 #include <algorithm>
-#include <cmath>
+#include <chrono>
+#include <cstddef>
 #include <cstdint>
-#include <execution>
-#include <functional>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <magic_enum/magic_enum.hpp>
 #include <memory>
-#include <mutex>
+#include <optional>
 #include <utility>
 #include <variant>
 #include <vector>
 
 #include "core/Battle/Battle.h"
+#include "core/Character/Character.h"
+#include "core/Game/StateBattle.h"
 #include "core/Game/UserCommand.h"
-#include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitStack.h"
+#include "engine/model/IGame/Coords.h"
 
-constexpr inline double INF_SCORE = 1e9;
+namespace {
 
-MinimaxAI::MinimaxAI( uint16_t depth ) : depth_( depth ) {};
+constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
 
-UserCommand MinimaxAI::getBestMove( game::StateBattle& state_battle ) {
-  auto _ = state_battle.legalCommands();
-  return None{};
+[[nodiscard]] bool isAttackerTurn( const Battle& battle ) noexcept {
+  const UnitStack* active = battle.getUnitInAction();
+  if ( active == nullptr ) {
+    return false;
+  }
+  const auto& att_party = battle.getAttacker()->army().getParty();
+  return std::ranges::any_of( att_party, [active]( const auto& u ) { return u && &*u == active; } );
 }
 
-// std::shared_ptr<Move> MinimaxAI::getBestMove(std::shared_ptr<Battle> battle){
-//   std::shared_ptr<WaitMove> move = std::make_shared<WaitMove>( battle->getUnitInAction()->getCoordsInBattle() );
-//   return doMinimax( battle, depth_, -INF_SCORE, INF_SCORE, battle->isSameArmy( *(battle->getUnitInAction()),
-//   battle->getAttackingArmy()[0] ), move ).first;
-// }
-// std::shared_ptr<Move> MinimaxAI::getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth, bool
-// maximizing_player ) {
-//   std::shared_ptr<WaitMove> move = std::make_shared<WaitMove>( battle.get().getUnitInAction()->getCoordsInBattle() );
-//   return doMinimax( battle, depth, -INF_SCORE, INF_SCORE, maximizing_player, move ).first;
-// }
-// std::shared_ptr<Move> MinimaxAI::getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth ) {
-//   std::shared_ptr<WaitMove> move = std::make_shared<WaitMove>( battle.get().getUnitInAction()->getCoordsInBattle() );
-//   return doMinimax( battle, depth, -INF_SCORE, INF_SCORE,
-//                     battle.get().isSameArmy( *battle.get().getUnitInAction(),
-//                     *battle.get().getAttackingArmy().begin() ), move )
-//       .first;
-// }
-// std::pair<std::shared_ptr<Move>, double> MinimaxAI::doMinimax( std::reference_wrapper<Battle> battle, uint32_t depth,
-//                                                                double alpha, double beta, bool maximizing_player,
-//                                                                std::shared_ptr<Move> move ) {
-//   /**
-//    * @WARNING
-//    * the @param minimizing_player is trying to get
-//    *
-//    * !! AS LOW AS POSSIBLE !!
-//    *
-//    * in score
-//    *
-//    */
+[[nodiscard]] double armyStrength( Character& ch ) noexcept {
+  double total = 0.0;
+  for ( auto& maybe_unit : ch.army().getParty() ) {
+    if ( maybe_unit ) {
+      total += maybe_unit->getEffectiveFightValue();
+    }
+  }
+  return total;
+}
 
-//   BattleState state = battle.get().getState();
-//   switch ( state ) {
-//     case ( BattleState::WIN_ATTACKER ): return std::make_pair( move, INF_SCORE );
-//     case ( BattleState::WIN_DEFENDER ): return std::make_pair( move, -INF_SCORE );
-//     default: break;
-//   }
-//   if ( depth == 0 ) {
-//     return std::make_pair( move, evaluate( battle ) );
-//   }
-//   std::shared_ptr<Battle> battle_copied;
-//   std::vector<std::shared_ptr<Move>> moves = MoveFactory::generateMoves( battle.get() );
-//   std::pair<std::shared_ptr<Move>, double> evaluation;
-//   std::shared_ptr<Move> best_move;
+[[nodiscard]] double evaluateBattle( const Battle& battle, double init_att_strength, double init_def_strength,
+                                     std::uint32_t remaining_depth ) noexcept {
+  constexpr double WIN_BONUS = 2.0;
+  constexpr double DEPTH_TIE_BREAKER = 1e-4;
 
-//   if ( moves.empty() ) {
-//     return { move, evaluate( battle ) };
-//   }
+  const double total_init = init_att_strength + init_def_strength;
+  const double att_strength = armyStrength( *battle.getAttacker() );
+  const double def_strength = armyStrength( *battle.getDefender() );
+  const double material_score = ( total_init > 0.0 ) ? ( ( att_strength - def_strength ) / total_init ) : 0.0;
 
-//   if ( maximizing_player ) {
-//     double max_eval = -INF_SCORE;
-//     if ( moves.empty() ) {
-//       return std::make_pair( move, evaluate( battle ) );
-//     }
-//     for ( auto& move_to_check : moves ) {
-//       battle_copied = battle.get().copy();
-//       move_to_check->execute( battle_copied );
-//       evaluation = doMinimax( battle_copied, depth - 1, alpha, beta, false, move_to_check );
-//       evaluation.second += seekEnemy( battle, move_to_check );
-//       if ( max_eval <= evaluation.second ) {
-//         max_eval = evaluation.second;
-//         best_move = move_to_check;
-//       }
-//       alpha = std::max( alpha, evaluation.second );
-//       if ( alpha >= beta ) {
-//         break;
-//       }
-//     }
-//     return std::make_pair( best_move, max_eval );
-//   }
-//   double min_eval = INF_SCORE;
-//   if ( moves.empty() ) {
-//     return std::make_pair( move, evaluate( battle ) );
-//   }
-//   for ( auto& move_to_check : moves ) {
-//     battle_copied = battle.get().copy();
-//     move_to_check->execute( battle_copied );
-//     evaluation = doMinimax( battle_copied, depth - 1, alpha, beta, true, move_to_check );
-//     evaluation.second -= seekEnemy( battle, move_to_check );
-//     if ( min_eval >= evaluation.second ) {
-//       min_eval = evaluation.second;
-//       best_move = move_to_check;
-//     }
-//     beta = std::min( beta, evaluation.second );
-//     if ( alpha >= beta ) {
-//       break;
-//     }
-//   }
-//   return std::make_pair( best_move, min_eval );
-// }
+  const battle::State state = battle.getState();
+  if ( state == battle::State::WIN_ATTACKER ) {
+    return WIN_BONUS + material_score + ( DEPTH_TIE_BREAKER * static_cast<double>( remaining_depth ) );
+  }
+  if ( state == battle::State::WIN_DEFENDER ) {
+    return -WIN_BONUS + material_score - ( DEPTH_TIE_BREAKER * static_cast<double>( remaining_depth ) );
+  }
+  return material_score;
+}
 
-// std::pair<std::reference_wrapper<Move>, double> MinimaxAI::doMultiMinimax( std::reference_wrapper<Battle> battle,
-// uint32_t depth,
-//                                                                     double alpha, double beta, bool
-//                                                                     maximizing_player, std::reference_wrapper<Move>
-//                                                                     move ) {
-//   /**
-//    * @WARNING
-//    * the @param minimizing_player is trying to get
-//    *
-//    * !! AS LOW AS POSSIBLE !!
-//    *
-//    * in score
-//    *
-//    */
+[[nodiscard]] double evaluateLeaf( const Battle& battle, double init_att_strength, double init_def_strength,
+                                   std::uint32_t remaining_depth, MinimaxAI::SearchStats& stats ) noexcept {
+  ++stats.nodes_visited_;
+  ++stats.leaf_evaluations_;
+  return evaluateBattle( battle, init_att_strength, init_def_strength, remaining_depth );
+}
 
-//   BattleState state = battle.get().getState();
-//   switch ( state ) {
-//     case BattleState::WIN_ATTACKER: return std::make_pair( move, INF_SCORE );
-//     case BattleState::WIN_DEFENDER: return std::make_pair( move, -INF_SCORE );
-//     default: break;
-//   }
-//   if ( depth == 0 ) {
-//     return std::make_pair( move, evaluate( battle ) );
-//   }
-//   std::shared_ptr<Battle> battle_copied;
-//   std::vector<std::shared_ptr<Move>> moves = MoveFactory::generateMoves( *battle.get() );
-//   std::mutex eval_mut;
-//   std::pair<std::shared_ptr<Move>, double> evaluation;
-//   std::shared_ptr<Move> best_move;
+[[nodiscard]] int commandPriority( BattleCommand::Action action ) noexcept {
+  switch ( action ) {
+    case BattleCommand::Action::ATTACK: return 0;
+    case BattleCommand::Action::MOVE: return 1;
+    case BattleCommand::Action::WAIT: return 2;
+    default: return 3;
+  }
+}
 
-//   if ( moves.empty() ) {
-//     return { move, evaluate( battle ) };
-//   }
+[[nodiscard]] double distanceToNearestEnemy( const Battle& battle, bool active_is_att, CoordPair coords ) noexcept {
+  const auto& enemy_party =
+      active_is_att ? battle.getDefender()->army().getParty() : battle.getAttacker()->army().getParty();
+  double min_dist = INF_SCORE;
+  for ( const auto& maybe_enemy : enemy_party ) {
+    if ( maybe_enemy ) {
+      const double dist = coords.distanceFrom( maybe_enemy->getCoordsInBattle() );
+      min_dist = std::min( min_dist, dist );
+    }
+  }
+  return ( min_dist < INF_SCORE ) ? min_dist : 0.0;
+}
 
-//   if ( maximizing_player ) {
-//     double max_eval = -INF_SCORE;
-//     if ( moves.empty() ) {
-//       return std::make_pair( move, evaluate( battle ) );
-//     }
-//     std::for_each( std::execution::par, moves.begin(), moves.end(), [&]( const std::shared_ptr<Move>& move_to_check )
-//     {
-//       if ( alpha >= beta ) {
-//         return;
-//       }
-//       battle_copied = battle.get().copy();
-//       move_to_check->execute( battle_copied );
-//       auto temp_evaluation = doMultiMinimax( *battle_copied.get(), depth - 1, alpha, beta, false, *move_to_check );
-//       evaluation = std::make_pair( std::make_shared<Move>( temp_evaluation.first.get() ), temp_evaluation.second );
-//       if ( evaluation.second >= 0 ) {
-//         evaluation.second -= seekEnemy( battle, move_to_check );
-//       } else {
-//         evaluation.second += seekEnemy( battle, move_to_check );
-//       }
-//       eval_mut.lock();
-//       if ( max_eval <= evaluation.second ) {
-//         max_eval = evaluation.second;
-//         best_move = move_to_check;
-//       }
-//       alpha = std::max( alpha, evaluation.second );
-//       eval_mut.unlock();
-//       if ( alpha >= beta ) {
-//         return;
-//       }
-//     } );
-//     return std::make_pair( best_move, max_eval );
-//   }
-//   double min_eval = INF_SCORE;
-//   if ( moves.empty() ) {
-//     return std::make_pair( move, evaluate( battle ) );
-//   }
-//   std::for_each( std::execution::par, moves.begin(), moves.end(), [&]( const std::shared_ptr<Move>& move_to_check ) {
-//     if ( alpha >= beta ) {
-//       return;
-//     }
-//     battle_copied = battle.get().copy();
-//     move_to_check->execute( battle_copied );
-//     evaluation = doMultiMinimax( battle_copied, depth - 1, alpha, beta, true, move_to_check );
-//     if ( evaluation.second >= 0 ) {
-//       evaluation.second += seekEnemy( battle, move_to_check );
-//     } else {
-//       evaluation.second -= seekEnemy( battle, move_to_check );
-//     }
-//     eval_mut.lock();
-//     if ( min_eval <= evaluation.second ) {
-//       min_eval = evaluation.second;
-//       best_move = move_to_check;
-//     }
-//     alpha = std::max( alpha, evaluation.second );
-//     eval_mut.unlock();
-//     if ( alpha >= beta ) {
-//       return;
-//     }
-//   } );
-//   return std::make_pair( best_move, min_eval );
-// }
+[[nodiscard]] std::vector<UserCommand> prepareOrderedMoves( game::StateBattle& state ) {
+  Battle* battle = state.getBattle();
+  const UnitStack* active = battle->getUnitInAction();
+  if ( active == nullptr ) {
+    return {};
+  }
 
-// double MinimaxAI::evaluate( const std::shared_ptr<Battle> battle_state ) {
-//   if ( battle_state->getState() == BattleState::WIN_ATTACKER ) {
-//     return INF_SCORE;
-//   }
-//   if ( battle_state->getState() == BattleState::WIN_DEFENDER ) {
-//     return -INF_SCORE;
-//   }
-//   const auto attacking_army = battle_state->getAttackingArmy();
-//   const auto defending_army = battle_state->getDefendingArmy();
+  auto raw_moves = state.legalCommands();
+  if ( raw_moves.empty() ) {
+    return {};
+  }
 
-//   double fight_value_diff = 0;
-//   for ( const auto& unit_stack : attacking_army ) {
-//     fight_value_diff += unit_stack.get().getEffectiveFightValue();
-//   }
+  const bool active_is_att = isAttackerTurn( *battle );
+  const bool is_ranged = active->getData().is_range_;
+  const CoordPair active_coords = active->getCoordsInBattle();
 
-//   for ( const auto& unit_stack : defending_army ) {
-//     fight_value_diff -= unit_stack.get().getEffectiveFightValue();
-//   }
+  struct OrderedMove {
+    UserCommand command_;
+    int priority_;
+    double sort_key_;
+  };
 
-//   /*
-//   if (win && is_maximizing)
-//     heuristic_val += max_wartosc_atakujacego
-//   if (win && is_minimizing)
-//     heuristic_val -= min_wartosc_broniacego
-//   */
+  std::vector<OrderedMove> ordered;
+  ordered.reserve( raw_moves.size() );
 
-//   // throw NotImplementedException( "MinimaxAI::evaluate does not implement a heuristic for win/lose state" );
-//   return fight_value_diff;
-// }
-// CoordPair MinimaxAI::centerOfPowerOfArmy( const std::vector<std::reference_wrapper<UnitStack>> army ) {
-//   double x_nominal = 0, y_nominal = 0, weights = 0;  // NOLINT(readability-isolate-declaration)
-//   double x_weighted = 0.0, y_weighted = 0.0;         // NOLINT(readability-isolate-declaration)
-//   std::for_each( army.begin(), army.end(), [&]( const std::reference_wrapper<UnitStack>& unit ) {
-//     weights += unit.get().getEffectiveFightValue();
-//     x_nominal += ( unit.get().getCoordsInBattle().x_ + 1 ) * unit.get().getEffectiveFightValue();
-//     y_nominal += ( unit.get().getCoordsInBattle().y_ + 1 ) * unit.get().getEffectiveFightValue();
-//   } );
-//   x_weighted = ( x_nominal / weights ) - 1;
-//   y_weighted = ( y_nominal / weights ) - 1;
-//   return { static_cast<int>( std::round( x_weighted ) ), static_cast<int>( std::round( y_weighted ) ) };
-// }
+  for ( auto& cmd : raw_moves ) {
+    const auto* bc = std::get_if<BattleCommand>( &cmd );
+    if ( bc == nullptr ) {
+      continue;
+    }
+    // Battle::isLegalCommand kieruje destination == active_coords do isWaitLegal(),
+    // więc MOVE na własne pole jest obecnie no-opem w StateBattle::applyCommand.
+    if ( bc->action == BattleCommand::Action::MOVE && bc->destination == active_coords ) {
+      continue;
+    }
 
-// double MinimaxAI::seekEnemy( std::shared_ptr<Battle> battle, std::shared_ptr<Move> move ) {
-//   UnitStack* seeker( battle->getUnitInAction() );
-//   std::vector<std::reference_wrapper<UnitStack>> enemy_army;
-//   if ( battle->isSameArmy( *seeker->asUnit(), battle->getAttackingArmy()[0] ) ) {
-//     enemy_army = battle->getDefendingArmy();
-//   } else {
-//     enemy_army = battle->getAttackingArmy();
-//   }
-//   CoordPair to_be_sought = centerOfPowerOfArmy( enemy_army );
-//   CoordPair move_dest = move->destinationCoords();
-//   double dist = seeker->getCoordsInBattle().distanceFrom( to_be_sought );
-//   // if(seeker->getUnit()->getName()=="angel")
-//   //   std::cout<<"I'm an angel, I'm an angel'"<<std::endl;
-//   if ( dist == 0 ) {
-//     return 0.05 * seeker->getEffectiveFightValue();
-//   }
-//   return ( 0.05 * seeker->getEffectiveFightValue() * ( dist - move_dest.distanceFrom( to_be_sought ) ) / dist );
-// }
+    const int priority = commandPriority( bc->action );
+    double sort_key = 0.0;
+
+    if ( bc->action == BattleCommand::Action::ATTACK ) {
+      if ( UnitStack* target = battle->getUnitFromCoords( bc->destination ); target != nullptr ) {
+        sort_key = -target->getEffectiveFightValue();
+      }
+    } else if ( bc->action == BattleCommand::Action::MOVE ) {
+      const double dist = distanceToNearestEnemy( *battle, active_is_att, bc->destination );
+      sort_key = is_ranged ? -dist : dist;
+    }
+
+    ordered.push_back( OrderedMove{ .command_ = cmd, .priority_ = priority, .sort_key_ = sort_key } );
+  }
+
+  std::ranges::sort( ordered, []( const OrderedMove& a, const OrderedMove& b ) {
+    if ( a.priority_ != b.priority_ ) {
+      return a.priority_ < b.priority_;
+    }
+    return a.sort_key_ < b.sort_key_;
+  } );
+
+  std::vector<UserCommand> result;
+  result.reserve( ordered.size() );
+  for ( auto& item : ordered ) {
+    result.push_back( item.command_ );
+  }
+  return result;
+}
+
+void printMove( const UserCommand& cmd ) {
+  if ( const auto* bc = std::get_if<BattleCommand>( &cmd ) ) {
+    std::cout << magic_enum::enum_name( bc->action ) << " (" << bc->destination.x_ << ", " << bc->destination.y_ << ')';
+  } else {
+    std::cout << "non-battle command";
+  }
+}
+
+}  // namespace
+
+MinimaxAI::MinimaxAI( uint16_t depth ) noexcept : depth_( depth ) {
+}
+
+double MinimaxAI::alphaBeta( game::StateBattle& state, unsigned int depth, double alpha, double beta,
+                             double init_att_strength, double init_def_strength, SearchStats& stats ) {
+  ++stats.nodes_visited_;
+
+  if ( state.viewBattle().isFinished() || depth == 0 ) {
+    ++stats.leaf_evaluations_;
+    return evaluateBattle( state.viewBattle(), init_att_strength, init_def_strength, depth );
+  }
+
+  const auto moves = prepareOrderedMoves( state );
+  if ( moves.empty() ) {
+    ++stats.leaf_evaluations_;
+    return evaluateBattle( state.viewBattle(), init_att_strength, init_def_strength, depth );
+  }
+
+  const bool maximizing = isAttackerTurn( state.viewBattle() );
+  const std::uint32_t next_depth = depth - 1U;
+
+  if ( maximizing ) {
+    double best_value = -INF_SCORE;
+    for ( const auto& move : moves ) {
+      game::StateBattle child_state( *state.getBattle() );
+      const auto transition = child_state.applyCommand( move, true );
+      const double value =
+          std::holds_alternative<game::PopState>( transition )
+              ? evaluateLeaf( child_state.viewBattle(), init_att_strength, init_def_strength, next_depth, stats )
+              : alphaBeta( child_state, next_depth, alpha, beta, init_att_strength, init_def_strength, stats );
+      best_value = std::max( best_value, value );
+      alpha = std::max( alpha, best_value );
+      if ( alpha >= beta ) {
+        ++stats.cutoffs_;
+        break;
+      }
+    }
+    return best_value;
+  }
+
+  double best_value = INF_SCORE;
+  for ( const auto& move : moves ) {
+    game::StateBattle child_state( *state.getBattle() );
+    const auto transition = child_state.applyCommand( move, true );
+    const double value =
+        std::holds_alternative<game::PopState>( transition )
+            ? evaluateLeaf( child_state.viewBattle(), init_att_strength, init_def_strength, next_depth, stats )
+            : alphaBeta( child_state, next_depth, alpha, beta, init_att_strength, init_def_strength, stats );
+    best_value = std::min( best_value, value );
+    beta = std::min( beta, best_value );
+    if ( alpha >= beta ) {
+      ++stats.cutoffs_;
+      break;
+    }
+  }
+  return best_value;
+}
+
+void MinimaxAI::printSearchStats( std::chrono::steady_clock::duration elapsed, const SearchStats& stats,
+                                  bool attacker_turn, const UserCommand& best_move, double best_score,
+                                  const UserCommand* second_best_move, double second_best_score ) const {
+  const double elapsed_ms = std::chrono::duration<double, std::milli>( elapsed ).count();
+  const double nodes_per_sec =
+      ( elapsed_ms > 0.0 ) ? ( ( static_cast<double>( stats.nodes_visited_ ) * 1000.0 ) / elapsed_ms ) : 0.0;
+
+  const auto old_flags = std::cout.flags();
+  const auto old_prec = std::cout.precision();
+  std::cout << std::fixed << std::setprecision( 6 );
+
+  std::cout << "[Minimax] " << ( attacker_turn ? "atakujący" : "obrońca" ) << " | depth=" << depth_
+            << " | czas=" << elapsed_ms << " ms (" << nodes_per_sec << " węzłów/s)\n"
+            << "          węzły=" << stats.nodes_visited_ << ", liście=" << stats.leaf_evaluations_
+            << ", odcięcia=" << stats.cutoffs_ << '\n'
+            << "          best: ";
+  printMove( best_move );
+  std::cout << " -> ocena=" << best_score << '\n';
+
+  if ( second_best_move != nullptr ) {
+    std::cout << "          2nd:  ";
+    printMove( *second_best_move );
+    std::cout << " -> ocena=" << second_best_score << '\n';
+  }
+
+  std::cout.flags( old_flags );
+  std::cout.precision( old_prec );
+}
+
+UserCommand MinimaxAI::getBestMove( game::StateBattle& state_battle ) {
+  const auto start_time = std::chrono::steady_clock::now();
+  if ( state_battle.viewBattle().isFinished() ) {
+    return UserCommand{ None{} };
+  }
+
+  std::shared_ptr<Battle> base_battle = state_battle.getBattle()->copy();
+  game::StateBattle root_state( *base_battle );
+  auto ordered_moves = prepareOrderedMoves( root_state );
+  if ( ordered_moves.empty() ) {
+    return UserCommand{ None{} };
+  }
+  if ( ordered_moves.size() == 1 || depth_ == 0 ) {
+    return ordered_moves.front();
+  }
+
+  const double init_att_strength = armyStrength( *base_battle->getAttacker() );
+  const double init_def_strength = armyStrength( *base_battle->getDefender() );
+  const bool root_maximizing = isAttackerTurn( root_state.viewBattle() );
+  const std::uint32_t next_depth = static_cast<std::uint32_t>( depth_ ) - 1U;
+
+  SearchStats stats{};
+  stats.nodes_visited_ = 1;
+
+  double alpha = -INF_SCORE;
+  double beta = INF_SCORE;
+  double best_score = root_maximizing ? -INF_SCORE : INF_SCORE;
+  double second_best_score = best_score;
+  std::optional<std::size_t> best_index;
+  std::optional<std::size_t> second_best_index;
+
+  for ( std::size_t i = 0; i < ordered_moves.size(); ++i ) {
+    game::StateBattle child_state( *base_battle );
+    const auto transition = child_state.applyCommand( ordered_moves[i], true );
+    const double score =
+        std::holds_alternative<game::PopState>( transition )
+            ? evaluateLeaf( child_state.viewBattle(), init_att_strength, init_def_strength, next_depth, stats )
+            : alphaBeta( child_state, next_depth, alpha, beta, init_att_strength, init_def_strength, stats );
+
+    const bool is_better =
+        !best_index.has_value() || ( root_maximizing ? ( score > best_score ) : ( score < best_score ) );
+    if ( is_better ) {
+      second_best_index = best_index;
+      second_best_score = best_score;
+      best_index = i;
+      best_score = score;
+    } else {
+      const bool is_second_better =
+          !second_best_index.has_value()
+          || ( root_maximizing ? ( score > second_best_score ) : ( score < second_best_score ) );
+      if ( is_second_better ) {
+        second_best_index = i;
+        second_best_score = score;
+      }
+    }
+
+    if ( root_maximizing ) {
+      alpha = std::max( alpha, best_score );
+    } else {
+      beta = std::min( beta, best_score );
+    }
+  }
+
+  const UserCommand& best_move = ordered_moves[*best_index];
+  const UserCommand* second_move = second_best_index.has_value() ? &ordered_moves[*second_best_index] : nullptr;
+  printSearchStats( std::chrono::steady_clock::now() - start_time, stats, root_maximizing, best_move, best_score,
+                    second_move, second_best_score );
+  return best_move;
+}
