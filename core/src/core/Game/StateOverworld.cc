@@ -3,7 +3,6 @@
 #include "core/Game/StateOverworld.h"
 
 #include <cassert>
-#include <cstddef>
 #include <exception>
 #include <iostream>
 #include <memory>
@@ -11,17 +10,19 @@
 #include <variant>
 #include <vector>
 
-#include "aux/DiscardReturn.hpp"
-#include "aux/Err.hpp"
-#include "aux/Overload.hpp"
-#include "aux/_NotImplementedException.hpp"
+#include <engine/model/IGame/IState.h>
+#include <engine/model/IGraphics/IRVisitor.h>
+
+#include <aux/DiscardReturn.hpp>
+#include <aux/Err.hpp>
+#include <aux/Overload.hpp>
+#include <aux/_NotImplementedException.hpp>
+
 #include "core/Game/Context.h"
 #include "core/Game/StateTransition.hpp"
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.hpp"
 #include "core/WorldMap/WorldMap.h"
-#include "engine/model/IGame/IState.h"
-#include "engine/model/IGraphics/IRVisitor.h"
 
 /* ==== @PUBLIC ==== */
 

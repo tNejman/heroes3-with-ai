@@ -1,12 +1,13 @@
 #pragma once
 
-#include <SFML/Window/Keyboard.hpp>
 #include <memory>
 #include <set>
 #include <utility>
 
-#include "core/Game/IKeyHandler.h"
-#include "core/Game/KeyHandler.h"
+#include <SFML/Window/Keyboard.hpp>
+
+#include <core/Game/IKeyHandler.h>
+#include <core/Game/KeyHandler.h>
 
 template <typename MoveType>
 class KeyHandlerUnbuffered : public IKeyboardHandler<MoveType> {

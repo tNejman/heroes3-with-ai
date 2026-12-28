@@ -2,7 +2,6 @@
 
 #include "core/Artifact/Artifact.h"
 #include "core/Artifact/ArtifactLib.h"
-#include "core/Misc/ProjectLib.h"
 
 TEST( ArtifactTest, createValidArtifact ) {
   auto crown_of_the_supreme_magi = Artifact::create( artifact::Type::CROWN_OF_THE_SUPREME_MAGI );

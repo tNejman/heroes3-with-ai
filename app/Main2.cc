@@ -1,22 +1,4 @@
-#include <SFML/Graphics/Color.hpp>
-#include <SFML/Graphics/Rect.hpp>
-#include <SFML/Graphics/RenderWindow.hpp>
-#include <SFML/Graphics/Sprite.hpp>
-#include <SFML/Graphics/Texture.hpp>
-#include <SFML/Window/Event.hpp>
-#include <SFML/Window/Keyboard.hpp>
-#include <SFML/Window/VideoMode.hpp>
-#include <SFML/Window/WindowEnums.hpp>
-#include <chrono>
 #include <iostream>
-#include <magic_enum/magic_enum.hpp>
-#include <memory>
-#include <string>
-#include <thread>
-
-#include "aux/CycleEnumVal.hpp"
-#include "core/Artifact/ArtifactLib.h"
-#include "engine/platform/Graphics/SpriteFactory.h"
 
 // int main( int, char* argv[] ) {
 int main() {

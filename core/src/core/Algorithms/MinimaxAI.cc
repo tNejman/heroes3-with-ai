@@ -1,7 +1,5 @@
 #include "core/Algorithms/MinimaxAI.h"
 
-#include <sys/types.h>
-
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -13,8 +11,10 @@
 #include <variant>
 #include <vector>
 
+#include <sys/types.h>
+
 #include "core/Battle/Battle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitStack.h"
 

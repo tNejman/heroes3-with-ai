@@ -2,12 +2,13 @@
 
 #include <string>
 
-#include "aux/Builder.hpp"
+#include <engine/model/IGame/Coords.h>
+
+#include <aux/Builder.hpp>
+
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
 #include "core/Misc/BuilderDefaults.hpp"
-#include "engine/model/IGame/Coords.h"
-// #include "core/Algorithms/MinimaxAI.h"
 
 // NOLINTBEGIN(readability-identifier-naming)
 

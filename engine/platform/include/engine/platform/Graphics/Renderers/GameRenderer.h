@@ -1,12 +1,14 @@
 #pragma once
 
+#include <functional>
+
 #include <SFML/Graphics/RenderTexture.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Window/Window.hpp>
-#include <functional>
 
-#include "core/Game/Game.h"
 #include "engine/platform/Graphics/Renderers/IRenderer.hpp"
+
+#include <core/Game/Game.h>
 
 class GameRenderer : public IRenderer<Game> {
  private:

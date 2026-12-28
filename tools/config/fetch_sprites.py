@@ -104,6 +104,7 @@ def unpack(url_path: str, subdir: str) -> None:
     if outdir.exists():
         return
     data = fetch(f"{BASE}/{url_path}", ZIP_MAGIC)
+    ROOT.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f"{subdir}.", dir=ROOT))
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:

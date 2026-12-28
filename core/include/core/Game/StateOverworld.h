@@ -3,13 +3,14 @@
 #include <memory>
 #include <vector>
 
+#include <engine/model/IGame/IState.h>
+#include <engine/model/IGraphics/IRVisitor.h>
+#include <engine/model/IGraphics/Visitor.h>
+
 #include "core/Game/Context.h"
 #include "core/Game/SystemCommand.h"
 #include "core/Game/UserCommand.hpp"
 #include "core/WorldMap/WorldMap.h"
-#include "engine/model/IGame/IState.h"
-#include "engine/model/IGraphics/IRVisitor.h"
-#include "engine/model/IGraphics/Visitor.h"
 
 namespace game {
 

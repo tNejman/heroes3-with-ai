@@ -1,15 +1,17 @@
 #pragma once
 
-#include <SFML/Window.hpp>
-#include <SFML/Window/Keyboard.hpp>
 #include <deque>
 #include <memory>
 #include <optional>
 #include <set>
 #include <vector>
 
-#include "core/Misc/ProjectLib.h"
+#include <SFML/Window.hpp>
+#include <SFML/Window/Keyboard.hpp>
+
 #include "engine/platform/Input/IKeyboardInput.hpp"
+
+#include <core/Misc/ProjectLib.h>
 
 // Movement OverworldOnly
 class KeyHandler {

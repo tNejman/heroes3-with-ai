@@ -2,9 +2,10 @@
 
 #include <optional>
 
-#include "core/Game/UserCommand.hpp"
-#include "engine/model/IGame/Coords.h"
-#include "engine/model/IGraphics/IRVisitor.h"
+#include <engine/model/IGame/Coords.h>
+#include <engine/model/IGraphics/IRVisitor.h>
+
+#include <core/Game/UserCommand.hpp>
 
 struct MouseCoords {
   int x_;
