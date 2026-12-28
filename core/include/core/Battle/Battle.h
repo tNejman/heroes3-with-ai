@@ -1,9 +1,5 @@
 #pragma once
-// Autor: Tomasz Naszkowski
-/* Zawartość klasy battle:
-  - Klasa Battle odpowiada za zarządzanie bitwą pomiędzy dwoma armiami.
-  - Zawiera metody do atakowania jednostek, zarządzania kolejnością jednostek w bitwie.
-*/
+
 #include <cassert>
 #include <functional>
 #include <memory>
@@ -37,7 +33,7 @@ enum class State : char {
 
 }  // namespace battle
 
-class Battle : public std::enable_shared_from_this<Battle> {
+class Battle {
  private:
   battle::State state_ = battle::State::PREPPING;
   BattleField battlefield_;
@@ -63,11 +59,13 @@ class Battle : public std::enable_shared_from_this<Battle> {
   [[nodiscard]] bool isWaitLegal( const game::state::transition::BattleCommand& ) const noexcept;
 
  public:
-  [[nodiscard]] Battle( const Battle& ) noexcept = default;
+  Battle() = delete;
+  [[nodiscard]] Battle( const Battle& ) noexcept;
   [[nodiscard]] Battle( Battle&& ) noexcept = default;
-  [[nodiscard]] Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background );
+  [[nodiscard]] Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
+                        Terrain background ) noexcept;
   [[nodiscard]] Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
-                        bool is_minimax );
+                        bool is_minimax ) noexcept;
   ~Battle() noexcept = default;
   Battle& operator=( const Battle& ) = delete;
   Battle& operator=( Battle&& ) = delete;
@@ -106,5 +104,4 @@ class Battle : public std::enable_shared_from_this<Battle> {
   void forceUnplaceUnitStacks();
   void forcePlaceUnitStack( UnitStack& unit_stack, CoordPair new_coords );
   [[nodiscard]] bool isFinished() const noexcept;
-  [[nodiscard]] std::shared_ptr<Battle> copy();
 };
