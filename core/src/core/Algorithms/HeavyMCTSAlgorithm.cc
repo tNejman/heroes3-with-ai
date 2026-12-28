@@ -22,9 +22,13 @@ namespace {
 constexpr int ROLLOUT_MAX_ITERS = 20;
 
 [[nodiscard]] bool moveLeadsToAttack( const BattleCommand& cmd, const std::shared_ptr<BattleField>& battlefield,
-                                      const character::Army::Party& enemy_party, bool active_is_ranged ) noexcept {
+                                      const character::Army::Party& enemy_party, bool active_is_ranged,
+                                      bool active_is_blocked, const CoordPair& active_coords ) noexcept {
   if ( cmd.action != BattleCommand::Action::MOVE ) {
     return false;
+  }
+  if ( active_is_ranged && !active_is_blocked ) {
+    return cmd.destination.x_ == active_coords.x_ && cmd.destination.y_ == active_coords.y_;
   }
 
   const auto dest_tile = battlefield->getTileByProxy( cmd.destination );
@@ -38,8 +42,10 @@ constexpr int ROLLOUT_MAX_ITERS = 20;
     }
     if ( auto* obj = neighbor_tile->getObject(); obj != nullptr ) {
       if ( const UnitStack* target = obj->asUnit(); target != nullptr ) {
-        return std::ranges::any_of( enemy_party,
-                                    [target]( const auto& u ) { return u && std::addressof( *u ) == target; } );
+        if ( std::ranges::any_of( enemy_party,
+                                  [target]( const auto& u ) { return u && std::addressof( *u ) == target; } ) ) {
+          return !active_is_ranged;
+        };
       }
     }
   }
@@ -50,7 +56,8 @@ constexpr int ROLLOUT_MAX_ITERS = 20;
 
 const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
                                                          const std::vector<UserCommand>& legal_moves ) const noexcept {
-  if ( battle.getState() != battle::State::MOVING || legal_moves.size() <= 1 ) {
+  const auto state = battle.getState();
+  if ( ( state != battle::State::MOVING && state != battle::State::ATTACKING ) || legal_moves.size() <= 1 ) {
     return randomElement( legal_moves );
   }
 
@@ -66,6 +73,8 @@ const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
       std::ranges::any_of( att_party, [active]( const auto& u ) { return u && std::addressof( *u ) == active; } );
   const auto& enemy_party = active_is_att ? def_party : att_party;
   const bool active_is_ranged = active->getData().is_range_;
+  const bool active_is_blocked = active_is_ranged ? battle.isUnitBlocked( *active ) : false;
+  const CoordPair active_coords = active->getCoordsInBattle();
 
   std::vector<std::size_t> attack_indices;
   std::vector<std::size_t> other_indices;
@@ -74,7 +83,8 @@ const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
 
   for ( std::size_t i = 0; i < legal_moves.size(); ++i ) {
     const auto* bc = std::get_if<BattleCommand>( &legal_moves[i] );
-    if ( bc != nullptr && moveLeadsToAttack( *bc, battlefield, enemy_party, active_is_ranged ) ) {
+    if ( bc != nullptr
+         && moveLeadsToAttack( *bc, battlefield, enemy_party, active_is_ranged, active_is_blocked, active_coords ) ) {
       attack_indices.push_back( i );
     } else {
       other_indices.push_back( i );
