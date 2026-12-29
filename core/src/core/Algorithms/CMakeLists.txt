@@ -3,6 +3,7 @@ add_library(Algorithms SHARED
     MCTSAlgorithm.cc
     HeavyMCTSAlgorithm.cc
     ParallelRootMCTSAlgorithm.cc
+    ParallelTreeMCTSAlgorithm.cc
     MinimaxAI.cc
 )
 
