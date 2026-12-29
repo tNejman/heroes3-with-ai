@@ -109,6 +109,8 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
   const bool is_ranged = active->getData().is_range_;
   const CoordPair active_coords = active->getCoordsInBattle();
 
+  const bool can_shoot = is_ranged && !battle->isUnitBlocked( *active ) && !battle->hasUnitInActionMoved();
+
   struct OrderedMove {
     UserCommand command_;
     int priority_;
@@ -123,11 +125,6 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
     if ( bc == nullptr ) {
       continue;
     }
-    // Battle::isLegalCommand kieruje destination == active_coords do isWaitLegal(),
-    // więc MOVE na własne pole jest obecnie no-opem w StateBattle::applyCommand.
-    if ( bc->action == BattleCommand::Action::MOVE && bc->destination == active_coords ) {
-      continue;
-    }
 
     const int priority = commandPriority( bc->action );
     double sort_key = 0.0;
@@ -137,8 +134,12 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
         sort_key = -target->getEffectiveFightValue();
       }
     } else if ( bc->action == BattleCommand::Action::MOVE ) {
-      const double dist = distanceToNearestEnemy( *battle, active_is_att, bc->destination );
-      sort_key = is_ranged ? -dist : dist;
+      if ( can_shoot && bc->destination == active_coords ) {
+        sort_key = -INF_SCORE;
+      } else {
+        const double dist = distanceToNearestEnemy( *battle, active_is_att, bc->destination );
+        sort_key = is_ranged ? -dist : dist;
+      }
     }
 
     ordered.push_back( OrderedMove{ .command_ = cmd, .priority_ = priority, .sort_key_ = sort_key } );
@@ -188,7 +189,7 @@ double MinimaxAI::alphaBeta( game::StateBattle& state, unsigned int depth, doubl
   }
 
   const bool maximizing = isAttackerTurn( state.viewBattle() );
-  const std::uint32_t next_depth = depth - 1U;
+  const std::uint32_t next_depth = depth - 1;
 
   if ( maximizing ) {
     double best_value = -INF_SCORE;

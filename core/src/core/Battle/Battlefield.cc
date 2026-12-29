@@ -34,10 +34,10 @@ std::vector<std::shared_ptr<Tile>> BattleField::getTileNeighbours( const CoordPa
   std::vector<std::shared_ptr<Tile>> neighbours;
 
   for ( const ShiftPair& delta : directions ) {
-    int nx = (int)x + delta.dx_;
-    int ny = (int)y + delta.dy_;
+    int nx = x + delta.dx_;
+    int ny = y + delta.dy_;
 
-    if ( nx >= 0 && nx < (int)MAP_WIDTH_BF && ny >= 0 && ny < (int)MAP_HEIGHT_BF ) {
+    if ( nx >= 0 && nx < MAP_WIDTH_BF && ny >= 0 && ny < MAP_HEIGHT_BF ) {
       const auto& tile_ptr = getTileByProxy( CoordPair{ nx, ny } );
       neighbours.push_back( tile_ptr );
     } else {

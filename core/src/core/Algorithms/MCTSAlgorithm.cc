@@ -13,6 +13,7 @@
 #include <variant>
 #include <vector>
 
+#include "aux/Err.hpp"
 #include "core/Algorithms/RandomGenerator.hpp"
 #include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
@@ -33,7 +34,7 @@ bool isAttackerTurn( const Battle& battle ) noexcept {
 double armyStrength( const Character& ch ) noexcept {
   double total = 0.0;
   for ( const auto& maybe_unit : ch.army().getParty() ) {
-    if ( maybe_unit ) {
+    if ( maybe_unit && maybe_unit->getSize() != 0 && maybe_unit->isAlive() ) {
       total += maybe_unit->getEffectiveFightValue();
     }
   }
@@ -53,15 +54,19 @@ double evaluateBattle( const Battle& final_battle, double init_att_strength, dou
   // const double def_ratio =
   //     ( state == battle::State::WIN_ATTACKER ) ? 0.0 : armyStrength( *final_battle.getDefender() ) /
   //     init_def_strength;
+  double to_return =
+      ( ( NORMALIZATION_CONST
+          + ( ( ( armyStrength( *final_battle.getAttacker() ) - armyStrength( *final_battle.getDefender() ) )
+                / ( init_att_strength + init_def_strength ) )
+              * NORMALIZATION_FACTOR ) )
+        * ( 1 - WIN_CONST ) )
+      + ( ( ( ( state == battle::State::WIN_ATTACKER ) * NORMALIZATION_FACTOR )
+            - ( ( state == battle::State::WIN_DEFENDER ) * NORMALIZATION_FACTOR ) + 0.5 )
+          * WIN_CONST );
+  err::passCondOrAbort( std::isfinite( to_return ), armyStrength( *final_battle.getAttacker() ),
+                        armyStrength( *final_battle.getDefender() ), init_att_strength, init_def_strength );
 
-  return ( ( NORMALIZATION_CONST
-             + ( ( ( armyStrength( *final_battle.getAttacker() ) - armyStrength( *final_battle.getDefender() ) )
-                   / ( init_att_strength + init_def_strength ) )
-                 * NORMALIZATION_FACTOR ) )
-           * ( 1 - WIN_CONST ) )
-         + ( ( ( ( state == battle::State::WIN_ATTACKER ) * NORMALIZATION_FACTOR )
-               - ( ( state == battle::State::WIN_DEFENDER ) * NORMALIZATION_FACTOR ) + 0.5 )
-             * WIN_CONST );
+  return to_return;
 }
 }  // namespace
 
@@ -415,7 +420,7 @@ void MCTSAlgorithm::MCTSNode::backPropagate( double value ) noexcept {
 }
 
 UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
-  // constexpr static int ITER_COUNT_TO_CHECK_TIME = 127;
+  constexpr static int ITER_COUNT_TO_CHECK_TIME = 31;
   const auto start_time = std::chrono::steady_clock::now();
   const auto deadline = std::chrono::steady_clock::now() + time_limit_;
   auto legal_moves = state_battle.legalCommands();
@@ -449,7 +454,8 @@ UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
   game::StateBattle sim_state( *base_battle );
   double initial_attacker_strength = armyStrength( *base_battle->getAttacker() );
   double initial_defender_strength = armyStrength( *base_battle->getDefender() );
-  while ( std::chrono::steady_clock::now() < deadline ) {
+  int iter = 0;
+  while ( ( ( ITER_COUNT_TO_CHECK_TIME & iter++ ) != 0 ) || std::chrono::steady_clock::now() < deadline ) {
     sim_state.setBattle( *base_battle );
     auto [selected_node, is_terminal] = root.selection( sim_state );
     current = is_terminal ? std::pair{ selected_node, true } : selected_node->nodeExpansion( sim_state );

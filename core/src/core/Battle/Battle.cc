@@ -335,7 +335,7 @@ bool Battle::deterministicAttack( UnitStack& attacker, UnitStack& defender ) {
 }
 
 [[nodiscard]] bool Battle::isLegalCommand( const BattleCommand& command ) const noexcept {
-  if ( command.destination == unit_in_action_->getCoordsInBattle() ) {
+  if ( command.action == BattleCommand::Action::WAIT ) {
     return isWaitLegal( command );
   }
   switch ( state_ ) {

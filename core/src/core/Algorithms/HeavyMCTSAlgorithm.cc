@@ -83,8 +83,12 @@ const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
 
   for ( std::size_t i = 0; i < legal_moves.size(); ++i ) {
     const auto* bc = std::get_if<BattleCommand>( &legal_moves[i] );
-    if ( bc != nullptr
-         && moveLeadsToAttack( *bc, battlefield, enemy_party, active_is_ranged, active_is_blocked, active_coords ) ) {
+    const bool is_attack_choice =
+        ( bc != nullptr )
+        && ( ( state == battle::State::ATTACKING ) ? ( bc->action == BattleCommand::Action::ATTACK )
+                                                   : moveLeadsToAttack( *bc, battlefield, enemy_party, active_is_ranged,
+                                                                        active_is_blocked, active_coords ) );
+    if ( is_attack_choice ) {
       attack_indices.push_back( i );
     } else {
       other_indices.push_back( i );

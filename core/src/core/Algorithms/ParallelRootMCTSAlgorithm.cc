@@ -42,6 +42,7 @@ std::size_t ParallelRootMCTSAlgorithm::getThreadCount() const noexcept {
 }
 
 UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
+  constexpr static int ITER_COUNT_TO_CHECK_TIME = 31;
   const auto start_time = std::chrono::steady_clock::now();
   const auto deadline = start_time + getTimeLimit();
 
@@ -53,7 +54,7 @@ UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
     return legal_moves.front();
   }
   if ( legal_moves.size() == 2 ) {
-    // zawsze atakujemy jeśli jest wybór między atakiem a czekaniem
+    // zawsze atakujemy jeśli jest wybór między tylko dwoma akcjami 1:atakiem a 2:czekaniem
     const auto* first = std::get_if<BattleCommand>( &legal_moves[0] );
     const auto* second = std::get_if<BattleCommand>( &legal_moves[1] );
     if ( first != nullptr && second != nullptr ) {
@@ -73,7 +74,8 @@ UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
   const bool root_attacker = isAttackerTurnState( *base_battle );
   const double initial_attacker_strength = calculateArmyStrength( *base_battle->getAttacker() );
   const double initial_defender_strength = calculateArmyStrength( *base_battle->getDefender() );
-
+  err::passCondOrAbort( initial_attacker_strength > 0.0 && initial_defender_strength > 0.0, initial_attacker_strength,
+                        initial_defender_strength );
   std::vector<std::shared_ptr<Battle>> thread_battles;
   thread_battles.reserve( thread_count_ );
   for ( std::size_t i = 0; i < thread_count_; ++i ) {
@@ -88,8 +90,8 @@ UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
 
     MCTSNode local_root{ nullptr, UserCommand{ None{} }, root_attacker };
     local_root.setMoves( legal_moves, root_attacker );
-
-    while ( std::chrono::steady_clock::now() < deadline ) {
+    int iter = 0;
+    while ( ( ( ITER_COUNT_TO_CHECK_TIME & iter++ ) != 0 ) || std::chrono::steady_clock::now() < deadline ) {
       sim_state.setBattle( local_base_battle );
       auto [selected_node, is_terminal] = local_root.selection( sim_state );
       auto [target_node, eval_directly] =
