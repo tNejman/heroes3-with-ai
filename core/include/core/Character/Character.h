@@ -75,7 +75,7 @@ class Character : public MapObject, public visitor::Visitable<Character, IPrinta
   [[nodiscard]] character::Type getType() const;
   [[nodiscard]] const std::string& getName() const;
 
-  [[nodiscard]] bool getIfUser() const;
+  [[nodiscard]] bool isUser() const;
 
   [[nodiscard]] const character::Stats& stats() const noexcept;
   [[nodiscard]] character::Stats& stats() noexcept;

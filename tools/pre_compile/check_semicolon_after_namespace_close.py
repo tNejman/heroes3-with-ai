@@ -37,7 +37,8 @@ def main() -> int:
     for file_path in file_paths:
         lines = getFileLines(file_path, newline='')
         cleaned_lines = removeSemicolonFromNamespaceEndLine(lines)
-        writeLinesToFile(file_path, cleaned_lines, newline='')
+        if lines != cleaned_lines:
+            writeLinesToFile(file_path, cleaned_lines, newline='')
     
     return 0
 

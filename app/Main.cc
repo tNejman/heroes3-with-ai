@@ -24,6 +24,7 @@
 #include "aux/Builder.hpp"
 #include "aux/Err.hpp"
 
+#include "core/Battle/Battle.h"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
 #include "core/Game/Game.h"
@@ -166,7 +167,7 @@ int main() {
 
     auto* battle = game.getState().getBattle();
     if ( battle != nullptr && battle->isAIMove() ) {
-      auto battle_copy = battle->copy();
+      Battle battle_copy = *battle;
       // std::shared_ptr<Move> move = AIPlayerEngine->getBestMove( battle_copy );
       // std::cout << move->getInfo( battle_copy ) << "\n";
     }

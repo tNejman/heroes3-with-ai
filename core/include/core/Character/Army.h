@@ -41,13 +41,6 @@ class Army {
   WarMachineArr war_machines_;
 
  public:
-  Army() = default;
-  Army( const Army& ) = delete;
-  Army( Army&& ) = default;
-  ~Army() = default;
-  Army& operator=( const Army& ) = delete;
-  Army& operator=( Army&& ) = default;
-
   [[nodiscard]] int getCurrentPartySize() const noexcept;
   [[nodiscard]] const Party& getParty() const noexcept;
   [[nodiscard]] Party& getParty() noexcept;
@@ -58,8 +51,6 @@ class Army {
   UnitStack& recruitUnitStack( const UnitStack& stack );
 
   [[nodiscard]] bool containsInParty( const UnitStack& stack ) const noexcept;
-
-  [[nodiscard]] Army copy() const noexcept;
 
   /* ideas @TODO
     - recruit and unrecruit war machines

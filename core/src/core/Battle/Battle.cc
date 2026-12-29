@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
-#include <cstdint>
 #include <cstdlib>
 #include <ctime>
 #include <functional>
@@ -14,12 +13,15 @@
 #include <variant>
 #include <vector>
 
+#include <stdlib.h>
+
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/Visitor.h>
 
 #include <aux/Err.hpp>
-#include <aux/_NotImplementedException.hpp>
+#include <aux/IterConstTtoIterT.hpp>
 
+#include "core/Battle/BattleCharacterProxy.h"
 #include "core/Battle/BattleField.h"
 #include "core/Battle/TileObject.hpp"
 #include "core/Character/Army.h"
@@ -29,8 +31,8 @@
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitsLib.h"
 
-void Battle::setAttackingArmy() {
-  auto& party = attacker_->army().getParty();
+void Battle::placeAttackingArmyOnGrid() noexcept {
+  auto& party = attacker_.army().getParty();
   for ( int i = 0; i < character::MAX_PARTY_SIZE; ++i ) {
     auto& maybe_unit = party[static_cast<size_t>( i )];
     if ( !maybe_unit ) {
@@ -45,8 +47,8 @@ void Battle::setAttackingArmy() {
   }
 }
 
-void Battle::setDefendingArmy() {
-  auto& party = defender_->army().getParty();
+void Battle::placeDefendingArmyOnGrid() noexcept {
+  auto& party = defender_.army().getParty();
   for ( int i = 0; i < character::MAX_PARTY_SIZE; ++i ) {
     auto& maybe_unit = party[static_cast<size_t>( i )];
     if ( !maybe_unit ) {
@@ -62,7 +64,7 @@ void Battle::setDefendingArmy() {
   }
 }
 
-int Battle::setUnitInQueue( UnitStack& unit ) {
+int Battle::setUnitInQueue( UnitStack& unit ) noexcept {
   int speed = unit.getData().speed_;
   if ( round_queue_.empty() ) {
     round_queue_.emplace_back( unit );
@@ -77,21 +79,22 @@ int Battle::setUnitInQueue( UnitStack& unit ) {
   round_queue_.emplace_back( unit );
   return static_cast<int>( round_queue_.size() - 1 );
 }
-void Battle::createObstacles() {
-  // create obstacles on battlefield
-  // std::vector<std::shared_ptr<Tile>> tiles = battlefield_.getTiles();
-  // for ( auto& tile : tiles ) {
-  //   if ( tile->getCoords().x_ % 2 == 0 && tile->getCoords().y_ % 2 == 0 ) {
-  //     tile->setObject( std::make_shared<Obstacle>( "Obstacle" ) );
-  //   }
-  // }
-  err::raise<NotImplementedException>();
-}
+// void Battle::createObstacles() {
+// @TODO implement
+//   // create obstacles on battlefield
+//   // std::vector<std::shared_ptr<Tile>> tiles = battlefield_.getTiles();
+//   // for ( auto& tile : tiles ) {
+//   //   if ( tile->getCoords().x_ % 2 == 0 && tile->getCoords().y_ % 2 == 0 ) {
+//   //     tile->setObject( std::make_shared<Obstacle>( "Obstacle" ) );
+//   //   }
+//   // }
+//   err::raise<NotImplementedException>();
+// }
 
 void Battle::nextRound() {
   // std::vector<std::shared_ptr<UnitStack>> active;
   // active.reserve(units_in_battle_.size());
-  for ( auto& unit : getUnitsInBattle() ) {
+  for ( UnitStack& unit : getUnitsInBattle() ) {
     setUnitInQueue( unit );
   }
   ++round_counter_;
@@ -136,14 +139,15 @@ void Battle::nextRound() {
 [[nodiscard]] Battle::Battle( const Battle& other ) noexcept
     : state_( other.state_ ),
       battlefield_( other.battlefield_ ),
-      attacker_( other.attacker_->copy() ),
-      defender_( other.defender_->copy() ),
+      attacker_( other.attacker_ ),
+      defender_( other.defender_ ),
       round_counter_( other.round_counter_ ),
       attacker_threw_spell_( other.attacker_threw_spell_ ),
       defender_threw_spell_( other.defender_threw_spell_ ),
       possible_moves_( other.possible_moves_ ),
       is_minimax_( other.is_minimax_ ) {
-  const auto find_in_party = []( const UnitStack* original, const Character& from, Character& to ) -> UnitStack* {
+  const auto find_in_party = []( const UnitStack* original, const BattleCharacterProxy& from,
+                                 BattleCharacterProxy& to ) -> UnitStack* {
     const auto& party_from = from.army().getParty();
     auto& party_to = to.army().getParty();
     for ( size_t i = 0; i < party_from.size(); ++i ) {
@@ -154,10 +158,10 @@ void Battle::nextRound() {
     return nullptr;
   };
   const auto counterpart_of = [&]( const UnitStack* original ) -> UnitStack* {
-    if ( auto* unit = find_in_party( original, *other.attacker_, *attacker_ ) ) {
+    if ( auto* unit = find_in_party( original, other.attacker_, attacker_ ) ) {
       return unit;
     }
-    return find_in_party( original, *other.defender_, *defender_ );
+    return find_in_party( original, other.defender_, defender_ );
   };
 
   for ( size_t x = 0; x < MAP_WIDTH_BF; ++x ) {
@@ -178,26 +182,23 @@ void Battle::nextRound() {
   unit_in_action_ = counterpart_of( other.unit_in_action_ );
 }
 
-[[nodiscard]] Battle::Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
-                              Terrain background ) noexcept
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+[[nodiscard]] Battle::Battle( const Character& attacker, const Character& defender, Terrain background,
+                              bool is_minimax ) noexcept
     : state_( battle::State::MOVING ),
       battlefield_( background ),
-      attacker_( std::move( attacker ) ),
-      defender_( std::move( defender ) ),
+      attacker_( attacker ),
+      defender_( defender ),
       attacker_threw_spell_( false ),
-      defender_threw_spell_( false ) {
+      defender_threw_spell_( false ),
+      is_minimax_( is_minimax ) {
   round_queue_.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
-  setAttackingArmy();
-  setDefendingArmy();
+  placeAttackingArmyOnGrid();
+  placeDefendingArmyOnGrid();
   nextUnit();
-  assert( attacker_.get() != defender_.get() );
+  err::passCondOrAbort( &attacker_.getCharacter() != &defender_.getCharacter(),
+                        "Cannot start a battle with one Character against themselves" );
 };
-
-Battle::Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
-                bool is_minimax )
-    : Battle( std::move( attacker ), std::move( defender ), background ) {
-  is_minimax_ = is_minimax;
-}
 
 battle::State Battle::getState() const {
   return state_;
@@ -209,12 +210,12 @@ void Battle::setUnitOnBattleField( UnitStack& unit_stack, CoordPair new_coords )
 }
 
 [[nodiscard]] bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
-  bool attacker = isSameArmy( unit_stack_to_kill, getAttackingArmy()[0] );
+  bool attacker = isSameArmy( unit_stack_to_kill, getArmy( Side::ATTACKER )[0] );
 
-  std::shared_ptr<Character> character = ( attacker ) ? attacker_ : defender_;
+  auto& character = ( attacker ) ? attacker_ : defender_;
 
   std::for_each(
-      character->army().getParty().begin(), character->army().getParty().end(), [&]( std::optional<UnitStack>& unit ) {
+      character.army().getParty().begin(), character.army().getParty().end(), [&]( std::optional<UnitStack>& unit ) {
         if ( unit && &*unit == &( unit_stack_to_kill ) )  // compare addresses, must kill the exactly same unit
         {
           battlefield_.resetObjectOnGrid( unit_stack_to_kill.getCoordsInBattle() );
@@ -224,11 +225,11 @@ void Battle::setUnitOnBattleField( UnitStack& unit_stack, CoordPair new_coords )
           unit.reset();
         }
       } );
-  if ( getAttackingArmy().empty() ) {
+  if ( getArmy( Side::ATTACKER ).empty() ) {
     setBattleState( battle::State::WIN_DEFENDER );
     return true;
   }
-  if ( getDefendingArmy().empty() ) {
+  if ( getArmy( Side::DEFENDER ).empty() ) {
     setBattleState( battle::State::WIN_ATTACKER );
     return true;
   }
@@ -251,8 +252,8 @@ bool Battle::move( UnitStack& unit_stack, CoordPair new_coords ) {
 bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
   // in this attacker is the unit attacking not matter which champion attacked
   // who assertion checks if attacker and defender are in different armies
-  auto attacking_army = getAttackingArmy();
-  auto defending_army = getDefendingArmy();
+  auto attacking_army = getArmy( Side::ATTACKER );
+  auto defending_army = getArmy( Side::DEFENDER );
   assert( !isSameArmy( attacker, defender ) );
   const auto& attacker_unit = attacker.getData();
   const auto& defender_unit = defender.getData();
@@ -266,8 +267,8 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
       luck_multiplier = 0.5;
     }
   }
-  int attack_defense = attacker_unit.attack_ + attacker_->stats().getPrimarySkills().attack_ - defender_unit.defense_
-                       - defender_->stats().getPrimarySkills().defense_;
+  int attack_defense = attacker_unit.attack_ + attacker_.stats().getPrimarySkills().attack_ - defender_unit.defense_
+                       - defender_.stats().getPrimarySkills().defense_;
   int positive_attack = std::max( 0, attack_defense );
   positive_attack = std::min( 60, positive_attack );
   int positive_defense = std::max( 0, -attack_defense );
@@ -290,7 +291,7 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
 [[nodiscard]] bool Battle::isUnitBlocked( const UnitStack& stack ) const noexcept {
   const auto neighbours = battlefield_.getNeighboursOf( stack.getCoordsInBattle() );
   // find one with unit on it
-  const auto it = std::ranges::find_if( neighbours, [&]( const TileObject* tile_object ) {
+  const auto* const it = std::ranges::find_if( neighbours, [&]( const TileObject* tile_object ) {
     if ( tile_object == nullptr ) {
       return false;
     }
@@ -318,22 +319,6 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
   return battlefield_;
 }
 
-[[nodiscard]] const Character* Battle::getAttacker() const noexcept {
-  return attacker_.get();
-}
-
-[[nodiscard]] Character* Battle::getAttacker() noexcept {
-  return attacker_.get();
-}
-
-[[nodiscard]] const Character* Battle::getDefender() const noexcept {
-  return defender_.get();
-}
-
-[[nodiscard]] Character* Battle::getDefender() noexcept {
-  return defender_.get();
-}
-
 [[nodiscard]] int Battle::getRoundCounter() const noexcept {
   return round_counter_;
 }
@@ -352,12 +337,12 @@ bool Battle::attack( UnitStack& attacker, UnitStack& defender ) {
   return nullptr;
 }
 
-[[nodiscard]] bool Battle::hasAttackerThrownSpell() const noexcept {
-  return attacker_threw_spell_;
-}
-
-[[nodiscard]] bool Battle::hasDefenderThrownSpell() const noexcept {
-  return defender_threw_spell_;
+[[nodiscard]] bool Battle::hasCharacterThrownSpell( Side side ) const noexcept {
+  switch ( side ) {
+    case Side::ATTACKER: return attacker_threw_spell_;
+    case Side::DEFENDER: return defender_threw_spell_;
+  }
+  err::abort();
 }
 
 void Battle::nextUnit() {
@@ -368,32 +353,47 @@ void Battle::nextUnit() {
   round_queue_.erase( round_queue_.begin() );
 }
 
-[[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getAttackingArmy() const {
-  std::vector<std::reference_wrapper<UnitStack>> attacking_army;
-  for ( auto& unit_stack : attacker_->army().getParty() ) {
-    if ( unit_stack ) {
-      attacking_army.emplace_back( *unit_stack );
-    }
+[[nodiscard]] const BattleCharacterProxy& Battle::getCharacterProxy( Side side ) const noexcept {
+  switch ( side ) {
+    case Side::ATTACKER: return attacker_;
+    case Side::DEFENDER: return defender_;
   }
-  return attacking_army;
+
+  err::abort();
 }
 
-[[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getDefendingArmy() const {
-  std::vector<std::reference_wrapper<UnitStack>> defending_army;
-  for ( auto& unit_stack : defender_->army().getParty() ) {
-    if ( unit_stack ) {
-      defending_army.emplace_back( *unit_stack );
+[[nodiscard]] std::vector<std::reference_wrapper<const UnitStack>> Battle::getArmy( Side side ) const noexcept {
+  std::vector<std::reference_wrapper<const UnitStack>> army;
+  const auto& character_proxy = [&] -> const BattleCharacterProxy& {
+    switch ( side ) {
+      case Side::ATTACKER: return attacker_;
+      case Side::DEFENDER: return defender_;
+    }
+    err::abort();
+  }();
+
+  for ( const auto& unit : character_proxy.army().getParty() ) {
+    if ( unit.has_value() ) {
+      army.emplace_back( *unit );
     }
   }
-  return defending_army;
+  return army;
 }
 
-[[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getUnitsInBattle() const {
-  std::vector<std::reference_wrapper<UnitStack>> units_in_battle;
+[[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getArmy( Side side ) noexcept {
+  return vectorConstTrefToVectorTref( std::as_const( *this ).getArmy( side ) );
+}
+
+[[nodiscard]] std::vector<std::reference_wrapper<const UnitStack>> Battle::getUnitsInBattle() const noexcept {
+  std::vector<std::reference_wrapper<const UnitStack>> units_in_battle;
   units_in_battle.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
-  units_in_battle.append_range( getAttackingArmy() );
-  units_in_battle.append_range( getDefendingArmy() );
+  units_in_battle.append_range( getArmy( Side::ATTACKER ) );
+  units_in_battle.append_range( getArmy( Side::DEFENDER ) );
   return units_in_battle;
+}
+
+[[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getUnitsInBattle() noexcept {
+  return vectorConstTrefToVectorTref( std::as_const( *this ).getUnitsInBattle() );
 }
 
 const UnitStack* Battle::getUnitInAction() const noexcept {
@@ -416,10 +416,11 @@ void Battle::setPossibleMoves( std::vector<game::state::transition::UserCommand>
 }
 
 bool Battle::isSameArmy( const UnitStack& unit1, const UnitStack& unit2 ) const {
-  const auto attacking_army = getAttackingArmy();
-  const auto defending_army = getDefendingArmy();
+  const auto attacking_army = getArmy( Side::ATTACKER );
+  const auto defending_army = getArmy( Side::DEFENDER );
 
-  auto is_unit_in_army = [&]( const std::vector<std::reference_wrapper<UnitStack>>& army, const UnitStack& stack ) {
+  auto is_unit_in_army = [&]( const std::vector<std::reference_wrapper<const UnitStack>>& army,
+                              const UnitStack& stack ) {
     return std::ranges::find_if( army, [&]( const UnitStack& stack_in_army ) { return &stack_in_army == &stack; } )
            != army.end();
   };
@@ -434,9 +435,8 @@ bool Battle::isAIMove() const {
   }
 
   // there's at least 1 unit in each party because battle has not ended yet
-  return ( isSameArmy( *unit_in_action_, attacker_->army().getPartyNonNullOnly()[0].get() ) && !attacker_->getIfUser() )
-         || ( isSameArmy( *unit_in_action_, defender_->army().getPartyNonNullOnly()[0].get() )
-              && !defender_->getIfUser() );
+  return ( isSameArmy( *unit_in_action_, attacker_.army().getPartyNonNullOnly()[0].get() ) && !attacker_.isUser() )
+         || ( isSameArmy( *unit_in_action_, defender_.army().getPartyNonNullOnly()[0].get() ) && !defender_.isUser() );
 }
 
 void Battle::forceUnplaceUnitStacks() {

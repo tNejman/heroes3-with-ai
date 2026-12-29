@@ -150,6 +150,11 @@ add_custom_target(t_pre_compile_requirements ALL
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     USES_TERMINAL
     VERBATIM
+
+    COMMAND bash tools/report_nothing_to_compile.sh ${CMAKE_BINARY_DIR}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
+    VERBATIM
 )
 
 function(apply_compiler_flags target)
@@ -236,8 +241,8 @@ add_subdirectory(test)
 
 if(NOT DEFINED ENV{CI})
     add_dependencies(t_compile ${APP_NAME} MainBackup gmock_main)
-    add_custom_target(t_post_compile_requirements ALL
-        COMMAND sh tools/run_post_compile_tools.sh ${CMAKE_BINARY_DIR} t_compile clang_update_auto_includes
+    add_custom_target(t_post_compile_requirements
+        COMMAND sh tools/run_post_compile_tools.sh ${CMAKE_BINARY_DIR} t_compile clang_update_auto_includes cppcheck_unused_functions
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         USES_TERMINAL
         VERBATIM

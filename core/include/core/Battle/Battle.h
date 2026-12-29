@@ -7,6 +7,7 @@
 
 #include <engine/model/IGame/Coords.h>
 
+#include "core/Battle/BattleCharacterProxy.h"
 #include "core/Battle/BattleField.h"
 #include "core/Battle/TileObject.hpp"
 #include "core/Game/UserCommand.hpp"
@@ -34,11 +35,14 @@ enum class State : char {
 }  // namespace battle
 
 class Battle {
+ public:
+  enum class Side : bool { ATTACKER, DEFENDER };
+
  private:
   battle::State state_ = battle::State::PREPPING;
   BattleField battlefield_;
-  std::shared_ptr<Character> attacker_;
-  std::shared_ptr<Character> defender_;
+  BattleCharacterProxy attacker_;
+  BattleCharacterProxy defender_;
   int round_counter_ = 0;
   bool attacker_threw_spell_;
   bool defender_threw_spell_;
@@ -48,10 +52,11 @@ class Battle {
   std::vector<game::state::transition::UserCommand> possible_moves_;
   bool is_minimax_ = false;
 
-  void setAttackingArmy();
-  void setDefendingArmy();
-  int setUnitInQueue( UnitStack& unit );
-  void createObstacles();
+  void placeAttackingArmyOnGrid() noexcept;
+  void placeDefendingArmyOnGrid() noexcept;
+  int setUnitInQueue( UnitStack& unit ) noexcept;  // @TODO rename to something like "add unit to queue"
+  // void createObstacles();  // @TODO rename to something like "generateRandomObstacles"; then make another method that
+  // takes in obstacles and puts them on grid
   void nextRound();
 
   [[nodiscard]] bool isMoveLegal( const game::state::transition::BattleCommand& ) const noexcept;
@@ -61,11 +66,9 @@ class Battle {
  public:
   Battle() = delete;
   [[nodiscard]] Battle( const Battle& ) noexcept;
-  [[nodiscard]] Battle( Battle&& ) noexcept = default;
-  [[nodiscard]] Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
-                        Terrain background ) noexcept;
-  [[nodiscard]] Battle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender, Terrain background,
-                        bool is_minimax ) noexcept;
+  [[nodiscard]] Battle( Battle&& ) noexcept = delete;
+  [[nodiscard]] Battle( const Character& attacker, const Character& defender, Terrain background,
+                        bool is_minimax = false ) noexcept;
   ~Battle() noexcept = default;
   Battle& operator=( const Battle& ) = delete;
   Battle& operator=( Battle&& ) = delete;
@@ -82,19 +85,16 @@ class Battle {
 
   [[nodiscard]] const BattleField& getBattlefield() const noexcept;
   [[nodiscard]] BattleField& getBattlefield() noexcept;
-  [[nodiscard]] const Character* getAttacker() const noexcept;
-  [[nodiscard]] Character* getAttacker() noexcept;
-  [[nodiscard]] const Character* getDefender() const noexcept;
-  [[nodiscard]] Character* getDefender() noexcept;
   [[nodiscard]] int getRoundCounter() const noexcept;
   [[nodiscard]] const UnitStack* getUnitFromCoords( CoordPair coords ) const noexcept;
   [[nodiscard]] UnitStack* getUnitFromCoords( CoordPair coords ) noexcept;
-  [[nodiscard]] bool hasAttackerThrownSpell() const noexcept;
-  [[nodiscard]] bool hasDefenderThrownSpell() const noexcept;
+  [[nodiscard]] bool hasCharacterThrownSpell( Side ) const noexcept;
   void nextUnit();
-  [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getAttackingArmy() const;
-  [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getDefendingArmy() const;
-  [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getUnitsInBattle() const;
+  [[nodiscard]] const BattleCharacterProxy& getCharacterProxy( Side ) const noexcept;
+  [[nodiscard]] std::vector<std::reference_wrapper<const UnitStack>> getArmy( Side ) const noexcept;
+  [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getArmy( Side ) noexcept;
+  [[nodiscard]] std::vector<std::reference_wrapper<const UnitStack>> getUnitsInBattle() const noexcept;
+  [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> getUnitsInBattle() noexcept;
   [[nodiscard]] const UnitStack* getUnitInAction() const noexcept;
   [[nodiscard]] UnitStack* getUnitInAction() noexcept;
   [[nodiscard]] std::vector<game::state::transition::UserCommand> getPossibleMoves() const noexcept;

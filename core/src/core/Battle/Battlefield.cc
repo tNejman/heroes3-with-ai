@@ -2,16 +2,15 @@
 
 #include <cassert>
 #include <cstddef>
+#include <cstdlib>
 #include <optional>
 #include <utility>
 #include <vector>
 
-#include <stdlib.h>
-
 #include <engine/model/IGame/Coords.h>
 
-#include <aux/ArrayConstTptrToArrayTptr.hpp>
 #include <aux/Err.hpp>
+#include <aux/IterConstTtoIterT.hpp>
 
 #include "core/Battle/TileObject.hpp"
 #include "core/Misc/ProjectLib.h"

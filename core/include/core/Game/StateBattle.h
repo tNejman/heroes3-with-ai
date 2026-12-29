@@ -33,8 +33,7 @@ class StateBattle : public state::IState {
   StateBattle() = delete;
   [[nodiscard]] StateBattle( const StateBattle& ) noexcept = default;
   [[nodiscard]] StateBattle( StateBattle&& ) noexcept = default;
-  [[nodiscard]] StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
-                             Terrain background ) noexcept;
+  [[nodiscard]] StateBattle( const Character& attacker, const Character& defender, Terrain background ) noexcept;
   [[nodiscard]] StateBattle( Battle& battle ) noexcept;
   ~StateBattle() noexcept override = default;
   StateBattle& operator=( const StateBattle& ) = delete;

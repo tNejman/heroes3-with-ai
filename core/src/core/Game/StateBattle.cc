@@ -4,7 +4,6 @@
 #include <cassert>
 #include <cstddef>
 #include <iostream>
-#include <memory>
 #include <queue>
 #include <set>
 #include <string>
@@ -142,11 +141,11 @@ game::state::transition::StateTransition game::StateBattle::handleWait() noexcep
 
 /* === @PUBLIC === */
 
-[[nodiscard]] game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
+[[nodiscard]] game::StateBattle::StateBattle( const Character& attacker, const Character& defender,
                                               Terrain background ) noexcept
-    : battle_( std::move( attacker ), std::move( defender ), background ) {
+    : battle_( attacker, defender, background ) {
 }
-[[nodiscard]] game::StateBattle::StateBattle( Battle& battle ) noexcept : battle_( *battle.copy() ) {
+[[nodiscard]] game::StateBattle::StateBattle( Battle& battle ) noexcept : battle_( battle ) {
 }
 
 [[nodiscard]] bool game::StateBattle::isCommandForThisState(

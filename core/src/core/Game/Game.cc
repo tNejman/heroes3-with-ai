@@ -93,7 +93,7 @@ void Game::startBattle( const game::state::transition::RequestBattle& request ) 
   if ( defender == nullptr ) {
     err::raise<UnknownStateException>( std::format( "defender not found; id={}", request.defender_id_ ) );
   }
-  this->getStateStack().push( std::make_unique<game::StateBattle>( attacker, defender, request.terrain_ ) );
+  this->getStateStack().push( std::make_unique<game::StateBattle>( *attacker, *defender, request.terrain_ ) );
 }
 
 /* === @PUBLIC === */

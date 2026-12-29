@@ -2,6 +2,8 @@ from pathlib import Path
 import re
 from typing import Final, Iterator, List, Tuple
 
+from tools.pre_compile.tool_lib import writeLinesToFile
+
 def findPatternAndLocationInLines(file_lines: List[str], rule: str) -> List[Tuple[Iterator[re.Match[str]], int]]: 
     matches = []
     regex = re.compile(rule)
@@ -83,10 +85,9 @@ def main() -> int:
     sorted_and_unique_template_args = sortAndMakeUniqueTemplateArgs(template_args)
     lines_with_sroted_and_unique_class_decls = addClassDeclarations(lines_no_class_decl, sorted_and_unique_template_args, first_decl_loc)
     
-    with open(path, "w") as file:
-        for line in lines_with_sroted_and_unique_class_decls:
-            file.write(line)
-        
+    if lines != lines_with_sroted_and_unique_class_decls:
+        writeLinesToFile(path, lines_with_sroted_and_unique_class_decls)
+            
     return 0
 
 if __name__ == "__main__":

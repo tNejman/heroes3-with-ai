@@ -1,5 +1,6 @@
 add_library(Battle SHARED
     Battle.cc
+    BattleCharacterProxy.cc
     Battlefield.cc
 )
 
@@ -11,5 +12,5 @@ target_link_libraries(Battle PUBLIC
     Unit
 )
 
-target_link_libraries(Battle PRIVATE 
+target_link_libraries(Battle PRIVATE
 )

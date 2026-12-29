@@ -47,23 +47,20 @@
 
 void BattleRenderer::renderBackground() noexcept {
   Terrain background = object_.get().getBattlefield().getBackground();
-  sf::Sprite background_sprite =
-      // SpriteFactory::getSpriteFromBindingV( Tagged<Terrain, SpriteDomain::BATTLE>( background ) );
-      SpriteFactory::make<Terrain, game::StateBattle>( background );
+  sf::Sprite background_sprite = SpriteFactory::make<Terrain, game::StateBattle>( background );
   target_render_texture_.get().draw( background_sprite );
 }
 void BattleRenderer::renderCharacters() noexcept {
-  const auto* const attacker = object_.get().getAttacker();
-  const auto* const defender = object_.get().getDefender();
+  const auto& attacker = object_.get().getCharacterProxy( Battle::Side::ATTACKER ).getCharacter();
+  const auto& defender = object_.get().getCharacterProxy( Battle::Side::DEFENDER ).getCharacter();
 
   sf::Sprite attacker_sprite =
-      SpriteFactory::make<Character, game::StateBattle>( *attacker );  // @TODO fix to actual battle sprites
+      SpriteFactory::make<Character, game::StateBattle>( attacker );  // @TODO fix to actual battle sprites
   attacker_sprite.setPosition( { 0, 0 } );
   target_render_texture_.get().draw( attacker_sprite );
 
   sf::Sprite defender_sprite =
-      // SpriteFactory::getSpriteFromBindingV( attacker->getType(), CharacterMoveDirection::DOWN_LEFT );
-      SpriteFactory::make<Character, game::StateBattle>( *defender );  // @TODO fix to actual battle sprites
+      SpriteFactory::make<Character, game::StateBattle>( defender );  // @TODO fix to actual battle sprites
   const sf::FloatRect defender_bounds{ defender_sprite.getGlobalBounds() };
   const float target_width{ static_cast<float>( target_render_texture_.get().getSize().x ) };
   defender_sprite.move(
@@ -162,7 +159,7 @@ void BattleRenderer::renderObjects() noexcept {
           static_cast<float>( tile_offset_y + FEET_FROM_TOP_OFFSET - graphics::getFootHeightForUnit( *unit ) );
       unit_sprite.setPosition( sf::Vector2f{ unit_draw_x, unit_draw_y } );
 
-      if ( object_.get().getDefender()->army().containsInParty( *unit ) ) {
+      if ( object_.get().getCharacterProxy( Battle::Side::DEFENDER ).army().containsInParty( *unit ) ) {
         graphics::flipSpriteHorizontally( unit_sprite );
       }
 
