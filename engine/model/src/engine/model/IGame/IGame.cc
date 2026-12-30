@@ -8,7 +8,7 @@
 [[nodiscard]] const game::StateStack& game::IGame::getStateStack() const noexcept {
   return state_stack_;
 }
-[[nodiscard]] game::IState& game::IGame::getState() noexcept {
+[[nodiscard]] game::state::IState& game::IGame::getState() noexcept {
   return state_stack_.top();
 }
 
@@ -19,7 +19,7 @@ void game::IGame::incrementTickSinceStart() noexcept {
   ++ticks_since_start_;
 }
 
-[[nodiscard]] const game::IState& game::IGame::getState() const noexcept {
+[[nodiscard]] const game::state::IState& game::IGame::getState() const noexcept {
   return state_stack_.top();
 }
 

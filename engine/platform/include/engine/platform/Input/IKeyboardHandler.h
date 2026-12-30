@@ -1,8 +1,9 @@
 #pragma once
 
-#include <SFML/Window/Keyboard.hpp>
 #include <set>
 #include <unordered_map>
+
+#include <SFML/Window/Keyboard.hpp>
 
 using Chord = std::set<sf::Keyboard::Key>;
 

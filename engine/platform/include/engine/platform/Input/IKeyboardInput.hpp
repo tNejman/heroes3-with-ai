@@ -1,9 +1,11 @@
 
-#include <SFML/Window/Keyboard.hpp>
 #include <set>
 
-#include "core/Misc/ProjectLib.h"
+#include <SFML/Window/Keyboard.hpp>
+
 #include "engine/platform/Input/KeyboardLib.h"
+
+#include <core/Misc/ProjectLib.h>
 
 struct IKeyboardInput {
   [[nodiscard]] virtual std::set<sf::Keyboard::Key> pressedNow() const = 0;
@@ -13,7 +15,7 @@ struct IKeyboardInput {
 struct RealKeyboardInput : public IKeyboardInput {
   [[nodiscard]] std::set<sf::Keyboard::Key> pressedNow() const override {
     std::set<sf::Keyboard::Key> keys;
-    for ( const auto &key : MOVEMENT_KEYS ) {
+    for ( const auto& key : MOVEMENT_KEYS ) {
       if ( sf::Keyboard::isKeyPressed( key ) ) {
         keys.insert( key );
       }

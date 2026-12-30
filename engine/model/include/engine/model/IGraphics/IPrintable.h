@@ -6,6 +6,6 @@
 
 class IPrintable {  // NOLINT(cppcoreguidelines-special-member-functions)
  public:
-  virtual void accept( Visitor& ) const = 0;
+  virtual void accept( GfxVisitor& ) const noexcept = 0;
   virtual ~IPrintable() = default;
 };

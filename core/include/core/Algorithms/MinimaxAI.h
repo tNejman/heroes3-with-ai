@@ -2,10 +2,19 @@
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
+#include <memory>
+#include <utility>
+#include <vector>
 
 #include "core/Algorithms/IAlgorithm.hpp"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
+
+class Move;
+struct CoordPair;
+class Battle;
+class UnitStack;
 
 /**
  * @details
@@ -30,6 +39,11 @@ class MinimaxAI : public IAlgorithm {
                          double second_best_score ) const;
 
  public:
-  explicit MinimaxAI( uint16_t depth ) noexcept;
-  [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
+  // MinimaxAI() = default;
+  MinimaxAI( uint16_t depth );
+  [[nodiscard]] game::state::transition::UserCommand getBestMove( game::StateBattle& state_battle ) override;
+  [[nodiscard]] static std::shared_ptr<Move> getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth );
+  [[nodiscard]] static std::shared_ptr<Move> getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth,
+                                                          bool maximizing_player );
+  [[nodiscard]] static double evaluate( std::reference_wrapper<Battle> battle_state );
 };

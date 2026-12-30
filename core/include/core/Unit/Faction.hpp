@@ -69,17 +69,6 @@
 //   FactionType getFactionType() const override = 0;
 // };
 
-// class FactionForge : public GenericFaction<ForgeUnitType> {
-//  public:
-//   FactionForge() : GenericFaction( FactionAttitude::EVIL, UNITS_PRESET_FORGE ) {};
-//   std::string getName() const override {
-//     return "forge";
-//   }
-//   FactionType getFactionType() const override {
-//     return FactionType::FORGE;
-//   }
-// };
-
 // class FactionConflux : public GenericFaction<ConfluxUnitType> {
 //  public:
 //   FactionConflux() : GenericFaction( FactionAttitude::NEUTRAL, UNITS_PRESET_CONFLUX ) {};

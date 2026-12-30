@@ -17,7 +17,7 @@ message(STATUS "Build type is: ${CMAKE_BUILD_TYPE}")
 option(CODE_COVERAGE "code coverage" ON)
 
 # @TODO uncomment when clang-tidy is ready
-# find_program(CLANG_TIDY_EXE NAMES clang-tidy) 
+# find_program(CLANG_TIDY_EXE NAMES clang-tidy)
 # set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXE}" --use-color) #  --fix-errors
 
 include(FetchContent)
@@ -38,12 +38,12 @@ FetchContent_Declare(
     SYSTEM
     FIND_PACKAGE_ARGS 3.0.1 COMPONENTS Graphics Window System
 )
-FetchContent_Declare(
-    json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG v3.12.0
-    SYSTEM
-)
+# FetchContent_Declare( # not used as of now
+#     json
+#     GIT_REPOSITORY https://github.com/nlohmann/json.git
+#     GIT_TAG v3.12.0
+#     SYSTEM
+# )
 FetchContent_Declare(
     magic_enum
     GIT_REPOSITORY https://github.com/Neargye/magic_enum.git
@@ -53,7 +53,7 @@ FetchContent_Declare(
 
 set(DEPENDENCIES
     SFML
-    json
+    # json # not used as of now
     magic_enum
 )
 
@@ -63,45 +63,46 @@ set(CMAKE_SUPPRESS_DEVELOPER_ERRORS ON CACHE BOOL "" FORCE)
 set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS ON CACHE BOOL "" FORCE)
 
 if (DEFINED CMAKE_CXX_CLANG_TIDY)
-  set(_saved_clang_tidy "${CMAKE_CXX_CLANG_TIDY}")
-  set(CMAKE_CXX_CLANG_TIDY "")
+    set(_saved_clang_tidy "${CMAKE_CXX_CLANG_TIDY}")
+    set(CMAKE_CXX_CLANG_TIDY "")
 endif()
 foreach(dependency ${DEPENDENCIES})
     message(STATUS "Fetching ${dependency} dependency")
     FetchContent_MakeAvailable(${dependency})
 endforeach()
 if (DEFINED CMAKE_CXX_CLANG_TIDY)
-  set(CMAKE_CXX_CLANG_TIDY "${_saved_clang_tidy}")
+    set(CMAKE_CXX_CLANG_TIDY "${_saved_clang_tidy}")
 endif()
 
 set(CMAKE_SUPPRESS_DEVELOPER_ERRORS "${_prev_dev_err}" CACHE BOOL "" FORCE)
 set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS "${_prev_dev_warn}" CACHE BOOL "" FORCE)
 
-set(TOOLS
-  fetch_sprites.py
-  fetch_fonts.py
+set(FETCH_TOOLS
+    fetch_sprites.py
+    fetch_fonts.py
 )
 
 option(FETCH_ASSETS "Download sprites at configure time" ON)
 if(FETCH_ASSETS)
-    find_package(Python3 REQUIRED COMPONENTS Interpreter) 
-    foreach(tool ${TOOLS})
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    foreach(tool ${FETCH_TOOLS})
         message(STATUS "Fetching ${tool}")
 
         execute_process(
-            COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/${tool} ${CMAKE_SOURCE_DIR}
+            COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/config/${tool} ${CMAKE_SOURCE_DIR}
             RESULT_VARIABLE rc
         )
 
         if(NOT rc EQUAL 0)
-            message(FATAL_ERROR "sprite fetch failed")
+            message(FATAL_ERROR "fetch failed ${tool}")
         endif()
     endforeach()
-    
+
 endif()
 
 set(ENGINE_MODEL_MODULES
     IGame
+    IGraphics
     Coords
 )
 
@@ -125,7 +126,32 @@ set(CORE_MODULES
     WorldMap
 )
 
-add_compile_options(-freflection -fdiagnostics-all-candidates)
+add_compile_options(-freflection) # -fdiagnostics-all-candidates
+
+set(PRE_COMPILE_REQUIREMENTS
+    sort_and_clean_visitor_template
+    check_include_style
+    check_semicolon_after_namespace_close
+)
+
+if(NOT DEFINED ENV{CI})
+    list(APPEND PRE_COMPILE_REQUIREMENTS
+        clang_update_auto_includes
+        clang_format_all
+    )
+endif()
+
+add_custom_target(t_pre_compile_requirements ALL
+    COMMAND sh tools/run_pre_compile_tools_tests.sh ${PRE_COMPILE_REQUIREMENTS}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
+    VERBATIM
+
+    COMMAND sh tools/run_pre_compile_tools.sh ${PRE_COMPILE_REQUIREMENTS}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
+    VERBATIM
+)
 
 function(apply_compiler_flags target)
     target_compile_options(${target} PRIVATE
@@ -141,6 +167,8 @@ function(apply_compiler_flags target)
         -fno-omit-frame-pointer
         -fsanitize=address
         -fsanitize=undefined
+
+        -Wno-missing-field-initializers
 
         # --coverage
         >
@@ -159,7 +187,7 @@ foreach(module ${ENGINE_MODEL_MODULES})
     if(EXISTS ${CMAKE_SOURCE_DIR}/engine/model/src/engine/model/${module})
         add_subdirectory(${CMAKE_SOURCE_DIR}/engine/model/src/engine/model/${module})
     else()
-        MESSAGE("skipping nonexistent dir: ./engine/model/src/engine/model/${module}")
+        MESSAGE(STATUS "skipping nonexistent dir: ./engine/model/src/engine/model/${module}")
     endif()
 
     target_include_directories(${module} PUBLIC
@@ -167,18 +195,19 @@ foreach(module ${ENGINE_MODEL_MODULES})
         ${CMAKE_SOURCE_DIR}/engine/model/include/
     )
 
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 
 foreach(module ${CORE_MODULES})
     add_subdirectory(core/src/core/${module})
     target_include_directories(${module} PUBLIC
-        ${CMAKE_SOURCE_DIR}/aux/include/ 
+        ${CMAKE_SOURCE_DIR}/aux/include/
         ${CMAKE_SOURCE_DIR}/engine/model/include/
         ${CMAKE_SOURCE_DIR}/core/include/
-      # ${CMAKE_SOURCE_DIR}/engine/model/include/ #### @TODO REMOVE ASAP
-        
     )
+
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 
@@ -190,12 +219,13 @@ foreach(module ${ENGINE_PLATFORM_MODULES})
     endif()
 
     target_include_directories(${module} PUBLIC
-        ${CMAKE_SOURCE_DIR}/aux/include/ 
-        ${CMAKE_SOURCE_DIR}/engine/model/include/   
+        ${CMAKE_SOURCE_DIR}/aux/include/
+        ${CMAKE_SOURCE_DIR}/engine/model/include/
         ${CMAKE_SOURCE_DIR}/core/include/
         ${CMAKE_SOURCE_DIR}/engine/platform/include/
     )
 
+    add_dependencies(${module} t_pre_compile_requirements)
     apply_compiler_flags(${module})
 endforeach()
 

@@ -6,23 +6,23 @@ DO NOT BUILD THIS FILE
 
 // Manual on how to create objects in Heroes3App
 
-#include <Misc/ProjectLib.h>
-#include <Units/UnitStack.h>
-
-#include <Units/Faction.hpp>
 #include <cassert>
 #include <memory>
+
+#include <Misc/ProjectLib.h>
+#include <Units/Faction.hpp>
+#include <Units/UnitStack.h>
 
 /* ===== 1. Faction =====
 pattern:
 const std::shared_ptr<FactionT> f = std::make_shared<FactionT>();
     where FactionT has to be replaced with a concrete child of Faction
-    and possible values of Faction are [FactionForge, FactionConflux, FactionCastle]
+    and possible values of Faction are [FactionConflux, FactionCastle]
 
 Dependencies to create: N/A
 */
 // e.g.
-auto faction_forge_ptr = std::make_shared<FactionForge>();
+auto faction_castle_ptr = std::make_shared<FactionCastle>();
 
 /* ===== 2. Unit =====
 pattern:
@@ -32,7 +32,7 @@ const std::shared_ptr<const Unit> u = f->getUnit(FactionUnitEnum::UNIT_NAME);
 Dependencies to create: shared_ptr<FactionT>
 */
 // e.g.
-const std::shared_ptr<const Unit> grunt = faction_forge_ptr->getUnit( ForgeUnitType::GRUNT );
+const std::shared_ptr<const Unit> pikeman = faction_castle_ptr->getUnit( CastleUnitType::PIKEMAN );
 
 /* ===== 3. UnitStack =====
 pattern:
@@ -43,7 +43,7 @@ std::shared_ptr<UnitStack> us = std::make_shared<UnitStack>(std::shared_ptr<cons
 Dependencies to create: shared_ptr<const Unit>
 */
 // e.g.
-std::shared_ptr<UnitStack> unit_stack1 = std::make_shared<UnitStack>( std::shared_ptr<const Unit>( grunt ), 30 );
+std::shared_ptr<UnitStack> unit_stack1 = std::make_shared<UnitStack>( std::shared_ptr<const Unit>( pikeman ), 30 );
 
 /* ===== 4. Character =====
 pattern:

@@ -9,12 +9,13 @@
 #include <memory>
 #include <vector>
 
+#include <engine/model/IGame/Coords.h>
+
 #include "core/Battle/BattleField.h"
 #include "core/Battle/TileObject.hpp"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
 #include "core/Unit/UnitStack.h"
-#include "engine/model/IGame/Coords.h"
 
 class MoveFactory;
 class Character;
@@ -58,13 +59,13 @@ class Battle : public std::enable_shared_from_this<Battle> {
   void createObstacles();
   void nextRound();
   UnitStack* unit_in_action_ = nullptr;
-  std::vector<UserCommand> possible_moves_;
+  std::vector<game::state::transition::UserCommand> possible_moves_;
 
   bool is_minimax_ = false;
 
-  [[nodiscard]] bool isMoveLegal( const BattleCommand& ) const noexcept;
-  [[nodiscard]] bool isAttackLegal( const BattleCommand& ) const noexcept;
-  [[nodiscard]] bool isWaitLegal( const BattleCommand& ) const noexcept;
+  [[nodiscard]] bool isMoveLegal( const game::state::transition::BattleCommand& ) const noexcept;
+  [[nodiscard]] bool isAttackLegal( const game::state::transition::BattleCommand& ) const noexcept;
+  [[nodiscard]] bool isWaitLegal( const game::state::transition::BattleCommand& ) const noexcept;
   [[nodiscard]] bool hasUnitWaited( const UnitStack& unit ) const noexcept;
 
   [[nodiscard]] bool areUnitsAdjacent( const UnitStack& a, const UnitStack& b ) const noexcept;
@@ -91,7 +92,7 @@ class Battle : public std::enable_shared_from_this<Battle> {
   bool deterministicAttack( UnitStack& attacker, UnitStack& defender );
 
   [[nodiscard]] bool isUnitBlocked( const UnitStack& ) const noexcept;
-  [[nodiscard]] bool isLegalCommand( const BattleCommand& ) const noexcept;
+  [[nodiscard]] bool isLegalCommand( const game::state::transition::BattleCommand& ) const noexcept;
 
   [[nodiscard]] std::shared_ptr<BattleField> getBattlefield() const noexcept;
   [[nodiscard]] std::shared_ptr<BattleField> getBattlefield() noexcept;
@@ -113,8 +114,8 @@ class Battle : public std::enable_shared_from_this<Battle> {
   // [[nodiscard]] const std::vector<std::reference_wrapper<UnitStack>> getRoundQueue() const;
   [[nodiscard]] const UnitStack* getUnitInAction() const noexcept;
   [[nodiscard]] UnitStack* getUnitInAction() noexcept;
-  [[nodiscard]] std::vector<UserCommand> getPossibleMoves() const noexcept;
-  void setPossibleMoves( std::vector<UserCommand> ) noexcept;
+  [[nodiscard]] std::vector<game::state::transition::UserCommand> getPossibleMoves() const noexcept;
+  void setPossibleMoves( std::vector<game::state::transition::UserCommand> ) noexcept;
   [[nodiscard]] bool isSameArmy( const UnitStack& unit1, const UnitStack& unit2 ) const;
   [[nodiscard]] bool isAIMove() const;
   void forceUnplaceUnitStacks();

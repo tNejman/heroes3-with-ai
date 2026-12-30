@@ -3,7 +3,10 @@
 #include <chrono>
 #include <string>
 
-#include "aux/Builder.hpp"
+#include <engine/model/IGame/Coords.h>
+
+#include <aux/Builder.hpp>
+
 #include "core/Algorithms/HeavyMCTSAlgorithm.h"
 #include "core/Algorithms/HeavyParallelRootMCTSAlgorithm.h"
 #include "core/Algorithms/HeavyParallelTreeMCTSAlgorithm.h"
@@ -13,8 +16,6 @@
 #include "core/Algorithms/ParallelTreeMCTSAlgorithm.h"
 #include "core/Character/Character.h"
 #include "core/Character/Stats.h"
-#include "engine/model/IGame/Coords.h"
-// #include "core/Algorithms/MinimaxAI.h"
 
 // NOLINTBEGIN(readability-identifier-naming)
 

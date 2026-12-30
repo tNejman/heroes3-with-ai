@@ -5,41 +5,46 @@
 #include <cstdint>
 #include <iostream>
 #include <limits>
-#include <magic_enum/magic_enum.hpp>
 #include <memory>
 #include <queue>
 #include <set>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
-#include "aux/Err.hpp"
-#include "aux/_NotImplementedException.hpp"
+#include <magic_enum/magic_enum.hpp>
+
+#include <engine/model/IGame/Coords.h>
+#include <engine/model/IGraphics/IRVisitor.h>
+
+#include <aux/Err.hpp>
+#include <aux/_NotImplementedException.hpp>
+
 #include "core/Battle/Battle.h"
 #include "core/Battle/BattleField.h"
 #include "core/Battle/Tile.h"
 #include "core/Character/Character.h"
 #include "core/Game/Context.h"
-#include "core/Game/IState.h"
+#include "core/Game/StateTransition.hpp"
 #include "core/Game/SystemCommand.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Misc/ProjectLib.h"
-#include "engine/model/IGame/Coords.h"
-#include "engine/model/IGraphics/IRVisitor.h"
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createMoveCommands( const Battle &battle_ ) noexcept {
-  std::vector<BattleCommand> valid_moves;
-  if ( battle_.getUnitInAction() == nullptr ) {
+[[nodiscard]] std::vector<game::state::transition::BattleCommand> game::StateBattle::createMoveCommands(
+    const Battle& battle ) noexcept {
+  std::vector<state::transition::BattleCommand> valid_moves;
+  if ( battle.getUnitInAction() == nullptr ) {
     return valid_moves;
   }
 
-  CoordPair start = battle_.getUnitInAction()->getCoordsInBattle();
-  auto max_steps = static_cast<uint32_t>( battle_.getUnitInAction()->getData().speed_ );
+  CoordPair start = battle.getUnitInAction()->getCoordsInBattle();
+  auto max_steps = static_cast<uint32_t>( battle.getUnitInAction()->getData().speed_ );
 
   std::queue<std::pair<std::shared_ptr<Tile>, uint32_t>> queue;
   std::set<CoordPair> visited;
 
-  std::shared_ptr<Tile> start_tile = battle_.getBattlefield()->getTileByProxy( start );
+  std::shared_ptr<Tile> start_tile = battle.getBattlefield()->getTileByProxy( start );
   if ( !start_tile ) {
     return valid_moves;
   }
@@ -51,13 +56,13 @@
     queue.pop();
 
     const CoordPair current_coords = current_tile->getCoords();
-    valid_moves.push_back( BattleCommand{ .action = BattleCommand::Action::MOVE, .destination = current_coords } );
+    valid_moves.push_back( game::state::transition::BattleCommand{ .action_ = game::state::transition::BattleCommand::Action::MOVE, .destination_ = current_coords } );
 
     if ( cost >= max_steps ) {
       continue;
     }
 
-    for ( const auto &neighbor_tile : battle_.getBattlefield()->getTileNeighbours( current_tile ) ) {
+    for ( const auto& neighbor_tile : battle.getBattlefield()->getTileNeighbours( current_tile ) ) {
       if ( !neighbor_tile ) {
         continue;
       }
@@ -78,13 +83,12 @@
   return valid_moves;
 }
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createAttackCommands( const Battle &battle ) noexcept {
-  std::vector<BattleCommand> valid_moves;
+[[nodiscard]] std::vector<game::state::transition::BattleCommand> game::StateBattle::createAttackCommands( const Battle &battle ) noexcept {
+  std::vector<game::state::transition::BattleCommand> valid_moves;
   const UnitStack *active = battle.getUnitInAction();
   if ( active == nullptr ) {
     return valid_moves;
   }
-
   const bool can_shoot =
       active->getData().is_range_ && !battle.isUnitBlocked( *active ) && !battle.hasUnitInActionMoved();
   if ( can_shoot ) {
@@ -98,7 +102,7 @@
     for ( const auto &maybe_enemy : enemy_party ) {
       if ( maybe_enemy ) {
         valid_moves.push_back(
-            BattleCommand{ .action = BattleCommand::Action::ATTACK, .destination = maybe_enemy->getCoordsInBattle() } );
+            game::state::transition::BattleCommand{ .action_ = game::state::transition::BattleCommand::Action::ATTACK, .destination_ = maybe_enemy->getCoordsInBattle() } );
       }
     }
     return valid_moves;
@@ -112,7 +116,7 @@
       if ( auto *obj = neighbor_tile->getObject(); obj != nullptr ) {
         if ( const UnitStack *target = obj->asUnit(); target != nullptr && !battle.isSameArmy( *active, *target ) ) {
           valid_moves.push_back(
-              BattleCommand{ .action = BattleCommand::Action::ATTACK, .destination = target->getCoordsInBattle() } );
+              state::transition::BattleCommand{ .action_ = state::transition::BattleCommand::Action::ATTACK, .destination_ = target->getCoordsInBattle() } );
         }
       }
     }
@@ -120,7 +124,7 @@
   return valid_moves;
 }
 
-[[nodiscard]] std::vector<BattleCommand> game::StateBattle::createWaitCommands( const Battle &battle ) noexcept {
+[[nodiscard]] std::vector<game::state::transition::BattleCommand> game::StateBattle::createWaitCommands( const Battle &battle ) noexcept {
   const UnitStack *active = battle.getUnitInAction();
   if ( active == nullptr ) {
     return {};
@@ -128,40 +132,42 @@
   if ( battle.getState() == battle::State::MOVING && battle.hasUnitInActionWaited() ) {
     return {};
   }
-  return { BattleCommand{ .action = BattleCommand::Action::WAIT, .destination = active->getCoordsInBattle() } };
+  return { game::state::transition::BattleCommand{ .action_ = game::state::transition::BattleCommand::Action::WAIT, .destination_ = active->getCoordsInBattle() } };
 }
 
-game::StateTransition game::StateBattle::handleMoveStack( const BattleCommand &ms ) noexcept {
-  battle_.move( *battle_.getUnitInAction(), ms.destination );
+game::state::transition::StateTransition game::StateBattle::handleMoveStack(
+    const state::transition::BattleCommand& ms ) noexcept {
+  battle_.move( *battle_.getUnitInAction(), ms.destination_ );
   battle_.setBattleState( battle::State::ATTACKING );
-  return game::NoTransition{};
+  return game::state::transition::NoTransition{};
 }
-game::StateTransition game::StateBattle::handleAttackStack( const BattleCommand &as, bool deterministic ) noexcept {
+game::state::transition::StateTransition game::StateBattle::handleAttackStack( const game::state::transition::BattleCommand &as, bool deterministic  ) noexcept {
   auto *attacker = battle_.getUnitInAction();
-  auto *defender = battle_.getUnitFromCoords( as.destination );
+  auto *defender = battle_.getUnitFromCoords( as.destination_ );
   if ( deterministic ) {
     battle_.deterministicAttack( *attacker, *defender );
   } else {
     battle_.attack( *attacker, *defender );
   }
   if ( battle_.getState() == battle::State::WIN_ATTACKER ) {
-    return PopState{};  // TODO actual change
+    return game::state::transition::PopState{};  // TODO actual change
   }
   if ( battle_.getState() == battle::State::WIN_DEFENDER ) {
-    return PopState{};  // TODO actual change
+    return game::state::transition::PopState{};  // TODO actual change
   }
   battle_.setBattleState( battle::State::MOVING );
   battle_.nextUnit();
-  return NoTransition{};
+  return game::state::transition::NoTransition{};
 }
-game::StateTransition game::StateBattle::handleWait() noexcept {
+
+game::state::transition::StateTransition game::StateBattle::handleWait() noexcept {
   if ( battle_.getState() == battle::State::ATTACKING ) {
     battle_.setBattleState( battle::State::MOVING );
     battle_.nextUnit();
   } else if ( battle_.getState() == battle::State::MOVING ) {
     battle_.waitUnitInAction();
   }
-  return NoTransition{};
+  return game::state::transition::NoTransition{};
 }
 
 // StateTransition GameStateBattle::handleDefend( const Defend & ) noexcept {
@@ -170,17 +176,27 @@ game::StateTransition game::StateBattle::handleWait() noexcept {
 
 /* === @PUBLIC === */
 
-game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
-                                Terrain background )
+[[nodiscard]] game::StateBattle::StateBattle( std::shared_ptr<Character> attacker, std::shared_ptr<Character> defender,
+                                              Terrain background ) noexcept
     : battle_( std::move( attacker ), std::move( defender ), background ) {
 }
-game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
+[[nodiscard]] game::StateBattle::StateBattle( Battle& battle ) noexcept : battle_( *battle.copy() ) {
 }
 
-[[nodiscard]] std::vector<UserCommand> game::StateBattle::legalCommands() const noexcept {
+[[nodiscard]] bool game::StateBattle::isCommandForThisState(
+    const state::transition::UserCommand& command ) const noexcept {
+  return std::holds_alternative<state::transition::BattleCommand>( command.command_ );
+}
+
+[[nodiscard]] bool game::StateBattle::isCommandForThisState(
+    const state::transition::SystemCommand& command ) const noexcept {
+  return std::holds_alternative<state::transition::BattleSystemCommand>( command.command_ );
+}
+
+[[nodiscard]] std::vector<game::state::transition::UserCommand> game::StateBattle::legalCommands() const noexcept {
   // @TODO add cacheingbattle_
 
-  std::vector<BattleCommand> legal_commands;
+  std::vector<state::transition::BattleCommand> legal_commands;
 
   switch ( battle_.getState() ) {
     case battle::State::MOVING:
@@ -199,52 +215,38 @@ game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
   return { legal_commands.begin(), legal_commands.end() };
 }
 
-[[nodiscard]] std::vector<UserCommand> game::StateBattle::legalCommands( const Battle &battle ) const noexcept {
-  // @TODO add cacheing
-
-  std::vector<BattleCommand> legal_commands;
-
-  switch ( battle.getState() ) {
-    case battle::State::MOVING:
-      legal_commands.append_range( createMoveCommands( battle ) );
-      legal_commands.append_range( createWaitCommands( battle ) );
-      break;
-    case battle::State::ATTACKING:
-      legal_commands.append_range( createAttackCommands( battle ) );
-      legal_commands.append_range( createWaitCommands( battle ) );
-      break;
-    default:
-      err::abort( "illegal to get legalCommands in state: "
-                  + std::string{ magic_enum::enum_name( battle_.getState() ) } );
+[[nodiscard]] bool game::StateBattle::isLegalCommand( const state::transition::UserCommand& command ) const noexcept {
+  if ( !isCommandForThisState( command ) ) {
+    return false;
   }
-
-  return { legal_commands.begin(), legal_commands.end() };
+  return battle_.isLegalCommand( std::get<state::transition::BattleCommand>( command.command_ ) );
 }
 
-[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command,
+[[nodiscard]] game::state::transition::StateTransition game::StateBattle::applyCommand( const game::state::transition::UserCommand &command,
                                                                      game::Context & ) noexcept {
   return applyCommand( command );
 }
-[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command ) noexcept {
+[[nodiscard]] game::state::transition::StateTransition game::StateBattle::applyCommand( const game::state::transition::UserCommand &command ) noexcept {
   return applyCommand( command, false );
 }
-[[nodiscard]] game::StateTransition game::StateBattle::applyCommand( const UserCommand &command,
+[[nodiscard]] game::state::transition::StateTransition game::StateBattle::applyCommand( const game::state::transition::UserCommand &command,
                                                                      bool deterministic ) noexcept {
   battle_.setPossibleMoves( this->legalCommands() );
 
+
   if ( !isLegalCommand( command ) ) {
     // TODO log what got here
-    return NoTransition{};
+    return game::state::transition::NoTransition{};
   }
-  auto battle_command = std::get<BattleCommand>( command );
+  auto battle_command = std::get<state::transition::BattleCommand>( command.command_ );
   // std::cout << battle_command.destination << '\n';
 
-  game::StateTransition transition = None{};
+  state::transition::StateTransition transition = game::state::transition::None{};
 
-  switch ( battle_command.action ) {
-    case BattleCommand::Action::WAIT: transition = handleWait(); break;
-    case BattleCommand::Action::MOVE: transition = handleMoveStack( battle_command ); break;
-    case BattleCommand::Action::ATTACK: transition = handleAttackStack( battle_command, deterministic ); break;
+  switch ( battle_command.action_ ) {
+    case state::transition::BattleCommand::Action::WAIT: transition = handleWait(); break;
+    case state::transition::BattleCommand::Action::MOVE: transition = handleMoveStack( battle_command ); break;
+    case state::transition::BattleCommand::Action::ATTACK: transition = handleAttackStack( battle_command, deterministic ); break;
     default: assert( false && "GameStateBattle::applyCommand -> unexpected action" ); break;
   }
   // return std::visit( Overload{ [&]( const MoveStack &ms ) -> StateTransition { return handleMoveStack( ms ); },
@@ -253,31 +255,26 @@ game::StateBattle::StateBattle( Battle &battle ) : battle_( *battle.copy() ) {
   //                              [&]( const Defend &d ) -> StateTransition { return handleDefend( d ); } },
   //                    std::get<BattleCommand>( command ) );
   if ( !battle_.isFinished() ) {
-    battle_.setPossibleMoves( this->legalCommands() );
+    battle_.setPossibleMoves( legalCommands() );
   }
   return transition;
 }
 
-[[nodiscard]] bool game::StateBattle::isLegalCommand( const UserCommand &command ) const noexcept {
-  if ( !isCommandForThisState( command ) ) {
-    return false;
-  }
-  return battle_.isLegalCommand( std::get<BattleCommand>( command ) );
-}
 
-void game::StateBattle::applySystemCommand( const SystemCommand &, game::Context & ) noexcept {
+void game::StateBattle::applySystemCommand( const state::transition::SystemCommand& /*unused*/,
+                                            Context& /*unused*/ ) noexcept {
   err::raise<NotImplementedException>();
 }
 
-void game::StateBattle::accept( IRVisitor &v ) const noexcept {
-  v.visit( *this );
-}
-
-Battle *game::StateBattle::getBattle() noexcept {
+Battle* game::StateBattle::getBattle() noexcept {
   return &battle_;
 }
 
-const Battle &game::StateBattle::viewBattle() const noexcept {
+void game::StateBattle::accept( IRVisitor& visitor ) const noexcept {
+  visitor.visit( *this );
+}
+
+const Battle& game::StateBattle::viewBattle() const noexcept {
   return battle_;
 }
 

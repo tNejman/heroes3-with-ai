@@ -47,6 +47,11 @@ BraceWrapping:
   SplitEmptyRecord: true
   SplitEmptyNamespace: true
 BreakBeforeBinaryOperators: NonAssignment
+BreakBinaryOperations:
+  Default: Never
+  PerOperator:
+    - Operators: ["|"]
+      Style: OnePerLine
 BreakBeforeConceptDeclarations: true
 BreakBeforeBraces: Custom
 BreakBeforeInheritanceComma: false
@@ -63,8 +68,8 @@ CompactNamespaces: false
 ConstructorInitializerIndentWidth: 4
 ContinuationIndentWidth: 4
 Cpp11BracedListStyle: true
-DeriveLineEnding: true
-DerivePointerAlignment: true
+LineEnding: LF
+DerivePointerAlignment: false
 DisableFormat: false
 EmptyLineAfterAccessModifier: Never
 EmptyLineBeforeAccessModifier: LogicalBlock
@@ -82,22 +87,26 @@ IfMacros:
   - KJ_IF_MAYBE
 IncludeBlocks: Regroup
 IncludeCategories:
-  - Regex: '^<ext/.*\.h>'
-    Priority: 2
-    SortPriority: 0
-    CaseSensitive: false
-  - Regex: '^<.*\.h>'
+  # C++ standard library
+  - Regex: "^<[a-z_]+>$"
     Priority: 1
-    SortPriority: 0
-    CaseSensitive: false
-  - Regex: "^<.*"
-    Priority: 2
-    SortPriority: 0
-    CaseSensitive: false
-  - Regex: ".*"
+    CaseSensitive: true
+  # project modules (quoted or angle-bracket)
+  - Regex: '^["<]engine/model/'
     Priority: 3
-    SortPriority: 0
-    CaseSensitive: false
+  - Regex: '^["<]engine/platform/'
+    Priority: 4
+  - Regex: '^["<]aux/'
+    Priority: 5
+  - Regex: '^["<]core/'
+    Priority: 6
+    # system / third-party headers (SFML, magic_enum, gtest, C headers)
+    # btw has to be in that order so regex catches specializes "<" first
+  - Regex: "^<"
+    Priority: 2
+  # everything else
+  - Regex: ".*"
+    Priority: 7
 IncludeIsMainRegex: "([-_](test|unittest))?$"
 IncludeIsMainSourceRegex: ""
 IndentAccessModifiers: false
@@ -169,7 +178,7 @@ ReferenceAlignment: Pointer
 ReflowComments: true
 RemoveBracesLLVM: false
 SeparateDefinitionBlocks: Leave
-ShortNamespaceLines: 1
+ShortNamespaceLines: 0
 SortIncludes: CaseSensitive
 SortJavaStaticImport: Before
 SortUsingDeclarations: true
@@ -206,7 +215,7 @@ SpacesInParentheses: True
 SpacesInSquareBrackets: false
 SpaceBeforeSquareBrackets: false
 BitFieldColonSpacing: Both
-Standard: Auto
+Standard: Latest
 StatementAttributeLikeMacros:
   - Q_EMIT
 StatementMacros:

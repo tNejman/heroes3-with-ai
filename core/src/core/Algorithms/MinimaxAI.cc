@@ -14,10 +14,12 @@
 #include <variant>
 #include <vector>
 
+#include <sys/types.h>
+
 #include "core/Battle/Battle.h"
 #include "core/Character/Character.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Unit/UnitStack.h"
 #include "engine/model/IGame/Coords.h"
 
