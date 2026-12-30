@@ -162,8 +162,8 @@ int main() {
                                                           .setTimeLimit( std::chrono::milliseconds( 10000 ) )
                                                           .setMovedByAttacker( false )
                                                           .setThreadCount( static_cast<std::size_t>( 10 ) )
-                                                          .setConstAttackPriority( 0.7 )
-                                                          .setCpConstant( std::numbers::sqrt2 / 3 )
+                                                          .setConstAttackPriority( 0.4 )
+                                                          .setCpConstant( std::numbers::sqrt2 / 2 )
                                                           .build<std::shared_ptr>();
 
   int window_scale_mult = 3;

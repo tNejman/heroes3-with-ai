@@ -72,6 +72,7 @@ double ParallelTreeMCTSAlgorithm::ParallelMCTSNode::uctValueUnlocked( int parent
 
 ParallelTreeMCTSAlgorithm::ParallelMCTSNode*
 ParallelTreeMCTSAlgorithm::ParallelMCTSNode::selectBestChildAndApplyVirtualLossUnlocked( double cp_constant ) noexcept {
+  // SelectAndExpand has locked the mutex of this
   assert( !children_.empty() );
   const int parent_effective_visits = visits_ + virtual_visits_;
 
@@ -86,15 +87,12 @@ ParallelTreeMCTSAlgorithm::ParallelMCTSNode::selectBestChildAndApplyVirtualLossU
       best_child = child;
       best_uct = uct;
       if ( uct == INF_SCORE ) {
-        // Dziecko nieodwiedzone (rzeczywiste i wirtualne wizyty == 0): nakładamy virtual loss od razu.
         child->virtual_visits_ += VIRTUAL_LOSS_VISITS;
         return best_child;
       }
     }
   }
 
-  // W czasie trzymania mutex_ rodzica żaden inny wątek nie wybiera dziecka z tego samego węzła,
-  // a backPropagate() nigdy nie blokuje rodzica mając zablokowane dziecko — brak ryzyka zakleszczenia.
   std::scoped_lock best_lock( best_child->mutex_ );
   best_child->virtual_visits_ += VIRTUAL_LOSS_VISITS;
   return best_child;
@@ -104,7 +102,7 @@ void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::setMovesUnlocked( std::vector<
                                                                     bool moved_by_attacker ) {
   children_.reserve( children_.size() + moves.size() );
   for ( auto& move : moves ) {
-    children_.emplace_back( std::make_unique<ParallelMCTSNode>( this, std::move( move ), moved_by_attacker ) );
+    children_.emplace_back( std::make_unique<ParallelMCTSNode>( this, move, moved_by_attacker ) );
   }
 }
 
@@ -134,7 +132,6 @@ ParallelTreeMCTSAlgorithm::ParallelMCTSNode& ParallelTreeMCTSAlgorithm::Parallel
 
 std::pair<ParallelTreeMCTSAlgorithm::ParallelMCTSNode*, bool>
 ParallelTreeMCTSAlgorithm::ParallelMCTSNode::selectAndExpand( game::StateBattle& sim_state, double cp_constant ) {
-  // Wejście do korzenia z virtual loss (utrzymuje poprawny licznik parent_effective_visits).
   {
     std::scoped_lock root_lock( mutex_ );
     virtual_visits_ += VIRTUAL_LOSS_VISITS;
@@ -151,7 +148,6 @@ ParallelTreeMCTSAlgorithm::ParallelMCTSNode::selectAndExpand( game::StateBattle&
       std::scoped_lock lock( current->mutex_ );
 
       if ( !current->children_.empty() ) {
-        // Węzeł został już rozwinięty (np. przez inny wątek w międzyczasie) — kontynuujemy selekcję.
         next_child = current->selectBestChildAndApplyVirtualLossUnlocked( cp_constant );
         move_to_apply = next_child->move_;
       } else if ( current->is_terminal_ || sim_state.viewBattle().isFinished() ) {
@@ -159,7 +155,6 @@ ParallelTreeMCTSAlgorithm::ParallelMCTSNode::selectAndExpand( game::StateBattle&
         should_stop = true;
         is_terminal = true;
       } else if ( current->visits_ == 0 ) {
-        // Ekspansja zależy wyłącznie od rzeczywistej liczby wizyt (visits_ > 0), nie od virtual_visits_.
         should_stop = true;
         is_terminal = false;
       } else {
@@ -181,7 +176,7 @@ ParallelTreeMCTSAlgorithm::ParallelMCTSNode::selectAndExpand( game::StateBattle&
           is_terminal = false;
         }
       }
-    }  // Zwolnienie spinlocka PRZED wywołaniem sim_state.applyCommand().
+    }
 
     if ( next_child != nullptr ) {
       const auto transition = sim_state.applyCommand( move_to_apply, true );
@@ -211,8 +206,8 @@ void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::backPropagate( double value ) 
       std::scoped_lock lock( current->mutex_ );
       assert( current->virtual_visits_ >= VIRTUAL_LOSS_VISITS );
       current->virtual_visits_ -= VIRTUAL_LOSS_VISITS;
-      current->score_ += current->moved_by_attacker_ ? value : ( 1.0 - value );
       ++current->visits_;
+      current->score_ += current->moved_by_attacker_ ? value : ( 1.0 - value );
       parent = current->parent_;
     }
     current = parent;
@@ -370,8 +365,6 @@ void ParallelTreeMCTSAlgorithm::runWorker( ParallelMCTSNode& root, Battle& base_
                                            double initial_attacker_strength, double initial_defender_strength ) {
   constexpr static std::size_t ITER_COUNT_TO_CHECK_TIME = 31;
 
-  // Każdy wątek tworzy własną, niezależną kopię bitwy.
-  // Krótka blokada chroni jednorazowy odczyt base_battle.copy() (metoda Battle::copy() nie jest const).
   std::shared_ptr<Battle> thread_base_battle;
   {
     std::scoped_lock copy_guard( copy_lock );
@@ -379,19 +372,13 @@ void ParallelTreeMCTSAlgorithm::runWorker( ParallelMCTSNode& root, Battle& base_
   }
   game::StateBattle sim_state( *thread_base_battle );
 
-  bool first_iter = true;
   std::size_t iter = 0;
   while ( ( ( ITER_COUNT_TO_CHECK_TIME & iter++ ) != 0 ) || std::chrono::steady_clock::now() < deadline ) {
-    if ( first_iter ) {
-      first_iter = false;
-    } else {
-      sim_state.setBattle( *thread_base_battle );
-    }
+    sim_state.setBattle( *thread_base_battle );
 
     auto [leaf_node, is_terminal] = root.selectAndExpand( sim_state, cp_constant_ );
 
     // Faza symulacji (rollout) oraz ewaluacji wykonywana jest całkowicie poza blokadami drzewa.
-    // Wywołanie rollout() jest wirtualne — klasy pochodne mogą ją nadpisać (musi być thread-safe).
     const double value = is_terminal ? evaluateBattleState( sim_state.viewBattle(), initial_attacker_strength,
                                                             initial_defender_strength )
                                      : rollout( sim_state, initial_attacker_strength, initial_defender_strength );
@@ -446,10 +433,8 @@ UserCommand ParallelTreeMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
         } );
       }
     }
-
-    // Wątek wywołujący również wykonuje pracę — łączna liczba wątków wynosi dokładnie thread_count_.
     runWorker( root, *base_battle, copy_lock, deadline, initial_attacker_strength, initial_defender_strength );
-  }  // Wszystkie wątki std::jthread są tutaj dołączone (join) przed odczytem wyników z drzewa.
+  }
 
   ParallelMCTSNode& best_child = root.getBestChild();
   root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child, thread_count_, cp_constant_ );
