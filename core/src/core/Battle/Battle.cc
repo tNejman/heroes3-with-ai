@@ -1,7 +1,5 @@
 #include "core/Battle/Battle.h"
 
-#include <math.h>
-
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
@@ -14,6 +12,8 @@
 #include <utility>
 #include <variant>
 #include <vector>
+
+#include <math.h>
 
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/Visitor.h>
@@ -102,7 +102,8 @@ void Battle::nextRound() {
 
 [[nodiscard]] bool Battle::isMoveLegal(
     const game::state::transition::BattleCommand& command_in_question ) const noexcept {
-  if ( state_ != battle::State::MOVING || command_in_question.action_ != game::state::transition::BattleCommand::Action::MOVE ) {
+  if ( state_ != battle::State::MOVING
+       || command_in_question.action_ != game::state::transition::BattleCommand::Action::MOVE ) {
     return false;
   }
   return std::ranges::any_of( possible_moves_, [&]( const game::state::transition::UserCommand& available_command ) {
@@ -243,7 +244,7 @@ bool Battle::killUnit( UnitStack& unit_stack_to_kill ) {
   std::for_each(
       character->army().getParty().begin(), character->army().getParty().end(), [&]( std::optional<UnitStack>& unit ) {
         if ( unit && &*unit == &unit_stack_to_kill )  // compare addresses, must kill the
-                                                          // exactly same unit
+                                                      // exactly same unit
         {
           // Remove the unit from the round_queue_
           getBattlefield()->getTileByProxy( unit_stack_to_kill.getCoordsInBattle() )->resetObject();

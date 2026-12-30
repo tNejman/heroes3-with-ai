@@ -1,5 +1,9 @@
+#include <chrono>
+#include <cmath>
 #include <memory>
+#include <meta>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -14,13 +18,9 @@
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Window/WindowEnums.hpp>
 
-#include <chrono>
-#include <cmath>
 #include <engine/model/IGame/Coords.h>
 
-#include <meta>
 #include "engine/platform/LoadAndSaveTools/MapLoader.h"
-#include <ostream>
 #include <engine/platform/Graphics/GraphicsLib.h>
 #include <engine/platform/Graphics/Renderers/GameRenderer.h>
 #include <engine/platform/Input/InputHandler.h>

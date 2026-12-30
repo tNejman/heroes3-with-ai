@@ -39,7 +39,8 @@ class StateOverworld : public state::IState {
   [[nodiscard]] bool isLegalCommand( const state::transition::UserCommand& command ) const noexcept override;
   [[nodiscard]] state::transition::StateTransition applyCommand(
       const state::transition::UserCommand& command ) noexcept override;
-  [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command, bool deterministic ) noexcept override;
+  [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,
+                                                                 bool deterministic ) noexcept override;
 
   [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,
                                                                  Context& context ) noexcept override;

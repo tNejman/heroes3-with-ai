@@ -1,7 +1,5 @@
 #include "core/Algorithms/MCTSAlgorithm.h"
 
-#include <sys/types.h>
-
 #include <algorithm>
 #include <cassert>
 #include <chrono>
@@ -13,11 +11,14 @@
 #include <variant>
 #include <vector>
 
-#include "aux/Err.hpp"
+#include <sys/types.h>
+
+#include <aux/Err.hpp>
+
 #include "core/Algorithms/RandomGenerator.hpp"
 #include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Unit/UnitStack.h"
 constexpr inline double INF_SCORE = std::numeric_limits<double>::infinity();
 constexpr inline double CP_CONSTANT = std::numbers::sqrt2;

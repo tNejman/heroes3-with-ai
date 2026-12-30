@@ -54,7 +54,8 @@ game::StateOverworld::StateOverworld( CtorKey, WorldMap&& world_map ) noexcept :
   err::raise<NotImplementedException>();
 }
 
-game::state::transition::StateTransition game::StateOverworld::applyCommand( const state::transition::UserCommand& command, bool ) noexcept {
+game::state::transition::StateTransition game::StateOverworld::applyCommand(
+    const state::transition::UserCommand& command, bool ) noexcept {
   return applyCommand( command );
 }
 game::state::transition::StateTransition game::StateOverworld::applyCommand(
@@ -86,15 +87,17 @@ void game::StateOverworld::applySystemCommand( const state::transition::SystemCo
     return;
   }
   // game command is to apply the state transition not recieve it
-  std::visit( Overload{ [&]( const state::transition::MoveMapObject& mmo ) {
-                         DISCARD_RETURN()
-                         map_.moveMapObject( mmo.from_, mmo.to_ );
-                       },
-                        [&]( const state::transition::EraseTile& et ) { map_.resetMapObject( et.desitnation_ ); },
-                        [&]( const state::transition::PlaceCharacter& pc ) {
-                          auto character = context.findCharacterById( pc.character_id_ );
-                          map_.setMapObject( pc.destination_, std::move( character ) );
-                        }, },
+  std::visit( Overload{
+                  [&]( const state::transition::MoveMapObject& mmo ) {
+                    DISCARD_RETURN()
+                    map_.moveMapObject( mmo.from_, mmo.to_ );
+                  },
+                  [&]( const state::transition::EraseTile& et ) { map_.resetMapObject( et.desitnation_ ); },
+                  [&]( const state::transition::PlaceCharacter& pc ) {
+                    auto character = context.findCharacterById( pc.character_id_ );
+                    map_.setMapObject( pc.destination_, std::move( character ) );
+                  },
+              },
               std::get<state::transition::WorldMapSystemCommand>( command.command_ ) );
 }
 

@@ -32,8 +32,8 @@ class IState {  // NOLINT(cppcoreguidelines-special-member-functions)
   [[nodiscard]] virtual transition::StateTransition applyCommand( const transition::UserCommand& command ) noexcept = 0;
   [[nodiscard]] virtual transition::StateTransition applyCommand( const transition::UserCommand& command,
                                                                   Context& context ) noexcept = 0;
-  [[nodiscard]] virtual transition::StateTransition applyCommand( const transition::UserCommand& command, bool deterministic ) noexcept = 0;
-
+  [[nodiscard]] virtual transition::StateTransition applyCommand( const transition::UserCommand& command,
+                                                                  bool deterministic ) noexcept = 0;
 
   virtual void applySystemCommand( const transition::SystemCommand& command, Context& context ) noexcept = 0;
 

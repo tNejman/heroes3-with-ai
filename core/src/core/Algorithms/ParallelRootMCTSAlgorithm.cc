@@ -9,7 +9,7 @@
 
 #include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 
 namespace {
 struct ChildStats {

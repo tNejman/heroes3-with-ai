@@ -23,8 +23,9 @@ class StateBattle : public state::IState {
   [[nodiscard]] static std::vector<state::transition::BattleCommand> createAttackCommands( const Battle& ) noexcept;
   [[nodiscard]] static std::vector<state::transition::BattleCommand> createWaitCommands( const Battle& ) noexcept;
 
-  [[nodiscard]] state::transition::StateTransition handleMoveStack( const state::transition::BattleCommand & ) noexcept;
-  [[nodiscard]] state::transition::StateTransition handleAttackStack( const state::transition::BattleCommand &, bool deterministic ) noexcept;
+  [[nodiscard]] state::transition::StateTransition handleMoveStack( const state::transition::BattleCommand& ) noexcept;
+  [[nodiscard]] state::transition::StateTransition handleAttackStack( const state::transition::BattleCommand&,
+                                                                      bool deterministic ) noexcept;
   [[nodiscard]] state::transition::StateTransition handleWait() noexcept;
   // StateTransition handleDefend( const Defend & ) noexcept;
 
@@ -46,7 +47,8 @@ class StateBattle : public state::IState {
   [[nodiscard]] bool isLegalCommand( const state::transition::UserCommand& command ) const noexcept override;
   [[nodiscard]] state::transition::StateTransition applyCommand(
       const state::transition::UserCommand& command ) noexcept override;
-  [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand &command, bool deterministic ) noexcept override;
+  [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,
+                                                                 bool deterministic ) noexcept override;
   [[nodiscard]] state::transition::StateTransition applyCommand( const state::transition::UserCommand& command,
                                                                  Context& context ) noexcept override;
 
@@ -57,7 +59,7 @@ class StateBattle : public state::IState {
   void accept( IRVisitor& visitor ) const noexcept override;
 
   [[nodiscard]] const Battle& viewBattle() const noexcept;
-  void setBattle( Battle &battle ) noexcept;
+  void setBattle( Battle& battle ) noexcept;
   StateBattle copy();
 };
 

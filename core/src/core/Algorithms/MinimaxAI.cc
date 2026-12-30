@@ -7,21 +7,22 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
-#include <magic_enum/magic_enum.hpp>
 #include <memory>
 #include <optional>
 #include <utility>
 #include <variant>
 #include <vector>
 
+#include <magic_enum/magic_enum.hpp>
 #include <sys/types.h>
+
+#include <engine/model/IGame/Coords.h>
 
 #include "core/Battle/Battle.h"
 #include "core/Character/Character.h"
 #include "core/Game/StateBattle.h"
 #include "core/Game/UserCommand.hpp"
 #include "core/Unit/UnitStack.h"
-#include "engine/model/IGame/Coords.h"
 
 namespace {
 
@@ -73,11 +74,11 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
   return evaluateBattle( battle, init_att_strength, init_def_strength, remaining_depth );
 }
 
-[[nodiscard]] int commandPriority( BattleCommand::Action action ) noexcept {
+[[nodiscard]] int commandPriority( game::state::transition::BattleCommand::Action action ) noexcept {
   switch ( action ) {
-    case BattleCommand::Action::ATTACK: return 0;
-    case BattleCommand::Action::MOVE: return 1;
-    case BattleCommand::Action::WAIT: return 2;
+    case game::state::transition::BattleCommand::Action::ATTACK: return 0;
+    case game::state::transition::BattleCommand::Action::MOVE: return 1;
+    case game::state::transition::BattleCommand::Action::WAIT: return 2;
     default: return 3;
   }
 }
@@ -95,7 +96,7 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
   return ( min_dist < INF_SCORE ) ? min_dist : 0.0;
 }
 
-[[nodiscard]] std::vector<UserCommand> prepareOrderedMoves( game::StateBattle& state ) {
+[[nodiscard]] std::vector<game::state::transition::UserCommand> prepareOrderedMoves( game::StateBattle& state ) {
   Battle* battle = state.getBattle();
   const UnitStack* active = battle->getUnitInAction();
   if ( active == nullptr ) {
@@ -114,7 +115,7 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
   const bool can_shoot = is_ranged && !battle->isUnitBlocked( *active ) && !battle->hasUnitInActionMoved();
 
   struct OrderedMove {
-    UserCommand command_;
+    game::state::transition::UserCommand command_;
     int priority_;
     double sort_key_;
   };
@@ -123,7 +124,7 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
   ordered.reserve( raw_moves.size() );
 
   for ( auto& cmd : raw_moves ) {
-    const auto* bc = std::get_if<BattleCommand>( &cmd );
+    const auto* bc = std::get_if<game::state::transition::BattleCommand>( &cmd );
     if ( bc == nullptr ) {
       continue;
     }
@@ -131,11 +132,11 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
     const int priority = commandPriority( bc->action );
     double sort_key = 0.0;
 
-    if ( bc->action == BattleCommand::Action::ATTACK ) {
+    if ( bc->action == game::state::transition::BattleCommand::Action::ATTACK ) {
       if ( UnitStack* target = battle->getUnitFromCoords( bc->destination ); target != nullptr ) {
         sort_key = -target->getEffectiveFightValue();
       }
-    } else if ( bc->action == BattleCommand::Action::MOVE ) {
+    } else if ( bc->action == game::state::transition::BattleCommand::Action::MOVE ) {
       if ( can_shoot && bc->destination == active_coords ) {
         sort_key = -INF_SCORE;
       } else {
@@ -154,7 +155,7 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
     return a.sort_key_ < b.sort_key_;
   } );
 
-  std::vector<UserCommand> result;
+  std::vector<game::state::transition::UserCommand> result;
   result.reserve( ordered.size() );
   for ( auto& item : ordered ) {
     result.push_back( item.command_ );
@@ -162,8 +163,8 @@ constexpr double INF_SCORE = std::numeric_limits<double>::infinity();
   return result;
 }
 
-void printMove( const UserCommand& cmd ) {
-  if ( const auto* bc = std::get_if<BattleCommand>( &cmd ) ) {
+void printMove( const game::state::transition::UserCommand& cmd ) {
+  if ( const auto* bc = std::get_if<state::transition::BattleCommand>( &cmd ) ) {
     std::cout << magic_enum::enum_name( bc->action ) << " (" << bc->destination.x_ << ", " << bc->destination.y_ << ')';
   } else {
     std::cout << "non-battle command";
@@ -231,8 +232,9 @@ double MinimaxAI::alphaBeta( game::StateBattle& state, unsigned int depth, doubl
 }
 
 void MinimaxAI::printSearchStats( std::chrono::steady_clock::duration elapsed, const SearchStats& stats,
-                                  bool attacker_turn, const UserCommand& best_move, double best_score,
-                                  const UserCommand* second_best_move, double second_best_score ) const {
+                                  bool attacker_turn, const game::state::transition::UserCommand& best_move,
+                                  double best_score, const game::state::transition::UserCommand* second_best_move,
+                                  double second_best_score ) const {
   const double elapsed_ms = std::chrono::duration<double, std::milli>( elapsed ).count();
   const double nodes_per_sec =
       ( elapsed_ms > 0.0 ) ? ( ( static_cast<double>( stats.nodes_visited_ ) * 1000.0 ) / elapsed_ms ) : 0.0;
@@ -259,17 +261,17 @@ void MinimaxAI::printSearchStats( std::chrono::steady_clock::duration elapsed, c
   std::cout.precision( old_prec );
 }
 
-UserCommand MinimaxAI::getBestMove( game::StateBattle& state_battle ) {
+game::state::transition::UserCommand MinimaxAI::getBestMove( game::StateBattle& state_battle ) {
   const auto start_time = std::chrono::steady_clock::now();
   if ( state_battle.viewBattle().isFinished() ) {
-    return UserCommand{ None{} };
+    return game::state::transition::UserCommand{ None{} };
   }
 
   std::shared_ptr<Battle> base_battle = state_battle.getBattle()->copy();
   game::StateBattle root_state( *base_battle );
   auto ordered_moves = prepareOrderedMoves( root_state );
   if ( ordered_moves.empty() ) {
-    return UserCommand{ None{} };
+    return game::state::transition::UserCommand{ None{} };
   }
   if ( ordered_moves.size() == 1 || depth_ == 0 ) {
     return ordered_moves.front();
@@ -322,8 +324,9 @@ UserCommand MinimaxAI::getBestMove( game::StateBattle& state_battle ) {
     }
   }
 
-  const UserCommand& best_move = ordered_moves[*best_index];
-  const UserCommand* second_move = second_best_index.has_value() ? &ordered_moves[*second_best_index] : nullptr;
+  const game::state::transition::UserCommand& best_move = ordered_moves[*best_index];
+  const game::state::transition::UserCommand* second_move =
+      second_best_index.has_value() ? &ordered_moves[*second_best_index] : nullptr;
   printSearchStats( std::chrono::steady_clock::now() - start_time, stats, root_maximizing, best_move, best_score,
                     second_move, second_best_score );
   return best_move;

@@ -38,7 +38,7 @@ enum class State : char {
 };
 enum class StrikeResult : char { TARGET_SURVIVED, TARGET_DIED, BATTLE_FINISHED };
 
-};  // namespace battle
+}  // namespace battle
 
 class Battle : public std::enable_shared_from_this<Battle> {
  private:

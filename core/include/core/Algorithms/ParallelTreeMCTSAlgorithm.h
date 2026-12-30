@@ -17,7 +17,7 @@
 
 #include "core/Algorithms/MCTSAlgorithm.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 
 class Battle;
 
@@ -72,7 +72,7 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
       }
     }
 
-    [[nodiscard]] bool try_lock() noexcept {
+    [[nodiscard]] bool tryLock() noexcept {
       return !flag_.test( std::memory_order_relaxed ) && !flag_.test_and_set( std::memory_order_acquire );
     }
 
@@ -81,15 +81,12 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
     }
   };
 
-  // Węzeł współdzielonego drzewa MCTS zabezpieczony lokalnym spinlockiem.
-  // Dzieci przechowywane są przez std::unique_ptr, co gwarantuje stabilność wskaźników
-  // (parent_ oraz węzłów trzymanych przez inne wątki) przez cały czas trwania wyszukiwania.
   class ParallelMCTSNode {
    private:
     mutable Spinlock mutex_;
     ParallelMCTSNode* const parent_ = nullptr;
     const bool moved_by_attacker_ = true;
-    const UserCommand move_;
+    const game::state::transition::UserCommand move_;
 
     bool is_terminal_ = false;
     int visits_ = 0;          // Rzeczywiste, zakończone symulacje.
@@ -106,10 +103,11 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
     [[nodiscard]] ParallelMCTSNode* selectBestChildAndApplyVirtualLossUnlocked( double cp_constant ) noexcept;
 
     // Wymaga założonego mutex_ na bieżącym węźle.
-    void setMovesUnlocked( std::vector<UserCommand>&& moves, bool moved_by_attacker );
+    void setMovesUnlocked( std::vector<game::state::transition::UserCommand>&& moves, bool moved_by_attacker );
 
    public:
-    ParallelMCTSNode( ParallelMCTSNode* parent, UserCommand move, bool moved_by_attacker ) noexcept;
+    ParallelMCTSNode( ParallelMCTSNode* parent, game::state::transition::UserCommand move,
+                      bool moved_by_attacker ) noexcept;
     ParallelMCTSNode( const ParallelMCTSNode& ) = delete;
     ParallelMCTSNode& operator=( const ParallelMCTSNode& ) = delete;
     ParallelMCTSNode( ParallelMCTSNode&& ) = delete;
@@ -117,7 +115,7 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
     ~ParallelMCTSNode() = default;
 
     [[nodiscard]] const std::vector<std::unique_ptr<ParallelMCTSNode>>& getChildren() const noexcept;
-    [[nodiscard]] UserCommand getMove() const noexcept;
+    [[nodiscard]] game::state::transition::UserCommand getMove() const noexcept;
     [[nodiscard]] int getVisits() const noexcept;
     [[nodiscard]] int getVirtualVisits() const noexcept;
     [[nodiscard]] double getScore() const noexcept;
@@ -125,7 +123,7 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
     // Wywoływać po zakończeniu pracy wszystkich wątków (wybór dziecka o najwyższej średniej).
     [[nodiscard]] ParallelMCTSNode& getBestChild() noexcept;
 
-    void setMoves( std::vector<UserCommand>&& moves, bool moved_by_attacker );
+    void setMoves( std::vector<game::state::transition::UserCommand>&& moves, bool moved_by_attacker );
 
     // Złączone fazy Selection i Expansion z lokalnym blokowaniem węzłów oraz nakładaniem virtual loss.
     // Zwraca parę {węzeł_docelowy, czy_stan_terminalny}. Każdy węzeł na ścieżce od korzenia
@@ -161,7 +159,7 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
   ParallelTreeMCTSAlgorithm& operator=( const ParallelTreeMCTSAlgorithm& ) = delete;
   ParallelTreeMCTSAlgorithm& operator=( ParallelTreeMCTSAlgorithm&& ) = delete;
 
-  [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
+  [[nodiscard]] game::state::transition::UserCommand getBestMove( game::StateBattle& state_battle ) override;
   [[nodiscard]] std::size_t getThreadCount() const noexcept;
   [[nodiscard]] double getCpConstant() const noexcept;
 };

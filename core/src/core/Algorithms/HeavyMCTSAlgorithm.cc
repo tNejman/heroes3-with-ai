@@ -14,24 +14,25 @@
 #include "core/Battle/Tile.h"
 #include "core/Character/Army.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 #include "core/Unit/UnitStack.h"
 
 namespace {
 
 constexpr int ROLLOUT_MAX_ITERS = 20;
 
-[[nodiscard]] bool moveLeadsToAttack( const BattleCommand& cmd, const std::shared_ptr<BattleField>& battlefield,
+[[nodiscard]] bool moveLeadsToAttack( const game::state::transition::BattleCommand& cmd,
+                                      const std::shared_ptr<BattleField>& battlefield,
                                       const character::Army::Party& enemy_party, bool active_is_ranged,
                                       bool active_is_blocked, const CoordPair& active_coords ) noexcept {
-  if ( cmd.action != BattleCommand::Action::MOVE ) {
+  if ( cmd.action_ != game::state::transition::BattleCommand::Action::MOVE ) {
     return false;
   }
   if ( active_is_ranged && !active_is_blocked ) {
-    return cmd.destination.x_ == active_coords.x_ && cmd.destination.y_ == active_coords.y_;
+    return cmd.destination_.x_ == active_coords.x_ && cmd.destination_.y_ == active_coords.y_;
   }
 
-  const auto dest_tile = battlefield->getTileByProxy( cmd.destination );
+  const auto dest_tile = battlefield->getTileByProxy( cmd.destination_ );
   if ( !dest_tile ) {
     return false;
   }
@@ -54,8 +55,8 @@ constexpr int ROLLOUT_MAX_ITERS = 20;
 }
 }  // namespace
 
-const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
-                                                         const std::vector<UserCommand>& legal_moves ) const noexcept {
+const game::state::transition::UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand(
+    const Battle& battle, const std::vector<game::state::transition::UserCommand>& legal_moves ) const noexcept {
   const auto state = battle.getState();
   if ( ( state != battle::State::MOVING && state != battle::State::ATTACKING ) || legal_moves.size() <= 1 ) {
     return randomElement( legal_moves );
@@ -82,12 +83,12 @@ const UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand( const Battle& battle,
   other_indices.reserve( legal_moves.size() );
 
   for ( std::size_t i = 0; i < legal_moves.size(); ++i ) {
-    const auto* bc = std::get_if<BattleCommand>( &legal_moves[i] );
-    const bool is_attack_choice =
-        ( bc != nullptr )
-        && ( ( state == battle::State::ATTACKING ) ? ( bc->action == BattleCommand::Action::ATTACK )
-                                                   : moveLeadsToAttack( *bc, battlefield, enemy_party, active_is_ranged,
-                                                                        active_is_blocked, active_coords ) );
+    const auto* bc = std::get_if<game::state::transition::BattleCommand>( &legal_moves[i] );
+    const bool is_attack_choice = ( bc != nullptr )
+                                  && ( ( state == battle::State::ATTACKING )
+                                           ? ( bc->action_ == game::state::transition::BattleCommand::Action::ATTACK )
+                                           : moveLeadsToAttack( *bc, battlefield, enemy_party, active_is_ranged,
+                                                                active_is_blocked, active_coords ) );
     if ( is_attack_choice ) {
       attack_indices.push_back( i );
     } else {
@@ -121,7 +122,7 @@ double HeavyMCTSAlgorithm::rollout( game::StateBattle& state_battle, double init
     if ( legal_moves.empty() ) {
       break;
     }
-    const UserCommand& chosen_cmd = pickHeavyCommand( state_battle.viewBattle(), legal_moves );
+    const game::state::transition::UserCommand& chosen_cmd = pickHeavyCommand( state_battle.viewBattle(), legal_moves );
     state_transition = state_battle.applyCommand( chosen_cmd, true );
   }
 

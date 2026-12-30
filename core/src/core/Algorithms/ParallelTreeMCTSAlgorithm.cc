@@ -8,7 +8,6 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
-#include <magic_enum/magic_enum.hpp>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -16,11 +15,13 @@
 #include <variant>
 #include <vector>
 
+#include <magic_enum/magic_enum.hpp>
+
 #include "core/Algorithms/RandomGenerator.hpp"
 #include "core/Battle/Battle.h"
 #include "core/Character/Character.h"
 #include "core/Game/StateBattle.h"
-#include "core/Game/UserCommand.h"
+#include "core/Game/UserCommand.hpp"
 
 namespace {
 constexpr inline double INF_SCORE = std::numeric_limits<double>::infinity();
@@ -28,9 +29,10 @@ constexpr inline double INF_SCORE = std::numeric_limits<double>::infinity();
 
 /* === @ParallelMCTSNode === */
 
-ParallelTreeMCTSAlgorithm::ParallelMCTSNode::ParallelMCTSNode( ParallelMCTSNode* parent, UserCommand move,
+ParallelTreeMCTSAlgorithm::ParallelMCTSNode::ParallelMCTSNode( ParallelMCTSNode* parent,
+                                                               game::state::transition::UserCommand move,
                                                                bool moved_by_attacker ) noexcept
-    : parent_( parent ), moved_by_attacker_( moved_by_attacker ), move_( std::move( move ) ) {
+    : parent_( parent ), moved_by_attacker_( moved_by_attacker ), move_( move  ) {
 }
 
 const std::vector<std::unique_ptr<ParallelTreeMCTSAlgorithm::ParallelMCTSNode>>&
@@ -38,7 +40,7 @@ ParallelTreeMCTSAlgorithm::ParallelMCTSNode::getChildren() const noexcept {
   return children_;
 }
 
-UserCommand ParallelTreeMCTSAlgorithm::ParallelMCTSNode::getMove() const noexcept {
+game::state::transition::UserCommand ParallelTreeMCTSAlgorithm::ParallelMCTSNode::getMove() const noexcept {
   return move_;
 }
 
@@ -98,15 +100,16 @@ ParallelTreeMCTSAlgorithm::ParallelMCTSNode::selectBestChildAndApplyVirtualLossU
   return best_child;
 }
 
-void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::setMovesUnlocked( std::vector<UserCommand>&& moves,
-                                                                    bool moved_by_attacker ) {
+void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::setMovesUnlocked(
+    std::vector<game::state::transition::UserCommand>&& moves, bool moved_by_attacker ) {
   children_.reserve( children_.size() + moves.size() );
   for ( auto& move : moves ) {
     children_.emplace_back( std::make_unique<ParallelMCTSNode>( this, move, moved_by_attacker ) );
   }
 }
 
-void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::setMoves( std::vector<UserCommand>&& moves, bool moved_by_attacker ) {
+void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::setMoves( std::vector<game::state::transition::UserCommand>&& moves,
+                                                            bool moved_by_attacker ) {
   std::scoped_lock lock( mutex_ );
   setMovesUnlocked( std::move( moves ), moved_by_attacker );
 }
@@ -140,7 +143,7 @@ ParallelTreeMCTSAlgorithm::ParallelMCTSNode::selectAndExpand( game::StateBattle&
   ParallelMCTSNode* current = this;
   while ( true ) {
     ParallelMCTSNode* next_child = nullptr;
-    UserCommand move_to_apply{ None{} };
+    game::state::transition::UserCommand move_to_apply{ None{} };
     bool should_stop = false;
     bool is_terminal = false;
 
@@ -289,8 +292,8 @@ void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::printSearchStats( std::chrono:
           : 0.0;
   const double approx_kib = static_cast<double>( total_nodes * sizeof( ParallelMCTSNode ) ) / 1024.0;
 
-  auto print_move = []( const UserCommand& cmd ) {
-    if ( const auto* bc = std::get_if<BattleCommand>( &cmd ) ) {
+  auto print_move = []( const game::state::transition::UserCommand& cmd ) {
+    if ( const auto* bc = std::get_if<game::state::transition::BattleCommand>( &cmd ) ) {
       std::cout << magic_enum::enum_name( bc->action ) << " (" << bc->destination.x_ << ", " << bc->destination.y_
                 << ')';
     } else {
@@ -387,13 +390,13 @@ void ParallelTreeMCTSAlgorithm::runWorker( ParallelMCTSNode& root, Battle& base_
   }
 }
 
-UserCommand ParallelTreeMCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
+game::state::transition::UserCommand ParallelTreeMCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
   const auto start_time = std::chrono::steady_clock::now();
   const auto deadline = start_time + getTimeLimit();
 
   auto legal_moves = state_battle.legalCommands();
   if ( legal_moves.empty() ) {
-    return UserCommand{ None{} };
+    return game::state::transition::UserCommand{ None{} };
   }
   if ( legal_moves.size() == 1 ) {
     return legal_moves.front();
@@ -401,20 +404,20 @@ UserCommand ParallelTreeMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
 
   if ( legal_moves.size() == 2 ) {
     // Zawsze atakujemy, jeśli jest wybór wyłącznie między atakiem a czekaniem.
-    const auto* first = std::get_if<BattleCommand>( &legal_moves[0] );
-    const auto* second = std::get_if<BattleCommand>( &legal_moves[1] );
+    const auto* first = std::get_if<game::state::transition::BattleCommand>( &legal_moves[0] );
+    const auto* second = std::get_if<game::state::transition::BattleCommand>( &legal_moves[1] );
     if ( first != nullptr && second != nullptr ) {
-      if ( first->action == BattleCommand::Action::ATTACK && second->action == BattleCommand::Action::WAIT ) {
+      if ( first->action == game::state::transition::BattleCommand::Action::ATTACK && second->action == game::state::transition::BattleCommand::Action::WAIT ) {
         return legal_moves.front();
       }
-      if ( first->action == BattleCommand::Action::WAIT && second->action == BattleCommand::Action::ATTACK ) {
+      if ( first->action == game::state::transition::BattleCommand::Action::WAIT && second->action == game::state::transition::BattleCommand::Action::ATTACK ) {
         return legal_moves.back();
       }
     }
   }
 
   const bool root_attacker = isAttackerTurnState( state_battle.viewBattle() );
-  ParallelMCTSNode root{ nullptr, UserCommand{ None{} }, root_attacker };
+  ParallelMCTSNode root{ nullptr, game::state::transition::UserCommand{ None{} }, root_attacker };
   root.setMoves( std::move( legal_moves ), root_attacker );
 
   std::shared_ptr<Battle> base_battle = state_battle.getBattle()->copy();

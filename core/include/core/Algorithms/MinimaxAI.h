@@ -35,8 +35,8 @@ class MinimaxAI : public IAlgorithm {
   [[nodiscard]] static double alphaBeta( game::StateBattle& state, unsigned int depth, double alpha, double beta,
                                          double init_att_strength, double init_def_strength, SearchStats& stats );
   void printSearchStats( std::chrono::steady_clock::duration elapsed, const SearchStats& stats, bool attacker_turn,
-                         const UserCommand& best_move, double best_score, const UserCommand* second_best_move,
-                         double second_best_score ) const;
+                         const game::state::transition::UserCommand& best_move, double best_score,
+                         const game::state::transition::UserCommand* second_best_move, double second_best_score ) const;
 
  public:
   // MinimaxAI() = default;
