@@ -130,38 +130,56 @@ int main() {
   preMain();
 
   Game game{ producePresetPlayers(), MapLoader{}.load( WORLD_MAP_INPUT_PATH ) };
-  std::shared_ptr<IAlgorithm> minimax =
-      Builder<MinimaxAI>{}.setDepth( static_cast<uint16_t>( 5 ) ).build<std::shared_ptr>();
+  constexpr uint16_t minimax_depth = 5;
+  constexpr std::chrono::milliseconds time_limit{ 10000 };
+  constexpr bool moved_by_attacker = true;
+  constexpr std::size_t max_rollout_size = 20;
+  constexpr std::size_t thread_count = 10;
+  constexpr double cp_constant = std::numbers::sqrt2;
+
+  constexpr double heavy_attack_priority = 0.6;
+  constexpr double root_heavy_attack_priority = 0.7;
+  constexpr double tree_heavy_attack_priority = 0.4;
+
+  std::shared_ptr<IAlgorithm> minimax = Builder<MinimaxAI>{}.setDepth( minimax_depth ).build<std::shared_ptr>();
+
   std::shared_ptr<IAlgorithm> mcts_heavy = Builder<HeavyMCTSAlgorithm>{}
-                                               .setTimeLimit( std::chrono::milliseconds( 10000 ) )
-                                               .setMovedByAttacker( true )
-                                               .setConstAttackPriority( 0.6 )
+                                               .setTimeLimit( time_limit )
+                                               .setMovedByAttacker( moved_by_attacker )
+                                               .setMaxRolloutSize( max_rollout_size )
+                                               .setConstAttackPriority( heavy_attack_priority )
                                                .build<std::shared_ptr>();
 
   std::shared_ptr<IAlgorithm> mcts_multi_thread = Builder<ParallelRootMCTSAlgorithm>{}
-                                                      .setTimeLimit( std::chrono::milliseconds( 10000 ) )
-                                                      .setMovedByAttacker( true )
-                                                      .setThreadCount( static_cast<std::size_t>( 10 ) )
+                                                      .setTimeLimit( time_limit )
+                                                      .setMovedByAttacker( moved_by_attacker )
+                                                      .setMaxRolloutSize( max_rollout_size )
+                                                      .setThreadCount( thread_count )
                                                       .build<std::shared_ptr>();
 
   std::shared_ptr<IAlgorithm> mcts_multi_thread_heavy = Builder<HeavyParallelRootMCTSAlgorithm>{}
-                                                            .setTimeLimit( std::chrono::milliseconds( 5000 ) )
-                                                            .setMovedByAttacker( true )
-                                                            .setThreadCount( static_cast<std::size_t>( 10 ) )
-                                                            .setConstAttackPriority( 0.7 )
+                                                            .setTimeLimit( time_limit / 2 )
+                                                            .setMovedByAttacker( moved_by_attacker )
+                                                            .setMaxRolloutSize( max_rollout_size )
+                                                            .setThreadCount( thread_count )
+                                                            .setConstAttackPriority( root_heavy_attack_priority )
                                                             .build<std::shared_ptr>();
+
   std::shared_ptr<IAlgorithm> mcts_multi_tree = Builder<ParallelTreeMCTSAlgorithm>{}
-                                                    .setTimeLimit( std::chrono::milliseconds( 10000 ) )
-                                                    .setMovedByAttacker( false )
-                                                    .setThreadCount( static_cast<std::size_t>( 10 ) )
-                                                    .setCpConstant( std::numbers::sqrt2 )
+                                                    .setTimeLimit( time_limit )
+                                                    .setMovedByAttacker( moved_by_attacker )
+                                                    .setMaxRolloutSize( max_rollout_size )
+                                                    .setThreadCount( thread_count )
+                                                    .setCpConstant( cp_constant )
                                                     .build<std::shared_ptr>();
+
   std::shared_ptr<IAlgorithm> mcts_multi_tree_heavy = Builder<HeavyParallelTreeMCTSAlgorithm>{}
-                                                          .setTimeLimit( std::chrono::milliseconds( 10000 ) )
-                                                          .setMovedByAttacker( false )
-                                                          .setThreadCount( static_cast<std::size_t>( 10 ) )
-                                                          .setConstAttackPriority( 0.4 )
-                                                          .setCpConstant( std::numbers::sqrt2 / 2 )
+                                                          .setTimeLimit( time_limit )
+                                                          .setMovedByAttacker( moved_by_attacker )
+                                                          .setMaxRolloutSize( max_rollout_size )
+                                                          .setThreadCount( thread_count )
+                                                          .setConstAttackPriority( tree_heavy_attack_priority )
+                                                          .setCpConstant( cp_constant / 2.0 )
                                                           .build<std::shared_ptr>();
 
   int window_scale_mult = 3;

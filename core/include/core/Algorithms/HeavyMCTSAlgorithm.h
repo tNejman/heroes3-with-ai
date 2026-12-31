@@ -10,7 +10,8 @@ class HeavyMCTSAlgorithm : public virtual MCTSAlgorithm {
 
  public:
   HeavyMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
-                      double const_attack_priority ) noexcept;
+                      std::size_t max_rollout_size = MCTSAlgorithm::DEFAULT_MAX_ROLLOUT_SIZE,
+                      double const_attack_priority = 0.6 ) noexcept;
 
   HeavyMCTSAlgorithm& operator=( const HeavyMCTSAlgorithm& ) = delete;
   HeavyMCTSAlgorithm& operator=( HeavyMCTSAlgorithm&& ) = delete;

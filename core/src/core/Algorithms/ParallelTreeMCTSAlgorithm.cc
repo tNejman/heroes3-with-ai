@@ -220,8 +220,8 @@ void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::backPropagate( double value ) 
 
 void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::printSearchStats( std::chrono::steady_clock::duration elapsed,
                                                                     const ParallelMCTSNode& best_child,
-                                                                    std::size_t thread_count,
-                                                                    double cp_constant ) const {
+                                                                    std::size_t thread_count, double cp_constant,
+                                                                    std::size_t max_rollout_size ) const {
   const double elapsed_ms = std::chrono::duration<double, std::milli>( elapsed ).count();
   const double sims_per_sec = ( elapsed_ms > 0.0 ) ? ( ( static_cast<double>( visits_ ) * 1000.0 ) / elapsed_ms ) : 0.0;
 
@@ -315,8 +315,8 @@ void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::printSearchStats( std::chrono:
   std::cout << std::fixed << std::setprecision( 6 );
 
   std::cout << "[ParallelTreeMCTS] " << ( best_child.moved_by_attacker_ ? "atakujący" : "obrońca" )
-            << " | wątki=" << thread_count << " | Cp=" << cp_constant << " | symulacje=" << visits_
-            << " | czas=" << elapsed_ms << " ms (" << sims_per_sec << " sym/s)\n"
+            << " | wątki=" << thread_count << " | Cp=" << cp_constant << " | max_rollout=" << max_rollout_size
+            << " | symulacje=" << visits_ << " | czas=" << elapsed_ms << " ms (" << sims_per_sec << " sym/s)\n"
             << "                   węzły=" << total_nodes << " (odwiedzone=" << visited_nodes
             << ", liście=" << leaf_nodes << ", ~" << approx_kib << " KiB samych węzłów)\n"
             << "                   głębokość: maks. odwiedzona=" << max_visited_depth
@@ -349,8 +349,9 @@ void ParallelTreeMCTSAlgorithm::ParallelMCTSNode::printSearchStats( std::chrono:
 /* === @ParallelTreeMCTSAlgorithm === */
 
 ParallelTreeMCTSAlgorithm::ParallelTreeMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
-                                                      std::size_t thread_count, double cp_constant ) noexcept
-    : MCTSAlgorithm( time_limit, moved_by_attacker ),
+                                                      std::size_t max_rollout_size, std::size_t thread_count,
+                                                      double cp_constant ) noexcept
+    : MCTSAlgorithm( time_limit, moved_by_attacker, max_rollout_size ),
       thread_count_( thread_count == 0 ? std::size_t{ 1 } : thread_count ),
       cp_constant_( cp_constant ) {
   assert( std::isfinite( cp_constant_ ) && cp_constant_ >= 0.0 );
@@ -444,6 +445,7 @@ game::state::transition::UserCommand ParallelTreeMCTSAlgorithm::getBestMove( gam
   }
 
   ParallelMCTSNode& best_child = root.getBestChild();
-  root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child, thread_count_, cp_constant_ );
+  root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child, thread_count_, cp_constant_,
+                         getMaxRolloutSize() );
   return best_child.getMove();
 }

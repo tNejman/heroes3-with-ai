@@ -72,8 +72,10 @@ double evaluateBattle( const Battle& final_battle, double init_att_strength, dou
 }
 }  // namespace
 
-MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker ) noexcept
+MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
+                              std::size_t max_rollout_size ) noexcept
     : time_limit_( time_limit ),
+      max_rollout_size_( max_rollout_size == 0 ? std::size_t{ 1 } : max_rollout_size ),
       base_node_( nullptr, game::state::transition::UserCommand{ game::state::transition::None{} },
                   moved_by_attacker ) {};
 
@@ -118,6 +120,10 @@ double MCTSAlgorithm::MCTSNode::getScore() const noexcept {
   return score_;
 }
 
+std::size_t MCTSAlgorithm::getMaxRolloutSize() const noexcept {
+  return max_rollout_size_;
+}
+
 void MCTSAlgorithm::MCTSNode::mergeStats( int visits, double score ) noexcept {
   visits_ += visits;
   score_ += score;
@@ -128,8 +134,8 @@ void MCTSAlgorithm::MCTSNode::mergeChildStats( std::size_t index, int visits, do
   children_[index].mergeStats( visits, score );
 }
 
-void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::duration elapsed,
-                                                const MCTSNode& best_child ) const {
+void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::duration elapsed, const MCTSNode& best_child,
+                                                std::size_t max_rollout_size ) const {
   // AI made printout function
   const double elapsed_ms = std::chrono::duration<double, std::milli>( elapsed ).count();
   const double sims_per_sec = ( elapsed_ms > 0.0 ) ? ( ( static_cast<double>( visits_ ) * 1000.0 ) / elapsed_ms ) : 0.0;
@@ -215,8 +221,9 @@ void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::durat
   const auto old_prec = std::cout.precision();
   std::cout << std::fixed << std::setprecision( 6 );
 
-  std::cout << "[MCTS] " << ( best_child.moved_by_attacker_ ? "atakujący" : "obrońca" ) << " | symulacje=" << visits_
-            << " | czas=" << elapsed_ms << " ms (" << sims_per_sec << " sym/s)\n"
+  std::cout << "[MCTS] " << ( best_child.moved_by_attacker_ ? "atakujący" : "obrońca" )
+            << " | max_rollout=" << max_rollout_size << " | symulacje=" << visits_ << " | czas=" << elapsed_ms
+            << " ms (" << sims_per_sec << " sym/s)\n"
             << "       węzły=" << total_nodes << " (odwiedzone=" << visited_nodes << ", liście=" << leaf_nodes << ", ~"
             << approx_kib << " KiB samych węzłów)\n"
             << "       głębokość: maks. odwiedzona=" << max_visited_depth << ", maks. rozwinięta=" << max_depth
@@ -395,17 +402,10 @@ double MCTSAlgorithm::evaluateBattleState( const Battle& final_battle, double in
 
 double MCTSAlgorithm::rollout( game::StateBattle& state_battle, double initial_attack_army,
                                double initial_defender_army ) noexcept {
-  return MCTSNode::rollout( state_battle, initial_attack_army, initial_defender_army );
-}
-
-double MCTSAlgorithm::MCTSNode::rollout( game::StateBattle& state_battle, double initial_attack_army,
-                                         double initial_defender_army ) noexcept {
-  constexpr int MAX_ROLLOUT_SIZE = 20;
-
-  int iters = 0;
+  std::size_t iters = 0;
   game::state::transition::StateTransition state_transition = game::state::transition::NoTransition{};
   while ( !std::holds_alternative<game::state::transition::PopState>( state_transition.transition_ )
-          && iters++ < MAX_ROLLOUT_SIZE ) {
+          && iters++ < max_rollout_size_ ) {
     const auto legal_moves = state_battle.legalCommands();
     if ( legal_moves.empty() ) {
       break;
@@ -478,6 +478,6 @@ game::state::transition::UserCommand MCTSAlgorithm::getBestMove( game::StateBatt
   }
   state_battle.setBattle( *base_battle );
   MCTSNode& best_child = root.getBestChild();
-  root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child );
+  root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child, max_rollout_size_ );
   return best_child.getMove();
 }

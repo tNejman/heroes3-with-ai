@@ -20,8 +20,6 @@
 
 namespace {
 
-constexpr int ROLLOUT_MAX_ITERS = 20;
-
 [[nodiscard]] bool moveLeadsToAttack( const game::state::transition::BattleCommand& cmd,
                                       const std::shared_ptr<BattleField>& battlefield,
                                       const character::Army::Party& enemy_party, bool active_is_ranged,
@@ -110,16 +108,18 @@ const game::state::transition::UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand
 }
 
 HeavyMCTSAlgorithm::HeavyMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
-                                        double const_attack_priority ) noexcept
-    : MCTSAlgorithm( time_limit, moved_by_attacker ), const_attack_priority_( const_attack_priority ) {};
+                                        std::size_t max_rollout_size, double const_attack_priority ) noexcept
+    : MCTSAlgorithm( time_limit, moved_by_attacker, max_rollout_size ),
+      const_attack_priority_( const_attack_priority ) {};
 
 double HeavyMCTSAlgorithm::rollout( game::StateBattle& state_battle, double initial_attack_army,
                                     double initial_defender_army ) noexcept {
-  int iters = 0;
+  std::size_t iters = 0;
+  std::size_t max_rollout_size = getMaxRolloutSize();
   game::state::transition::StateTransition state_transition = game::state::transition::None{};
 
   while ( !std::holds_alternative<game::state::transition::PopState>( state_transition.transition_ )
-          && iters++ < ROLLOUT_MAX_ITERS ) {
+          && iters++ < max_rollout_size ) {
     const auto legal_moves = state_battle.legalCommands();
     if ( legal_moves.empty() ) {
       break;

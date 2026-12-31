@@ -48,13 +48,12 @@ class MCTSAlgorithm : public IAlgorithm {
     // for multithread
     void mergeStats( int visits, double score ) noexcept;
     void mergeChildStats( std::size_t index, int visits, double score ) noexcept;
-    void printSearchStats( std::chrono::steady_clock::duration elapsed, const MCTSNode& best_child ) const;
+    void printSearchStats( std::chrono::steady_clock::duration elapsed, const MCTSNode& best_child,
+                           std::size_t max_rollout_size ) const;
     void setMoves( const std::vector<game::state::transition::UserCommand>& moves, bool moved_by_attacker );
     void setMoves( std::vector<game::state::transition::UserCommand>&& moves, bool moved_by_attacker );
     [[nodiscard]] std::pair<MCTSAlgorithm::MCTSNode*, bool> selection( game::StateBattle& state_battle ) noexcept;
     void backPropagate( double value ) noexcept;
-    [[nodiscard]] static double rollout( game::StateBattle& state_battle, double initial_attack_army,
-                                         double initial_defender_army ) noexcept;
     [[nodiscard]] std::pair<MCTSAlgorithm::MCTSNode*, bool> nodeExpansion( game::StateBattle& state_battle );
     friend class MCTS;
     [[nodiscard]] double uctValue() const noexcept;
@@ -62,11 +61,14 @@ class MCTSAlgorithm : public IAlgorithm {
 
  private:
   std::chrono::milliseconds time_limit_{};
+  std::size_t max_rollout_size_{ DEFAULT_MAX_ROLLOUT_SIZE };
   MCTSNode base_node_;
 
  public:
+  static constexpr std::size_t DEFAULT_MAX_ROLLOUT_SIZE = 20;
   MCTSAlgorithm() = delete;
-  MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker ) noexcept;
+  MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
+                 std::size_t max_rollout_size = DEFAULT_MAX_ROLLOUT_SIZE ) noexcept;
   [[nodiscard]] game::state::transition::UserCommand getBestMove( game::StateBattle& state_battle ) override;
 
  protected:
@@ -75,6 +77,7 @@ class MCTSAlgorithm : public IAlgorithm {
   [[nodiscard]] static double evaluateBattleState( const Battle& final_battle, double init_att_strength,
                                                    double init_def_strength ) noexcept;
   [[nodiscard]] std::chrono::milliseconds getTimeLimit() const noexcept;
+  [[nodiscard]] std::size_t getMaxRolloutSize() const noexcept;
   [[nodiscard]] static bool isAttackerTurnState( const Battle& battle ) noexcept;
   [[nodiscard]] static double calculateArmyStrength( const Character& ch ) noexcept;
 };

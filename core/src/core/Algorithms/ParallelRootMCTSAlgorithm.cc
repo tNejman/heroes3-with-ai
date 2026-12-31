@@ -33,8 +33,9 @@ std::size_t ParallelRootMCTSAlgorithm::resolveThreadCount( std::size_t requested
 }
 
 ParallelRootMCTSAlgorithm::ParallelRootMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
-                                                      std::size_t thread_count ) noexcept
-    : MCTSAlgorithm( time_limit, moved_by_attacker ), thread_count_( resolveThreadCount( thread_count ) ) {
+                                                      std::size_t max_rollout_size, std::size_t thread_count ) noexcept
+    : MCTSAlgorithm( time_limit, moved_by_attacker, max_rollout_size ),
+      thread_count_( resolveThreadCount( thread_count ) ) {
 }
 
 std::size_t ParallelRootMCTSAlgorithm::getThreadCount() const noexcept {
@@ -139,6 +140,6 @@ game::state::transition::UserCommand ParallelRootMCTSAlgorithm::getBestMove( gam
 
   MCTSNode& best_child = merged_root.getBestChild();
 
-  merged_root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child );
+  merged_root.printSearchStats( std::chrono::steady_clock::now() - start_time, best_child, getMaxRolloutSize() );
   return best_child.getMove();
 }

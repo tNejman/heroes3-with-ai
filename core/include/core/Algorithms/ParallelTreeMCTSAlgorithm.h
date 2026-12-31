@@ -101,6 +101,7 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
 
    public:
     ParallelMCTSNode( ParallelMCTSNode* parent, game::state::transition::UserCommand move,
+
                       bool moved_by_attacker ) noexcept;
     ParallelMCTSNode( const ParallelMCTSNode& ) = delete;
     ParallelMCTSNode& operator=( const ParallelMCTSNode& ) = delete;
@@ -131,7 +132,7 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
 
     // Wywoływać po dołączeniu (join) wszystkich wątków roboczych.
     void printSearchStats( std::chrono::steady_clock::duration elapsed, const ParallelMCTSNode& best_child,
-                           std::size_t thread_count, double cp_constant ) const;
+                           std::size_t thread_count, double cp_constant, std::size_t max_rollout_size ) const;
   };
 
  private:
@@ -147,6 +148,7 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
  public:
   ParallelTreeMCTSAlgorithm() = delete;
   ParallelTreeMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
+                             std::size_t max_rollout_size = MCTSAlgorithm::DEFAULT_MAX_ROLLOUT_SIZE,
                              std::size_t thread_count = std::thread::hardware_concurrency(),
                              double cp_constant = std::numbers::sqrt2 ) noexcept;
 

@@ -16,6 +16,7 @@ class ParallelRootMCTSAlgorithm : public virtual MCTSAlgorithm {
  public:
   ParallelRootMCTSAlgorithm() = delete;
   ParallelRootMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,
+                             std::size_t max_rollout_size = MCTSAlgorithm::DEFAULT_MAX_ROLLOUT_SIZE,
                              std::size_t thread_count = 0 ) noexcept;
   ParallelRootMCTSAlgorithm& operator=( const ParallelRootMCTSAlgorithm& ) = delete;
   ParallelRootMCTSAlgorithm& operator=( ParallelRootMCTSAlgorithm&& ) = delete;
