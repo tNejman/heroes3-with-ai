@@ -23,7 +23,7 @@
 }
 
 void character::Stats::spendMana( int amount ) noexcept {
-  err::passCondOrAbort( amount >= mana_.current_mana_ );
+  err::passCondOrAbort( amount <= mana_.current_mana_ );
   mana_.current_mana_ -= amount;
 }
 

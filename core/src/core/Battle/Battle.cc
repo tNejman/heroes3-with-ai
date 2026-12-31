@@ -372,12 +372,7 @@ void Battle::nextUnit() {
     err::abort();
   }();
 
-  for ( const auto& unit : character_proxy.army().getParty() ) {
-    if ( unit.has_value() ) {
-      army.emplace_back( *unit );
-    }
-  }
-  return army;
+  return character_proxy.army().getPartyNonNullOnly();
 }
 
 [[nodiscard]] std::vector<std::reference_wrapper<UnitStack>> Battle::getArmy( Side side ) noexcept {
