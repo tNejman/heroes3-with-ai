@@ -30,7 +30,7 @@ class Character;
 class Building;
 
 template <typename TileInGrid>
-using WorldMapGrid = Matrix<TileInGrid, WORLD_MAP_HEIGHT, WORLD_MAP_WIDTH>;
+using WorldMapGrid = Matrix<TileInGrid, WORLD_MAP_WIDTH, WORLD_MAP_HEIGHT>;
 
 class WorldMap {
  private:
