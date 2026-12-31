@@ -12,11 +12,11 @@
 
 TEST( ShiftPairTest, constructorParametrized ) {
   //   ASSERT_NO_THROW( ShiftPair( 10, 10 ) );
-  ASSERT_NO_THROW( ShiftPair( 10U, 10U ) );
-  ASSERT_NO_THROW( ShiftPair( (int)10, (int)10 ) );
-  ASSERT_NO_THROW( ShiftPair( (short)10, (short)10 ) );
-  ASSERT_NO_THROW( ShiftPair( (long)10, (long)10 ) );
-  ASSERT_NO_THROW( ShiftPair( (long long)10, (long long)10 ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() ShiftPair( 10U, 10U ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() ShiftPair( (int)10, (int)10 ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() ShiftPair( (short)10, (short)10 ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() ShiftPair( (long)10, (long)10 ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() ShiftPair( (long long)10, (long long)10 ) );
 }
 
 TEST( ShiftPairTest, constructorCopy ) {
