@@ -210,9 +210,11 @@ def checkFileIncludesAndSuggestIncludeStyleChanges(file_paths: List[Path], banne
     ok = checkFileIncludes(file_paths, banned_includes)
     suggested_changes = suggestIncludeStyleChanges(file_paths, convertBaseIncludesToRegexPatternsAndAddRequestedChange(wrong_style_includes))
     if len(suggested_changes) != 0:
+        print_err()
         for path, diffs in suggested_changes:
-            print(path, *diffs, sep='\n')
-        user_input = input("apply suggested changes? [Y/n]")
+            print_err(path, *diffs, sep='\n')
+        print_err("apply suggested changes? [Y/n]", end='')
+        user_input = input()
         if user_input == 'y' or user_input == 'Y' or user_input == '':
             applyDiffs(suggested_changes)
         else:

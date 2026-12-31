@@ -75,7 +75,7 @@ class Character : public MapObject, public visitor::Visitable<Character, IPrinta
   [[nodiscard]] character::Type getType() const;
   [[nodiscard]] const std::string& getName() const;
 
-  [[nodiscard]] bool getIfUser() const;
+  [[nodiscard]] bool isUser() const;
 
   [[nodiscard]] const character::Stats& stats() const noexcept;
   [[nodiscard]] character::Stats& stats() noexcept;
@@ -83,6 +83,8 @@ class Character : public MapObject, public visitor::Visitable<Character, IPrinta
   [[nodiscard]] character::Inventory& inventory() noexcept;
   [[nodiscard]] const character::Army& army() const noexcept;
   [[nodiscard]] character::Army& army() noexcept;
+
+  void replaceArmy( character::Army new_army ) noexcept;
 
   // [[nodiscard]] uint32_t getEffectiveSpeed();
 

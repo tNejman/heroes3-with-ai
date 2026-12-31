@@ -15,6 +15,7 @@
 
 #include "core/Algorithms/MinimaxAI.h"
 #include "core/Battle/Battle.h"
+#include "core/Battle/BattleCharacterProxy.h"
 #include "core/Character/Character.h"
 #include "core/Exceptions/UnknownStateException.hpp"
 #include "core/Game/Context.h"
@@ -42,14 +43,29 @@ game::state::transition::StateTransition Game::handleStateIndependentCommand(
 }
 
 void Game::handleStateTransition( const game::state::transition::StateTransition& transition ) noexcept {
-  std::visit( Overload{
-                  []( const game::state::transition::NoTransition& ) {},
-                  [&]( const game::state::transition::PopState& ) {
-                    this->getStateStack().pop();
-                    removeCharactersWithNoUnits();
-                  },
-                  [&]( const game::state::transition::RequestBattle& rb ) { startBattle( rb ); },
-              },
+  std::visit( Overload{ []( const game::state::transition::NoTransition& ) {},
+                        [&]( const game::state::transition::PopState& ) {
+                          this->getStateStack().pop();
+                          removeCharactersWithNoUnits();
+                        },
+                        [&]( const game::state::transition::RequestBattle& rb ) { startBattle( rb ); },
+                        [&]( const game::state::transition::FinishBattle& fb ) {
+                          const auto update_character = [&]( const BattleCharacterProxy& proxy ) {
+                            const int character_id = proxy.getCharacter().getId();
+                            auto army = proxy.army();
+                            const int character_current_mana_post_battle = proxy.getCurrentMana();
+                            auto character = context_.findCharacterById( character_id );
+                            const int mana_spent_in_battle =
+                                character->stats().getMana().max_mana_ - character_current_mana_post_battle;
+
+                            character->replaceArmy( std::move( army ) );
+                            character->stats().spendMana( mana_spent_in_battle );
+                          };
+
+                          update_character( fb.attacker_ );
+                          update_character( fb.defender_ );
+                          handleStateTransition( game::state::transition::PopState{} );
+                        } },
               transition.transition_ );
 }
 
@@ -93,7 +109,7 @@ void Game::startBattle( const game::state::transition::RequestBattle& request ) 
   if ( defender == nullptr ) {
     err::raise<UnknownStateException>( std::format( "defender not found; id={}", request.defender_id_ ) );
   }
-  this->getStateStack().push( std::make_unique<game::StateBattle>( attacker, defender, request.terrain_ ) );
+  this->getStateStack().push( std::make_unique<game::StateBattle>( *attacker, *defender, request.terrain_ ) );
 }
 
 /* === @PUBLIC === */

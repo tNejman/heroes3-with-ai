@@ -43,6 +43,7 @@ class UnitStack : public TileObject {
   void setCoordsInBattle( CoordPair new_coords ) noexcept;
   [[nodiscard]] CoordPair getCoordsInBattle() const noexcept;
 
+  [[nodiscard]] const UnitStack* asUnit() const noexcept override;
   [[nodiscard]] UnitStack* asUnit() noexcept override;
 
   [[nodiscard]] double getEffectiveFightValue() noexcept;

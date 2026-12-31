@@ -136,7 +136,6 @@ set(PRE_COMPILE_REQUIREMENTS
 
 if(NOT DEFINED ENV{CI})
     list(APPEND PRE_COMPILE_REQUIREMENTS
-        clang_update_auto_includes
         clang_format_all
     )
 endif()
@@ -148,6 +147,11 @@ add_custom_target(t_pre_compile_requirements ALL
     VERBATIM
 
     COMMAND sh tools/run_pre_compile_tools.sh ${PRE_COMPILE_REQUIREMENTS}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    USES_TERMINAL
+    VERBATIM
+
+    COMMAND bash tools/report_nothing_to_compile.sh ${CMAKE_BINARY_DIR}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     USES_TERMINAL
     VERBATIM
@@ -229,7 +233,19 @@ foreach(module ${ENGINE_PLATFORM_MODULES})
     apply_compiler_flags(${module})
 endforeach()
 
+add_custom_target(t_compile)
 add_subdirectory(app)
 
 enable_testing()
 add_subdirectory(test)
+
+if(NOT DEFINED ENV{CI})
+    add_dependencies(t_compile ${APP_NAME} MainBackup gmock_main)
+    add_custom_target(t_post_compile_requirements
+        COMMAND sh tools/run_post_compile_tools.sh ${CMAKE_BINARY_DIR} t_compile clang_update_auto_includes cppcheck_unused_functions
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        USES_TERMINAL
+        VERBATIM
+    )
+    add_dependencies(t_post_compile_requirements t_compile)
+endif()

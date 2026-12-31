@@ -12,3 +12,11 @@ target_link_libraries(testBattlefield PRIVATE
     WorldMap
     MapObject
 )
+
+f_add_test_executable(testBattleCharacterProxy testBattleCharacterProxy.cc)
+target_link_libraries(testBattleCharacterProxy PRIVATE
+    Battle
+    Coords
+    WorldMap
+    MapObject
+)

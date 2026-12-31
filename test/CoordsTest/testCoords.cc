@@ -2,6 +2,8 @@
 
 #include "engine/model/IGame/Coords.h"
 
+#include <aux/DiscardReturn.hpp>
+
 /*
 ====== Shift Pair ======
 */
@@ -105,11 +107,11 @@ TEST( ShiftPairTest, operatorIsNotTheSame ) {
 */
 
 TEST( CoordPairTest, constructorParametrized ) {
-  ASSERT_NO_THROW( CoordPair( 10u, 10u ) );
-  ASSERT_NO_THROW( CoordPair( (int)10, (int)10 ) );
-  ASSERT_NO_THROW( CoordPair( (short)10, (short)10 ) );
-  ASSERT_NO_THROW( CoordPair( (long)10, (long)10 ) );
-  ASSERT_NO_THROW( CoordPair( (long long)10, (long long)10 ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() CoordPair( 10U, 10U ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() CoordPair( (int)10, (int)10 ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() CoordPair( (short)10, (short)10 ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() CoordPair( (long)10, (long)10 ) );
+  ASSERT_NO_THROW( DISCARD_RETURN() CoordPair( (long long)10, (long long)10 ) );
 
   // ASSERT_ANY_THROW( CoordPair( -10, -10 ) );
   // actually compiler wouldn't let this be compiled and therefore ran

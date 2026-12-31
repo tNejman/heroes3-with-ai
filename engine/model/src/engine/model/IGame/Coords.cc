@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <ostream>
+#include <utility>
 
 /*
 ========== ShiftPair ==========
@@ -65,4 +66,8 @@ double CoordPair::distanceFrom( const CoordPair& other ) const noexcept {
 }
 [[nodiscard]] size_t CoordPair::yAsId() const noexcept {
   return static_cast<size_t>( y_ );
+}
+
+[[nodiscard]] std::pair<size_t, size_t> CoordPair::asIds() const noexcept {
+  return { x_, y_ };
 }

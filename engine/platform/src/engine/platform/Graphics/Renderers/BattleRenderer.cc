@@ -28,7 +28,6 @@
 #include <aux/_NotImplementedException.hpp>
 
 #include <core/Battle/Battle.h>
-#include <core/Battle/Tile.h>  // IWYU pragma: keep
 #include <core/Game/StateBattle.h>
 #include <core/Game/UserCommand.hpp>
 #include <core/Misc/ProjectLib.h>
@@ -47,21 +46,21 @@
 }
 
 void BattleRenderer::renderBackground() noexcept {
-  Terrain background = object_.get().getBattlefield()->getBackground();
+  Terrain background = object_.get().getBattlefield().getBackground();
   sf::Sprite background_sprite = SpriteFactory::make<Terrain, game::StateBattle>( background );
   target_render_texture_.get().draw( background_sprite );
 }
 void BattleRenderer::renderCharacters() noexcept {
-  const auto attacker = object_.get().getAttacker();
-  const auto defender = object_.get().getDefender();
+  const auto& attacker = object_.get().getCharacterProxy( Battle::Side::ATTACKER ).getCharacter();
+  const auto& defender = object_.get().getCharacterProxy( Battle::Side::DEFENDER ).getCharacter();
 
   sf::Sprite attacker_sprite =
-      SpriteFactory::make<Character, game::StateBattle>( *attacker );  // @TODO fix to actual battle sprites
+      SpriteFactory::make<Character, game::StateBattle>( attacker );  // @TODO fix to actual battle sprites
   attacker_sprite.setPosition( { 0, 0 } );
   target_render_texture_.get().draw( attacker_sprite );
 
   sf::Sprite defender_sprite =
-      SpriteFactory::make<Character, game::StateBattle>( *attacker );  // @TODO fix to actual battle sprites
+      SpriteFactory::make<Character, game::StateBattle>( defender );  // @TODO fix to actual battle sprites
   const sf::FloatRect defender_bounds{ defender_sprite.getGlobalBounds() };
   const float target_width{ static_cast<float>( target_render_texture_.get().getSize().x ) };
   defender_sprite.move(
@@ -145,16 +144,11 @@ void BattleRenderer::renderObjects() noexcept {
   for ( size_t x = 0; x < MAP_WIDTH_BF; ++x ) {
     for ( int y = MAP_HEIGHT_BF - 1; y >= 0;
           --y /* has to be int so ">= 0" is ever true; also render from top down, same as in world map */ ) {
-      if ( object_.get().getBattlefield()->getGrid()[x][static_cast<size_t>( y )]->getObject() == nullptr
-           || object_.get().getBattlefield()->getGrid()[x][static_cast<size_t>( y )]->getObject()->asUnit()
-                  == nullptr ) {
+      if ( object_.get().getBattlefield().getGrid()[x][static_cast<size_t>( y )] == nullptr
+           || object_.get().getBattlefield().getGrid()[x][static_cast<size_t>( y )]->asUnit() == nullptr ) {
         continue;
       }
-      const UnitStack* unit = object_.get()
-                                  .getBattlefield()
-                                  ->getGrid()[x][static_cast<size_t>( y )]
-                                  ->getObject()
-                                  ->asUnit();  // @TODO cleanup readability
+      const UnitStack* unit = object_.get().getBattlefield().getGrid()[x][static_cast<size_t>( y )]->asUnit();
 
       sf::Sprite unit_sprite = SpriteFactory::make<UnitStack, game::StateBattle>( *unit );
       auto [tile_offset_x, tile_offset_y] = getHexagonOffset( unit->getCoordsInBattle() );
@@ -165,7 +159,7 @@ void BattleRenderer::renderObjects() noexcept {
           static_cast<float>( tile_offset_y + FEET_FROM_TOP_OFFSET - graphics::getFootHeightForUnit( *unit ) );
       unit_sprite.setPosition( sf::Vector2f{ unit_draw_x, unit_draw_y } );
 
-      if ( object_.get().getDefender()->army().containsInParty( *unit ) ) {
+      if ( object_.get().getCharacterProxy( Battle::Side::DEFENDER ).army().containsInParty( *unit ) ) {
         graphics::flipSpriteHorizontally( unit_sprite );
       }
 

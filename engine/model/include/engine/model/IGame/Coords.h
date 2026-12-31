@@ -3,6 +3,8 @@
 #include <cassert>
 #include <cstddef>
 #include <iostream>
+#include <type_traits>
+#include <utility>
 
 /**
  * @brief
@@ -28,12 +30,6 @@ struct ShiftPair {
   auto operator<=>( const ShiftPair& other ) const noexcept = default;
 };
 
-namespace {
-// these two need to be macros; assert must take in literal
-#define NEGATIVE_X_ASSERT_MSG "x_ in CoordPair must be non-negative"  // NOLINT(cppcoreguidelines-macro-usage)
-#define NEGATIVE_Y_ASSERT_MSG "y_ in CoordPair must be non-negative"  // NOLINT(cppcoreguidelines-macro-usage)
-}  // namespace
-
 /**
  * @brief
  * CoordPair represents a pair of strictly positive
@@ -49,10 +45,11 @@ struct CoordPair {
   int y_;  // NOLINT(misc-non-private-member-variables-in-classes)
 
   CoordPair() = delete;
-  constexpr CoordPair( int x, int y ) noexcept  // NOLINT(bugprone-easily-swappable-parameters)
-      : x_( x ), y_( y ) {
-    // assert( x >= 0 && NEGATIVE_X_ASSERT_MSG );
-    // assert( y >= 0 && NEGATIVE_Y_ASSERT_MSG );
+
+  template <typename T>
+  requires( std::is_integral_v<T> )
+  [[nodiscard]] constexpr CoordPair( T x, T y ) noexcept  // NOLINT(bugprone-easily-swappable-parameters)
+      : x_( static_cast<int>( x ) ), y_( static_cast<int>( y ) ) {
   }
 
   CoordPair operator+( const CoordPair& other ) const noexcept;
@@ -66,4 +63,5 @@ struct CoordPair {
   [[nodiscard]] double distanceFrom( const CoordPair& other ) const noexcept;
   [[nodiscard]] size_t xAsId() const noexcept;
   [[nodiscard]] size_t yAsId() const noexcept;
+  [[nodiscard]] std::pair<size_t, size_t> asIds() const noexcept;
 };

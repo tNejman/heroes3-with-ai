@@ -1,9 +1,13 @@
 1.DONE write script to check for unncessary semicolons, like after a namespace:
 namespace T {};
               ^
+4.DONE write scripts to normalize inscludes
+8.DONE check if there are unused functions/methods
 
 2. check if all headers have pragma
 3. normalize concept namestyle
-4. write scripts to normalize inscludes
 5. check if .cc file matches .h file method order
 6. check if 'requires' clause has parentheses
+7. check if there's a exactly one newline after includes
+9. check if simple getters are unsed inside the class rather than member
+10. change all line endings to CRLF

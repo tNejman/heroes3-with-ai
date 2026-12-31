@@ -48,7 +48,7 @@ const std::string& Character::getName() const {
   return this->name_;
 }
 
-bool Character::getIfUser() const {
+bool Character::isUser() const {
   return this->is_user_;
 }
 
@@ -74,6 +74,10 @@ bool Character::getIfUser() const {
 
 [[nodiscard]] character::Army& Character::army() noexcept {
   return army_;
+}
+
+void Character::replaceArmy( character::Army new_army ) noexcept {
+  army_ = std::move( new_army );
 }
 
 // uint32_t Character::getEffectiveSpeed() {
@@ -207,7 +211,7 @@ void Character::equipSpellBook( SpellBook spell_book ) {
       std::make_shared<Character>( this->id_, this->coords_, this->type_, this->name_, this->is_user_, this->stats_ );
   character_copy->orientation_ = this->orientation_;
   character_copy->inventory_ = this->inventory_.copy();
-  character_copy->army_ = this->army_.copy();
+  character_copy->army_ = this->army_;
   character_copy->secondary_skills_ = this->secondary_skills_;
   character_copy->spell_book_ =
       this->spell_book_.transform( []( const SpellBook& spellbook ) { return spellbook.copy(); } );

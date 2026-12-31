@@ -58,6 +58,10 @@ void UnitStack::setCoordsInBattle( CoordPair new_coords ) noexcept {
   return coords_in_battle_;
 }
 
+[[nodiscard]] const UnitStack* UnitStack::asUnit() const noexcept {
+  return this;
+}
+
 [[nodiscard]] UnitStack* UnitStack::asUnit() noexcept {
   return this;
 }

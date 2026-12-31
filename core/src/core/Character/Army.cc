@@ -61,11 +61,3 @@ UnitStack& character::Army::recruitUnitStack( const UnitStack& stack ) {
                                } )
          != party_.end();
 }
-
-[[nodiscard]] character::Army character::Army::copy() const noexcept {
-  character::Army army_copy{};
-  army_copy.party_ = this->party_;
-  army_copy.war_machines_ = this->war_machines_;
-
-  return army_copy;
-}

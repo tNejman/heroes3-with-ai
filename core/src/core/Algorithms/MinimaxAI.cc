@@ -30,7 +30,7 @@ UserCommand MinimaxAI::getBestMove( std::reference_wrapper<game::StateBattle> st
 // std::shared_ptr<Move> MinimaxAI::getBestMove(std::shared_ptr<Battle> battle){
 //   std::shared_ptr<WaitMove> move = std::make_shared<WaitMove>( battle->getUnitInAction()->getCoordsInBattle() );
 //   return doMinimax( battle, depth_, -INF_SCORE, INF_SCORE, battle->isSameArmy( *(battle->getUnitInAction()),
-//   battle->getAttackingArmy()[0] ), move ).first;
+//   battle->getArmy(Side::ATTACKER)[0] ), move ).first;
 // }
 // std::shared_ptr<Move> MinimaxAI::getBestMove( std::reference_wrapper<Battle> battle, uint32_t depth, bool
 // maximizing_player ) {
@@ -41,7 +41,7 @@ UserCommand MinimaxAI::getBestMove( std::reference_wrapper<game::StateBattle> st
 //   std::shared_ptr<WaitMove> move = std::make_shared<WaitMove>( battle.get().getUnitInAction()->getCoordsInBattle() );
 //   return doMinimax( battle, depth, -INF_SCORE, INF_SCORE,
 //                     battle.get().isSameArmy( *battle.get().getUnitInAction(),
-//                     *battle.get().getAttackingArmy().begin() ), move )
+//                     *battle.get().getArmy(Side::ATTACKER).begin() ), move )
 //       .first;
 // }
 // std::pair<std::shared_ptr<Move>, double> MinimaxAI::doMinimax( std::reference_wrapper<Battle> battle, uint32_t depth,
@@ -220,8 +220,8 @@ UserCommand MinimaxAI::getBestMove( std::reference_wrapper<game::StateBattle> st
 //   if ( battle_state->getState() == BattleState::WIN_DEFENDER ) {
 //     return -INF_SCORE;
 //   }
-//   const auto attacking_army = battle_state->getAttackingArmy();
-//   const auto defending_army = battle_state->getDefendingArmy();
+//   const auto attacking_army = battle_state->getArmy(Side::ATTACKER);
+//   const auto defending_army = battle_state->getArmy(Side::DEFENDER);
 
 //   double fight_value_diff = 0;
 //   for ( const auto& unit_stack : attacking_army ) {
@@ -258,10 +258,10 @@ UserCommand MinimaxAI::getBestMove( std::reference_wrapper<game::StateBattle> st
 // double MinimaxAI::seekEnemy( std::shared_ptr<Battle> battle, std::shared_ptr<Move> move ) {
 //   UnitStack* seeker( battle->getUnitInAction() );
 //   std::vector<std::reference_wrapper<UnitStack>> enemy_army;
-//   if ( battle->isSameArmy( *seeker->asUnit(), battle->getAttackingArmy()[0] ) ) {
-//     enemy_army = battle->getDefendingArmy();
+//   if ( battle->isSameArmy( *seeker->asUnit(), battle->getArmy(Side::ATTACKER)[0] ) ) {
+//     enemy_army = battle->getArmy(Side::DEFENDER);
 //   } else {
-//     enemy_army = battle->getAttackingArmy();
+//     enemy_army = battle->getArmy(Side::ATTACKER);
 //   }
 //   CoordPair to_be_sought = centerOfPowerOfArmy( enemy_army );
 //   CoordPair move_dest = move->destinationCoords();
