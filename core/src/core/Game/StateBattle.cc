@@ -16,6 +16,7 @@
 #include <engine/model/IGame/Coords.h>
 #include <engine/model/IGraphics/IRVisitor.h>
 
+#include <aux/CycleEnumVal.hpp>
 #include <aux/Err.hpp>
 #include <aux/_NotImplementedException.hpp>
 
@@ -73,27 +74,19 @@
 
   std::vector<state::transition::BattleCommand> valid_moves;
   const UnitStack& attacker = *battle.getUnitInAction();
-  const BattleField& battlefield = battle.getBattlefield();
+  const auto opposing_side = other( battle.getUnitSide( attacker ) );
+  const bool is_attacker_range = attacker.getData().is_range_;
+  const auto neighbours = BattleField::getCoordPairs( attacker.getCoordsInBattle() );
 
-  const auto add_if_enemy = [&]( CoordPair coords ) {
-    const TileObject* object = battlefield.getObjectOnGrid( coords );
-    const UnitStack* target = object != nullptr ? object->asUnit() : nullptr;
-    if ( target != nullptr && !battle.isSameArmy( attacker, *target ) ) {
+  for ( const UnitStack& unit : battle.getArmy( opposing_side ) ) {
+    const CoordPair coords = unit.getCoordsInBattle();
+
+    if ( is_attacker_range || std::ranges::contains( neighbours, coords ) ) {
       valid_moves.push_back( game::state::transition::BattleCommand{
-          .action_ = state::transition::BattleCommand::Action::ATTACK, .destination_ = coords } );
-    }
-  };
-
-  if ( !attacker.getData().is_range_ ) {
-    std::ranges::for_each( BattleField::getCoordPairs( attacker.getCoordsInBattle() ), add_if_enemy );
-    return valid_moves;
-  }
-
-  for ( size_t x = 0; x < MAP_WIDTH_BF; ++x ) {
-    for ( size_t y = 0; y < MAP_HEIGHT_BF; ++y ) {
-      add_if_enemy( CoordPair{ x, y } );
+          .action_ = state::transition::BattleCommand::Action::ATTACK, .destination_ = unit.getCoordsInBattle() } );
     }
   }
+
   return valid_moves;
 }
 

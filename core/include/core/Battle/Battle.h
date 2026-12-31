@@ -100,6 +100,7 @@ class Battle {
   [[nodiscard]] std::vector<game::state::transition::UserCommand> getPossibleMoves() const noexcept;
   void setPossibleMoves( std::vector<game::state::transition::UserCommand> ) noexcept;
   [[nodiscard]] bool isSameArmy( const UnitStack& unit1, const UnitStack& unit2 ) const;
+  [[nodiscard]] Side getUnitSide( const UnitStack& ) const noexcept;
   [[nodiscard]] bool isAIMove() const;
   void forceUnplaceUnitStacks();
   void forcePlaceUnitStack( UnitStack& unit_stack, CoordPair new_coords );

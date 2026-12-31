@@ -164,13 +164,8 @@ void Battle::nextRound() {
     return find_in_party( original, other.defender_, defender_ );
   };
 
-  for ( size_t x = 0; x < MAP_WIDTH_BF; ++x ) {
-    for ( size_t y = 0; y < MAP_HEIGHT_BF; ++y ) {
-      const CoordPair coords{ x, y };
-      if ( const auto* unit = other.getUnitFromCoords( coords ) ) {
-        battlefield_.setObjectOnGrid( coords, counterpart_of( unit ) );
-      }
-    }
+  for ( const UnitStack& unit : getUnitsInBattle() ) {
+    battlefield_.setObjectOnGrid( unit.getCoordsInBattle(), counterpart_of( &unit ) );
   }
 
   round_queue_.reserve( static_cast<size_t>( character::MAX_PARTY_SIZE ) * 2 );
@@ -424,6 +419,22 @@ bool Battle::isSameArmy( const UnitStack& unit1, const UnitStack& unit2 ) const 
          || ( is_unit_in_army( defending_army, unit1 ) && is_unit_in_army( defending_army, unit2 ) );
 }
 
+[[nodiscard]] Battle::Side Battle::getUnitSide( const UnitStack& unit ) const noexcept {
+  const auto attacker_army = getArmy( Side::ATTACKER );
+  const auto attacker_it = std::ranges::find_if( attacker_army, [&]( const UnitStack& ref ) { return &ref == &unit; } );
+  if ( attacker_it != attacker_army.end() ) {
+    return Side::ATTACKER;
+  }
+
+  const auto defender_army = getArmy( Side::DEFENDER );
+  const auto defender_it = std::ranges::find_if( defender_army, [&]( const UnitStack& ref ) { return &ref == &unit; } );
+  if ( defender_it != defender_army.end() ) {
+    return Side::DEFENDER;
+  }
+
+  err::abort( "neither army contains this unit" );
+}
+
 bool Battle::isAIMove() const {
   if ( unit_in_action_ == nullptr ) {
     err::raise<UnknownStateException>( "unit in action is null" );
@@ -435,12 +446,8 @@ bool Battle::isAIMove() const {
 }
 
 void Battle::forceUnplaceUnitStacks() {
-  for ( size_t x = 0; x < MAP_WIDTH_BF; ++x ) {
-    for ( size_t y = 0; y < MAP_HEIGHT_BF; ++y ) {
-      if ( battlefield_.getObjectOnGrid( CoordPair{ x, y } )->asUnit() != nullptr ) {
-        battlefield_.resetObjectOnGrid( CoordPair{ x, y } );
-      }
-    }
+  for ( const UnitStack& unit : getUnitsInBattle() ) {
+    battlefield_.resetObjectOnGrid( unit.getCoordsInBattle() );
   }
 }
 
