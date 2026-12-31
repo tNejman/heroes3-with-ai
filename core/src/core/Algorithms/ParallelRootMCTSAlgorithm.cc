@@ -41,27 +41,29 @@ std::size_t ParallelRootMCTSAlgorithm::getThreadCount() const noexcept {
   return thread_count_;
 }
 
-UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
+game::state::transition::UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
   constexpr static int ITER_COUNT_TO_CHECK_TIME = 31;
   const auto start_time = std::chrono::steady_clock::now();
   const auto deadline = start_time + getTimeLimit();
 
   auto legal_moves = state_battle.legalCommands();
   if ( legal_moves.empty() ) {
-    return UserCommand{ None{} };
+    return game::state::transition::UserCommand{ game::state::transition::None{} };
   }
   if ( legal_moves.size() == 1 ) {
     return legal_moves.front();
   }
   if ( legal_moves.size() == 2 ) {
     // zawsze atakujemy jeśli jest wybór między tylko dwoma akcjami 1:atakiem a 2:czekaniem
-    const auto* first = std::get_if<BattleCommand>( &legal_moves[0] );
-    const auto* second = std::get_if<BattleCommand>( &legal_moves[1] );
+    const auto* first = std::get_if<game::state::transition::BattleCommand>( &legal_moves[0].command_ );
+    const auto* second = std::get_if<game::state::transition::BattleCommand>( &legal_moves[1].command_ );
     if ( first != nullptr && second != nullptr ) {
-      if ( first->action == BattleCommand::Action::ATTACK && second->action == BattleCommand::Action::WAIT ) {
+      if ( first->action_ == game::state::transition::BattleCommand::Action::ATTACK
+           && second->action_ == game::state::transition::BattleCommand::Action::WAIT ) {
         return legal_moves.front();
       }
-      if ( first->action == BattleCommand::Action::WAIT && second->action == BattleCommand::Action::ATTACK ) {
+      if ( first->action_ == game::state::transition::BattleCommand::Action::WAIT
+           && second->action_ == game::state::transition::BattleCommand::Action::ATTACK ) {
         return legal_moves.back();
       }
     }
@@ -88,7 +90,8 @@ UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
     Battle& local_base_battle = *thread_battles[worker_idx];
     game::StateBattle sim_state( local_base_battle );
 
-    MCTSNode local_root{ nullptr, UserCommand{ None{} }, root_attacker };
+    MCTSNode local_root{ nullptr, game::state::transition::UserCommand{ game::state::transition::None{} },
+                         root_attacker };
     local_root.setMoves( legal_moves, root_attacker );
     int iter = 0;
     while ( ( ( ITER_COUNT_TO_CHECK_TIME & iter++ ) != 0 ) || std::chrono::steady_clock::now() < deadline ) {
@@ -123,7 +126,8 @@ UserCommand ParallelRootMCTSAlgorithm::getBestMove( game::StateBattle& state_bat
     run_worker( 0 );
   }
 
-  MCTSNode merged_root{ nullptr, UserCommand{ None{} }, root_attacker };
+  MCTSNode merged_root{ nullptr, game::state::transition::UserCommand{ game::state::transition::None{} },
+                        root_attacker };
   merged_root.setMoves( std::move( legal_moves ), root_attacker );
 
   for ( const auto& result : results ) {

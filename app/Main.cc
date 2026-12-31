@@ -214,13 +214,13 @@ int main() {
     if ( battle != nullptr && battle->isAIMove() ) {
       std::shared_ptr<Battle> battle_copy = battle->copy();
       game::StateBattle state_battle( *battle_copy );
-      std::shared_ptr<UserCommand> user_command =
+      std::shared_ptr<game::state::transition::UserCommand> user_command =
           // std::make_shared<UserCommand>( mcts_multi_thread_heavy->getBestMove( state_battle ) );
           // std::make_shared<UserCommand>( minimax->getBestMove( state_battle ) );
           // std::make_shared<UserCommand>( mcts_multi_tree->getBestMove( state_battle ) );
-          std::make_shared<UserCommand>( mcts_multi_tree_heavy->getBestMove( state_battle ) );
-      auto command_to_print = std::get<BattleCommand>( *user_command.get() );
-      std::cout << "prediction " << command_to_print.destination << std::endl;
+          std::make_shared<game::state::transition::UserCommand>( mcts_multi_tree_heavy->getBestMove( state_battle ) );
+      auto command_to_print = std::get<game::state::transition::BattleCommand>( user_command.get()->command_ );
+      std::cout << "prediction " << command_to_print.destination_ << std::endl;
       game.applyCommand( command_to_print );
     }
     GameRenderer{ window, target, game }.render();

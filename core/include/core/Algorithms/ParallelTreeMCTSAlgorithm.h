@@ -1,6 +1,4 @@
 #pragma once
-// Wielowątkowy algorytm MCTS ze zrównolegleniem drzewa (Tree Parallelization)
-// metodą lokalnych spinlocków na węzłach oraz mechanizmu virtual loss.
 
 #include <atomic>
 #include <chrono>
@@ -23,13 +21,9 @@ class Battle;
 
 class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
  public:
-  // Każdy wątek przechodzący przez węzeł dodaje 1 wirtualną wizytę oraz 0.0 do sumy wyników
-  // (odpowiednik wyniku -1 w skali [-1, +1] po przeskalowaniu do zakresu [0, 1]).
+  // Każdy wątek przechodzący przez węzeł dodaje 1 wirtualną wizytę
   static constexpr int VIRTUAL_LOSS_VISITS = 1;
 
-  // Lekki spinlock typu TTAS (test-and-test-and-set) z okresowym yield(),
-  // ograniczającym zużycie CPU przy liczbie wątków większej niż liczba rdzeni.
-  // Nazwy lock/try_lock/unlock spełniają wymagania konceptu Lockable (std::lock_guard).
   class Spinlock {
    private:
     std::atomic_flag flag_;
@@ -89,9 +83,9 @@ class ParallelTreeMCTSAlgorithm : public virtual MCTSAlgorithm {
     const game::state::transition::UserCommand move_;
 
     bool is_terminal_ = false;
-    int visits_ = 0;          // Rzeczywiste, zakończone symulacje.
-    int virtual_visits_ = 0;  // Aktywne symulacje w toku (virtual loss: +1 wizyta, +0.0 wynik).
-    double score_ = 0.0;      // Suma rzeczywistych wyników w [0.0, 1.0] z perspektywy strony wykonującej ruch.
+    int visits_ = 0;
+    int virtual_visits_ = 0;
+    double score_ = 0.0;
 
     std::vector<std::unique_ptr<ParallelMCTSNode>> children_;
 

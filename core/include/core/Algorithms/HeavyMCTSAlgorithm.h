@@ -5,8 +5,8 @@
 class HeavyMCTSAlgorithm : public virtual MCTSAlgorithm {
  private:
   double const_attack_priority_ = 0.6;
-  [[nodiscard]] const UserCommand& pickHeavyCommand( const Battle& battle,
-                                                     const std::vector<UserCommand>& legal_moves ) const noexcept;
+  [[nodiscard]] const game::state::transition::UserCommand& pickHeavyCommand(
+      const Battle& battle, const std::vector<game::state::transition::UserCommand>& legal_moves ) const noexcept;
 
  public:
   HeavyMCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker,

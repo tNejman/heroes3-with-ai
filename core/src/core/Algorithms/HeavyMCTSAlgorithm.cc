@@ -14,6 +14,7 @@
 #include "core/Battle/Tile.h"
 #include "core/Character/Army.h"
 #include "core/Game/StateBattle.h"
+#include "core/Game/StateTransition.hpp"
 #include "core/Game/UserCommand.hpp"
 #include "core/Unit/UnitStack.h"
 
@@ -83,7 +84,7 @@ const game::state::transition::UserCommand& HeavyMCTSAlgorithm::pickHeavyCommand
   other_indices.reserve( legal_moves.size() );
 
   for ( std::size_t i = 0; i < legal_moves.size(); ++i ) {
-    const auto* bc = std::get_if<game::state::transition::BattleCommand>( &legal_moves[i] );
+    const auto* bc = std::get_if<game::state::transition::BattleCommand>( &legal_moves[i].command_ );
     const bool is_attack_choice = ( bc != nullptr )
                                   && ( ( state == battle::State::ATTACKING )
                                            ? ( bc->action_ == game::state::transition::BattleCommand::Action::ATTACK )
@@ -115,9 +116,10 @@ HeavyMCTSAlgorithm::HeavyMCTSAlgorithm( std::chrono::milliseconds time_limit, bo
 double HeavyMCTSAlgorithm::rollout( game::StateBattle& state_battle, double initial_attack_army,
                                     double initial_defender_army ) noexcept {
   int iters = 0;
-  game::StateTransition state_transition = None{};
+  game::state::transition::StateTransition state_transition = game::state::transition::None{};
 
-  while ( !std::holds_alternative<game::PopState>( state_transition ) && iters++ < ROLLOUT_MAX_ITERS ) {
+  while ( !std::holds_alternative<game::state::transition::PopState>( state_transition.transition_ )
+          && iters++ < ROLLOUT_MAX_ITERS ) {
     const auto legal_moves = state_battle.legalCommands();
     if ( legal_moves.empty() ) {
       break;

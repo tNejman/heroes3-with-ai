@@ -18,6 +18,7 @@
 #include "core/Algorithms/RandomGenerator.hpp"
 #include "core/Battle/Battle.h"
 #include "core/Game/StateBattle.h"
+#include "core/Game/StateTransition.hpp"
 #include "core/Game/UserCommand.hpp"
 #include "core/Unit/UnitStack.h"
 constexpr inline double INF_SCORE = std::numeric_limits<double>::infinity();
@@ -72,11 +73,14 @@ double evaluateBattle( const Battle& final_battle, double init_att_strength, dou
 }  // namespace
 
 MCTSAlgorithm::MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker ) noexcept
-    : time_limit_( time_limit ), base_node_( nullptr, UserCommand{ None{} }, moved_by_attacker ) {};
+    : time_limit_( time_limit ),
+      base_node_( nullptr, game::state::transition::UserCommand{ game::state::transition::None{} },
+                  moved_by_attacker ) {};
 
-MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept
+MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode& parent, const game::state::transition::UserCommand& move ) noexcept
     : parent_( &parent ), move_( move ) {};
-MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode* parent, const UserCommand& move, bool moved_by_attacker ) noexcept
+MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode* parent, const game::state::transition::UserCommand& move,
+                                   bool moved_by_attacker ) noexcept
     : parent_( parent ), moved_by_attacker_( moved_by_attacker ), move_( move ) {
 }
 MCTSAlgorithm::MCTSNode::MCTSNode( MCTSNode&& other ) noexcept
@@ -191,9 +195,9 @@ void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::durat
           : 0.0;
   const double approx_kib = static_cast<double>( total_nodes * sizeof( MCTSNode ) ) / 1024.0;
 
-  auto print_move = []( const UserCommand& cmd ) {
-    if ( const auto* bc = std::get_if<BattleCommand>( &cmd ) ) {
-      std::cout << magic_enum::enum_name( bc->action ) << " (" << bc->destination.x_ << ", " << bc->destination.y_
+  auto print_move = []( const game::state::transition::UserCommand& cmd ) {
+    if ( const auto* bc = std::get_if<game::state::transition::BattleCommand>( &cmd.command_ ) ) {
+      std::cout << magic_enum::enum_name( bc->action_ ) << " (" << bc->destination_.x_ << ", " << bc->destination_.y_
                 << ')';
     } else {
       std::cout << "non-battle command";
@@ -239,7 +243,7 @@ void MCTSAlgorithm::MCTSNode::printSearchStats( std::chrono::steady_clock::durat
 const std::vector<MCTSAlgorithm::MCTSNode>& MCTSAlgorithm::MCTSNode::getChildren() const noexcept {
   return children_;
 }
-UserCommand MCTSAlgorithm::MCTSNode::getMove() const noexcept {
+game::state::transition::UserCommand MCTSAlgorithm::MCTSNode::getMove() const noexcept {
   return move_;
 }
 
@@ -327,13 +331,15 @@ MCTSAlgorithm::MCTSNode& MCTSAlgorithm::MCTSNode::getMostVisitedChild() noexcept
   return *best_child;
 }
 
-void MCTSAlgorithm::MCTSNode::setMoves( const std::vector<UserCommand>& moves, bool moved_by_attacker ) {
+void MCTSAlgorithm::MCTSNode::setMoves( const std::vector<game::state::transition::UserCommand>& moves,
+                                        bool moved_by_attacker ) {
   this->children_.reserve( this->children_.size() + moves.size() );
   for ( const auto& move : moves ) {
     this->children_.emplace_back( this, move, moved_by_attacker );
   }
 }
-void MCTSAlgorithm::MCTSNode::setMoves( std::vector<UserCommand>&& moves, bool moved_by_attacker ) {
+void MCTSAlgorithm::MCTSNode::setMoves( std::vector<game::state::transition::UserCommand>&& moves,
+                                        bool moved_by_attacker ) {
   this->children_.reserve( this->children_.size() + moves.size() );
   for ( auto& move : std::move( moves ) ) {
     this->children_.emplace_back( this, move, moved_by_attacker );
@@ -355,7 +361,7 @@ std::pair<MCTSAlgorithm::MCTSNode*, bool> MCTSAlgorithm::MCTSNode::selection(
   while ( !current->children_.empty() ) {
     current = &current->getBestChildWithUCT();
     auto state = state_battle.applyCommand( current->getMove(), true );
-    if ( std::holds_alternative<game::PopState>( state ) ) {
+    if ( std::holds_alternative<game::state::transition::PopState>( state.transition_ ) ) {
       return std::make_pair( current, true );
     }
   }
@@ -376,7 +382,7 @@ std::pair<MCTSAlgorithm::MCTSNode*, bool> MCTSAlgorithm::MCTSNode::nodeExpansion
   }
   MCTSAlgorithm::MCTSNode* to_return_node = &randomElement( children_ );
   auto state = state_battle.applyCommand( to_return_node->move_, true );
-  if ( std::holds_alternative<game::PopState>( state ) ) {
+  if ( std::holds_alternative<game::state::transition::PopState>( state.transition_ ) ) {
     return std::make_pair( to_return_node, true );
   }
   return std::make_pair( to_return_node, false );
@@ -397,8 +403,9 @@ double MCTSAlgorithm::MCTSNode::rollout( game::StateBattle& state_battle, double
   constexpr int MAX_ROLLOUT_SIZE = 20;
 
   int iters = 0;
-  game::StateTransition state_transition = None{};
-  while ( !std::holds_alternative<game::PopState>( state_transition ) && iters++ < MAX_ROLLOUT_SIZE ) {
+  game::state::transition::StateTransition state_transition = game::state::transition::NoTransition{};
+  while ( !std::holds_alternative<game::state::transition::PopState>( state_transition.transition_ )
+          && iters++ < MAX_ROLLOUT_SIZE ) {
     const auto legal_moves = state_battle.legalCommands();
     if ( legal_moves.empty() ) {
       break;
@@ -420,13 +427,13 @@ void MCTSAlgorithm::MCTSNode::backPropagate( double value ) noexcept {
   }
 }
 
-UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
+game::state::transition::UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
   constexpr static int ITER_COUNT_TO_CHECK_TIME = 31;
   const auto start_time = std::chrono::steady_clock::now();
   const auto deadline = std::chrono::steady_clock::now() + time_limit_;
   auto legal_moves = state_battle.legalCommands();
   if ( legal_moves.empty() ) {
-    return UserCommand{ None{} };
+    return game::state::transition::UserCommand{ game::state::transition::None{} };
   }
   if ( legal_moves.size() == 1 ) {
     return legal_moves.front();
@@ -434,19 +441,21 @@ UserCommand MCTSAlgorithm::getBestMove( game::StateBattle& state_battle ) {
 
   if ( legal_moves.size() == 2 ) {
     // zawsze atakujemy jeśli jest wybór między atakiem a czekaniem
-    const auto* first = std::get_if<BattleCommand>( &legal_moves[0] );
-    const auto* second = std::get_if<BattleCommand>( &legal_moves[1] );
+    const auto* first = std::get_if<game::state::transition::BattleCommand>( &legal_moves[0].command_ );
+    const auto* second = std::get_if<game::state::transition::BattleCommand>( &legal_moves[1].command_ );
     if ( first != nullptr && second != nullptr ) {
-      if ( first->action == BattleCommand::Action::ATTACK && second->action == BattleCommand::Action::WAIT ) {
+      if ( first->action_ == game::state::transition::BattleCommand::Action::ATTACK
+           && second->action_ == game::state::transition::BattleCommand::Action::WAIT ) {
         return legal_moves.front();
       }
-      if ( first->action == BattleCommand::Action::WAIT && second->action == BattleCommand::Action::ATTACK ) {
+      if ( first->action_ == game::state::transition::BattleCommand::Action::WAIT
+           && second->action_ == game::state::transition::BattleCommand::Action::ATTACK ) {
         return legal_moves.back();
       }
     }
   }
   const bool root_attacker = isAttackerTurn( state_battle.viewBattle() );
-  MCTSNode root{ nullptr, UserCommand{ None{} }, root_attacker };
+  MCTSNode root{ nullptr, game::state::transition::UserCommand{ game::state::transition::None{} }, root_attacker };
   root.setMoves( std::move( legal_moves ), root_attacker );
 
   std::pair<MCTSAlgorithm::MCTSNode*, bool> current = std::make_pair( nullptr, false );

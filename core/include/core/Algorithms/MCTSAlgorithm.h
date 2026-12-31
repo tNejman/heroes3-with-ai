@@ -26,20 +26,20 @@ class MCTSAlgorithm : public IAlgorithm {
     int visits_ = 0;
     double score_ = 0.0;
     bool moved_by_attacker_ = true;
-    UserCommand move_;
+    game::state::transition::UserCommand move_;
     std::vector<MCTSNode> children_;
     void populateNodeWithMoves( Battle& battle );
 
    public:
-    MCTSNode( MCTSNode& parent, const UserCommand& move ) noexcept;
-    MCTSNode( MCTSNode* parent, const UserCommand& move, bool moved_by_attacker ) noexcept;
+    MCTSNode( MCTSNode& parent, const game::state::transition::UserCommand& move ) noexcept;
+    MCTSNode( MCTSNode* parent, const game::state::transition::UserCommand& move, bool moved_by_attacker ) noexcept;
     MCTSNode( const MCTSNode& ) = delete;
     MCTSNode& operator=( const MCTSNode& ) = delete;
     MCTSNode( MCTSNode&& other ) noexcept;
     MCTSNode& operator=( MCTSNode&& other ) noexcept;
     ~MCTSNode() = default;
     [[nodiscard]] const std::vector<MCTSAlgorithm::MCTSNode>& getChildren() const noexcept;
-    [[nodiscard]] UserCommand getMove() const noexcept;
+    [[nodiscard]] game::state::transition::UserCommand getMove() const noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChild() noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getBestChildWithUCT() noexcept;
     [[nodiscard]] MCTSAlgorithm::MCTSNode& getMostVisitedChild() noexcept;
@@ -49,8 +49,8 @@ class MCTSAlgorithm : public IAlgorithm {
     void mergeStats( int visits, double score ) noexcept;
     void mergeChildStats( std::size_t index, int visits, double score ) noexcept;
     void printSearchStats( std::chrono::steady_clock::duration elapsed, const MCTSNode& best_child ) const;
-    void setMoves( const std::vector<UserCommand>& moves, bool moved_by_attacker );
-    void setMoves( std::vector<UserCommand>&& moves, bool moved_by_attacker );
+    void setMoves( const std::vector<game::state::transition::UserCommand>& moves, bool moved_by_attacker );
+    void setMoves( std::vector<game::state::transition::UserCommand>&& moves, bool moved_by_attacker );
     [[nodiscard]] std::pair<MCTSAlgorithm::MCTSNode*, bool> selection( game::StateBattle& state_battle ) noexcept;
     void backPropagate( double value ) noexcept;
     [[nodiscard]] static double rollout( game::StateBattle& state_battle, double initial_attack_army,
@@ -67,7 +67,7 @@ class MCTSAlgorithm : public IAlgorithm {
  public:
   MCTSAlgorithm() = delete;
   MCTSAlgorithm( std::chrono::milliseconds time_limit, bool moved_by_attacker ) noexcept;
-  [[nodiscard]] UserCommand getBestMove( game::StateBattle& state_battle ) override;
+  [[nodiscard]] game::state::transition::UserCommand getBestMove( game::StateBattle& state_battle ) override;
 
  protected:
   [[nodiscard]] virtual double rollout( game::StateBattle& state_battle, double initial_attack_army,
