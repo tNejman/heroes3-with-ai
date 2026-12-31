@@ -20,5 +20,6 @@ class BattleCharacterProxy {
   [[nodiscard]] const character::Army& army() const noexcept;
   [[nodiscard]] character::Army& army() noexcept;
   [[nodiscard]] const character::Stats& stats() const noexcept;
+  [[nodiscard]] int getCurrentMana() const noexcept;
   [[nodiscard]] bool isUser() const noexcept;
 };

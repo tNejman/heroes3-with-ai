@@ -24,6 +24,10 @@
   return character_.get().stats();
 }
 
+[[nodiscard]] int BattleCharacterProxy::getCurrentMana() const noexcept {
+  return current_mana_;
+}
+
 [[nodiscard]] bool BattleCharacterProxy::isUser() const noexcept {
   return character_.get().isUser();
 }

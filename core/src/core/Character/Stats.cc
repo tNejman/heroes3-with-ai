@@ -1,5 +1,7 @@
 #include "core/Character/Stats.h"
 
+#include <aux/Err.hpp>
+
 [[nodiscard]] const character::Stats::PrimarySkills& character::Stats::getPrimarySkills() const noexcept {
   return primary_skills_;
 }
@@ -18,6 +20,11 @@
 
 [[nodiscard]] const character::Stats::Movement& character::Stats::getMovement() const noexcept {
   return movement_;
+}
+
+void character::Stats::spendMana( int amount ) noexcept {
+  err::passCondOrAbort( amount >= mana_.current_mana_ );
+  mana_.current_mana_ -= amount;
 }
 
 // uint32_t Character::getAttack() const {

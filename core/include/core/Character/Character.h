@@ -84,6 +84,8 @@ class Character : public MapObject, public visitor::Visitable<Character, IPrinta
   [[nodiscard]] const character::Army& army() const noexcept;
   [[nodiscard]] character::Army& army() noexcept;
 
+  void replaceArmy( character::Army new_army ) noexcept;
+
   // [[nodiscard]] uint32_t getEffectiveSpeed();
 
   // [[nodiscard]] bool getIfBackpackFull() const;

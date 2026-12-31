@@ -6,6 +6,7 @@
 
 #include <aux/IsVariantMember.hpp>
 
+#include "core/Battle/BattleCharacterProxy.h"
 #include "core/Misc/ProjectLib.h"
 
 namespace game::state::transition {
@@ -21,9 +22,13 @@ struct RequestBattle {
   Terrain terrain_;
 };
 
+struct FinishBattle {
+  BattleCharacterProxy attacker_;
+  BattleCharacterProxy defender_;
+};
+
 struct StateTransition {
-  using V =
-      std::variant<state::transition::NoTransition, state::transition::PopState, state::transition::RequestBattle>;
+  using V = std::variant<NoTransition, PopState, RequestBattle, FinishBattle>;
   V transition_;
 
   template <typename T>

@@ -62,6 +62,7 @@ class Stats {
   [[nodiscard]] const Mana& getMana() const noexcept;
   [[nodiscard]] const Misc& getMisc() const noexcept;
   [[nodiscard]] const Movement& getMovement() const noexcept;
+  void spendMana( int amount ) noexcept;
 
   [[nodiscard]] character::Stats copy() const noexcept;
 

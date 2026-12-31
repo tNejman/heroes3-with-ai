@@ -76,6 +76,10 @@ bool Character::isUser() const {
   return army_;
 }
 
+void Character::replaceArmy( character::Army new_army ) noexcept {
+  army_ = std::move( new_army );
+}
+
 // uint32_t Character::getEffectiveSpeed() {
 //   err::raise<NotImplementedException>( "" );
 //   return 0;  // TODO
